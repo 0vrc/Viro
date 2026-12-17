@@ -19,7 +19,14 @@ export function HistoryPage() {
 
   return (
     <>
-      <PageHeader title="History">
+      <PageHeader
+        title="History"
+        note={
+          subjects.length > 0
+            ? `VIRO holds ${count(subjects.length, "change")}. Undo returns each one to the exact value it had before VIRO.`
+            : "Every change VIRO makes is listed here, with the value it replaced."
+        }
+      >
         {subjects.length > 0 && (
           <Button
             onClick={() => { review(subjects.map((subject) => ({ kind: "undo", subject }))); }}
@@ -29,13 +36,8 @@ export function HistoryPage() {
         )}
       </PageHeader>
       {interrupted && <Interrupted />}
-      <p className="border-b border-rule px-8 pb-4 text-secondary">
-        {subjects.length > 0
-          ? `VIRO holds ${count(subjects.length, "change")}. Undo returns each one to the exact value it had before VIRO.`
-          : "Every change VIRO makes is listed here, with the value it replaced."}
-      </p>
-      <div className="relative min-h-0 flex-1 overflow-y-auto pb-10">
-        {history === null && <p className="px-8 py-6 text-secondary">Reading</p>}
+      <div className="relative min-h-0 flex-1 overflow-y-auto border-t border-rule pb-10">
+        {history === null && <p className="px-6 py-6 text-secondary">Reading</p>}
         {history?.length === 0 && (
           <Empty action={<Button onClick={() => { open("tweaks"); }}>Look at the tweaks</Button>}>
             No changes yet. VIRO has not touched this PC.
@@ -55,7 +57,7 @@ function Row({ entry }: { entry: Entry }) {
   return (
     <li className="relative border-b border-rule">
       <details className="group">
-        <summary className="grid min-h-13 cursor-default grid-cols-[10px_minmax(0,1fr)_auto] items-center gap-4 py-2 pr-32 pl-8 -outline-offset-2 hover:bg-panel">
+        <summary className="grid min-h-12 cursor-default grid-cols-[10px_minmax(0,1fr)_auto] items-center gap-4 py-1 pr-28 pl-6 -outline-offset-2 hover:bg-panel">
           <svg
             viewBox="0 0 6 10"
             aria-hidden
@@ -65,14 +67,14 @@ function Row({ entry }: { entry: Entry }) {
             <path d="m1 1 4 4-4 4" />
           </svg>
           <span className="min-w-0">
-            <span className="block truncate text-15 font-medium">{entry.title}</span>
-            <span className="block truncate text-secondary">{summary(entry)}</span>
+            <span className="block truncate font-medium">{entry.title}</span>
+            <span className="block truncate text-12 text-secondary">{summary(entry)}</span>
           </span>
-          <time className="text-secondary" dateTime={new Date(entry.at).toISOString()}>
+          <time className="text-12 text-secondary" dateTime={new Date(entry.at).toISOString()}>
             {when(entry.at)}
           </time>
         </summary>
-        <div className="pr-8 pb-4 pl-[58px] font-mono text-12 select-text">
+        <div className="pr-6 pb-4 pl-[50px] font-mono text-12 select-text">
           {entry.lines.map((line) => (
             <div key={line.location} className="pt-2">
               <p className="wrap-anywhere text-tertiary">{line.location}</p>
@@ -88,7 +90,7 @@ function Row({ entry }: { entry: Entry }) {
       {entry.undoable && latest?.id === entry.id && (
         <Button
           aria-label={`Undo ${entry.title}`}
-          className="absolute top-2.5 right-8"
+          className="absolute top-2.5 right-6"
           onClick={() => { review([{ kind: "undo", subject: entry.subject }]); }}
         >
           Undo

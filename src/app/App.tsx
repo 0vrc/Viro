@@ -20,6 +20,10 @@ import { Sidebar } from "./Sidebar";
 const PAGES = {
   overview: OverviewPage,
   tweaks: TweaksPage,
+  windows: TweaksPage,
+  registry: TweaksPage,
+  policy: TweaksPage,
+  services: TweaksPage,
   profiles: ProfilesPage,
   games: GamesPage,
   startup: StartupPage,
@@ -38,7 +42,8 @@ export default function App() {
   const failure = useStore((store) => store.failure);
   const dryRun = useStore((store) => store.info?.dryRun === true);
   const reviewing = useStore((store) => store.reviewing);
-  const Current = PAGES[useStore((store) => store.page)];
+  const page = useStore((store) => store.page);
+  const Current = PAGES[page];
 
   useEffect(() => {
     void load();
@@ -55,20 +60,23 @@ export default function App() {
     const search = (event: KeyboardEvent) => {
       if (event.ctrlKey && event.key.toLowerCase() === "k" && document.querySelector("dialog") === null) {
         event.preventDefault();
-        flushSync(() => { open("tweaks"); });
+        // Searches every tab, and keeps a search that is already there.
+        if (page !== "tweaks") {
+          flushSync(() => { open("tweaks"); });
+        }
         document.querySelector<HTMLInputElement>(`#${SEARCH}`)?.select();
       }
     };
     window.addEventListener("keydown", search);
     return () => { window.removeEventListener("keydown", search); };
-  }, [open]);
+  }, [open, page]);
 
   return (
     <div className="flex h-screen">
       <Sidebar />
       <main className="flex min-w-0 flex-1 flex-col">
         {dryRun && (
-          <p className="shrink-0 border-b border-control bg-raised px-8 py-1.5 text-12 text-secondary">
+          <p className="shrink-0 border-b border-control bg-raised px-6 py-1 text-12 text-secondary">
             Dry run for development. Every reading is real, and no change reaches Windows.
           </p>
         )}
@@ -83,7 +91,7 @@ export default function App() {
             {failure}
           </Alert>
         )}
-        <div className="flex min-h-0 flex-1 flex-col"><Current /></div>
+        <div key={page} className="flex min-h-0 flex-1 animate-page flex-col"><Current /></div>
         <ChangeTray />
       </main>
       {reviewing !== null && <ReviewDialog intents={reviewing} />}

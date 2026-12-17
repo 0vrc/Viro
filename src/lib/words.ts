@@ -2,6 +2,7 @@ import type { Category } from "./generated/Category";
 import type { Impact } from "./generated/Impact";
 import type { Restart } from "./generated/Restart";
 import type { Risk } from "./generated/Risk";
+import type { Tab } from "./generated/Tab";
 import type { Tier } from "./generated/Tier";
 
 export const CATEGORY: Record<Category, string> = {
@@ -12,10 +13,37 @@ export const CATEGORY: Record<Category, string> = {
   interface: "Interface",
   privacy: "Privacy",
   services: "Services",
+  system: "System",
   updates: "Updates",
 };
 
 export const CATEGORIES = Object.keys(CATEGORY) as Category[];
+
+/** The four places Windows keeps settings, and the Windows tool for each. */
+export const TAB: Record<Tab, { name: string; note: string; tool: string }> = {
+  windows: {
+    name: "Windows",
+    note: "Settings that Windows, a power plan or a device has its own switch for.",
+    tool: "Windows Settings",
+  },
+  registry: {
+    name: "Registry",
+    note: "Settings without a switch in Windows. Only the registry holds them.",
+    tool: "Registry Editor",
+  },
+  policy: {
+    name: "Group Policy",
+    note: "Rules for the whole PC. Windows then says your organization manages the setting.",
+    tool: "Policy Editor",
+  },
+  services: {
+    name: "Services",
+    note: "When background services start. Manual means only when something asks for one.",
+    tool: "Services",
+  },
+};
+
+export const TABS = Object.keys(TAB) as Tab[];
 
 export const TIER: Record<Tier, { name: string; meaning: string }> = {
   recommended: { name: "Recommended", meaning: "Helps most people and has no real downside." },

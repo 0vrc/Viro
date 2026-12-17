@@ -1,15 +1,35 @@
 use viro_core::error::{Result, ViroError};
-use windows::Win32::UI::Shell::ShellExecuteW;
+use viro_core::tweak::Tab;
+use windows::Win32::UI::Shell::{FOLDERID_System, FOLDERID_Windows, ShellExecuteW};
 use windows::Win32::UI::WindowsAndMessaging::SW_SHOWNORMAL;
 use windows::core::{HRESULT, HSTRING, PCWSTR, w};
 
 use crate::Context;
 use crate::com::Apartment;
+use crate::storage::known_folder;
 
 /// Opens a web page or a Windows page. Only addresses built into VIRO have the
 /// `'static` lifetime this asks for.
 pub fn open(address: &'static str) -> Result<()> {
     open_address(address)
+}
+
+/// Opens the Windows tool where a person would make the same changes by hand.
+pub fn open_tool(tab: Tab) -> Result<()> {
+    let (folder, file) = match tab {
+        Tab::Windows => return open("ms-settings:"),
+        Tab::Registry => (&FOLDERID_Windows, "regedit.exe"),
+        Tab::Policy => (&FOLDERID_System, "gpedit.msc"),
+        Tab::Services => (&FOLDERID_System, "services.msc"),
+    };
+    let path = known_folder(folder)?.join(file);
+    if !path.exists() {
+        return Err(ViroError::Unsupported {
+            reason: "This edition of Windows has no Group Policy editor. VIRO does not need it"
+                .into(),
+        });
+    }
+    execute(&HSTRING::from(path.as_path())).context("open the Windows tool")
 }
 
 pub(crate) fn open_address(address: &str) -> Result<()> {

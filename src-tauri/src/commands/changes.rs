@@ -6,7 +6,7 @@ use viro_core::plan::{Approved, Intent, Review};
 use viro_core::protocol::RestorePoint;
 use viro_core::resource::Scope;
 use viro_core::state::TweakState;
-use viro_core::tweak::{Place, Tweak};
+use viro_core::tweak::{Tab, Tweak};
 
 use super::{SharedBackend, run};
 use crate::backend::{Applied, Entry};
@@ -19,7 +19,7 @@ use crate::backend::{Applied, Entry};
 pub struct ListedTweak {
     #[serde(flatten)]
     tweak: &'static Tweak,
-    place: Place,
+    tab: Tab,
     technical_name: String,
 }
 
@@ -56,7 +56,7 @@ pub fn get_catalog() -> Catalog {
         tweaks: catalog::tweaks()
             .map(|tweak| ListedTweak {
                 tweak,
-                place: tweak.place(),
+                tab: tweak.tab(),
                 technical_name: tweak.technical_name(),
             })
             .collect(),

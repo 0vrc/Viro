@@ -28,19 +28,19 @@ export function Dialog({ title, onClose, children, footer }: Props) {
         event.preventDefault();
         onClose?.();
       }}
-      className="m-auto max-h-[86vh] w-[720px] max-w-[92vw] flex-col border border-rule-strong bg-panel p-0 text-primary backdrop:bg-canvas/80 open:flex"
+      className="m-auto animate-page max-h-[86vh] w-[680px] max-w-[92vw] flex-col border border-rule-strong bg-panel p-0 text-primary backdrop:bg-canvas/80 open:flex"
     >
       <h2
         ref={heading}
         id="dialog-title"
         tabIndex={-1}
-        className="outline-none shrink-0 border-b border-rule px-6 py-4 text-20 font-semibold"
+        className="display shrink-0 border-b border-rule px-5 py-2.5 text-15 leading-6 font-medium outline-none"
       >
         {title}
       </h2>
-      <div className="relative min-h-0 flex-1 overflow-y-auto px-6">{children}</div>
+      <div className="relative min-h-0 flex-1 overflow-y-auto px-5">{children}</div>
       {footer !== undefined && (
-        <div className="flex shrink-0 items-center gap-3 border-t border-rule px-6 py-4">{footer}</div>
+        <div className="flex shrink-0 items-center gap-3 border-t border-rule px-5 py-2.5">{footer}</div>
       )}
     </dialog>
   );

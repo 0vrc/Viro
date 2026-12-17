@@ -14,6 +14,7 @@ fn main() {
         "get_machine",
         "get_usage",
         "open_page",
+        "open_windows_tool",
         "get_maintenance",
         "run_tool",
         "scan_places",

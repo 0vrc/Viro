@@ -17,6 +17,7 @@
   --color-active: #ffffff;
 
   --text-*: initial;
+  --text-11: 0.6875rem;
   --text-12: 0.75rem;
   --text-13: 0.8125rem;
   --text-15: 0.9375rem;
@@ -26,8 +27,51 @@
   --font-sans: "Archivo Variable", "Segoe UI Variable Text", "Segoe UI", sans-serif;
   --font-mono: "JetBrains Mono Variable", Consolas, monospace;
 
+  --animate-*: initial;
+  --animate-page: page 140ms ease-out;
+  --animate-aside: aside 160ms ease-out;
+  --animate-tray: tray 160ms ease-out;
+  --animate-rise: rise 260ms ease-out backwards;
+
   --radius-*: initial;
   --radius-control: 2px;
+}
+
+@keyframes page {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes aside {
+  from {
+    opacity: 0;
+    transform: translateX(12px);
+  }
+}
+
+@keyframes tray {
+  from {
+    transform: translateY(100%);
+  }
+}
+
+@keyframes rise {
+  from {
+    transform: scaleY(0);
+  }
+}
+
+/* The wide cut of Archivo, for names and numbers that lead a page. */
+@utility display {
+  font-stretch: 116%;
+  letter-spacing: -0.01em;
+}
+
+/* Long lists skip the work for rows that are out of sight. */
+@utility lazy-row {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 48px;
 }
 
 @layer base {
@@ -81,6 +125,7 @@
 
   @media (prefers-reduced-motion: reduce) {
     * {
+      animation: none !important;
       transition: none !important;
     }
   }

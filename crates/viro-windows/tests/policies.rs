@@ -6,7 +6,7 @@ use std::path::PathBuf;
 
 use viro_core::catalog;
 use viro_core::resource::{Resource, Scope};
-use viro_core::tweak::{Place, Tweak};
+use viro_core::tweak::{Tab, Tweak};
 
 /// Browsers read these themselves, and their makers publish the definitions.
 const BROWSERS: [&str; 2] = [
@@ -60,7 +60,7 @@ fn text(bytes: &[u8]) -> String {
 
 fn policies() -> impl Iterator<Item = (&'static Tweak, String, String)> {
     catalog::tweaks()
-        .filter(|tweak| tweak.place() == Place::Policy)
+        .filter(|tweak| tweak.tab() == Tab::Policy)
         .flat_map(|tweak| {
             tweak.choices[0]
                 .targets

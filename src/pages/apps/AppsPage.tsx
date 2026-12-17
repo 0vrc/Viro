@@ -11,6 +11,9 @@ import { PageHeader } from "../../ui/Page";
 
 type Result = { kind: "removed" } | { kind: "failed"; message: string };
 
+const COLUMNS =
+  "grid grid-cols-[16px_minmax(0,3fr)_minmax(0,4fr)_minmax(0,5fr)] items-center gap-4 border-b border-rule px-6";
+
 export function AppsPage() {
   const { value, failure, reload } = useReading(ipc.apps);
   const [selected, setSelected] = useState<ReadonlySet<string>>(new Set());
@@ -27,36 +30,39 @@ export function AppsPage() {
   const chosen = (value ?? []).filter((app) => selected.has(app.family));
   return (
     <>
-      <PageHeader title="Apps">
+      <PageHeader
+        title="Apps"
+        note="Apps that came with Windows and can be removed safely. For programs you installed yourself, use Windows Settings. Removing an app deletes its data, and VIRO cannot bring that back."
+      >
         {chosen.length > 0 && (
           <Button kind="primary" onClick={() => { setRemoving(chosen); }}>
             Remove {count(chosen.length, "app")}
           </Button>
         )}
       </PageHeader>
-      <div className="border-b border-rule px-8 pb-4 text-secondary">
-        <p className="max-w-4xl">
-        Apps that came with Windows and can be removed safely. VIRO lists only these. Use Windows Settings for programs
-        you installed yourself. Removing an app deletes its data, and VIRO cannot bring that back.
-        </p>
-      </div>
-      <div className="relative min-h-0 flex-1 overflow-y-auto pb-10">
-        {value === null && <p className="px-8 py-6 text-secondary">{failure ?? "Reading"}</p>}
+      <div className="relative min-h-0 flex-1 overflow-y-auto border-t border-rule pb-10">
+        {value !== null && value.length > 0 && (
+          <div aria-hidden className={`${COLUMNS} sticky top-0 z-10 h-7 bg-canvas text-12 text-tertiary`}>
+            <span />
+            <span>App</span>
+            <span>What it does</span>
+            <span>What you lose</span>
+          </div>
+        )}
+        {value === null && <p className="px-6 py-6 text-secondary">{failure ?? "Reading"}</p>}
         {value?.length === 0 && (
-          <p className="px-8 py-10 text-15 text-secondary">None of the apps on VIRO’s list is on this PC.</p>
+          <p className="px-6 py-8 text-secondary">None of the apps on VIRO’s list is on this PC.</p>
         )}
         {value?.map((app) => (
           <label
             key={app.family}
-            className="grid min-h-15 grid-cols-[16px_minmax(0,2fr)_minmax(0,3fr)] items-center gap-5 border-b border-rule px-8 py-2.5 hover:bg-panel"
+            className={`${COLUMNS} min-h-10 py-1 hover:bg-panel`}
           >
             <Check checked={selected.has(app.family)} onChange={(on) => { toggle(app.family, on); }} />
-            <span className="min-w-0">
-              <span className="block truncate text-15 font-medium">{app.title}</span>
-              <span className="block truncate text-secondary">{app.detail}</span>
-            </span>
-            <span>
-              <span className="block text-12 text-tertiary">You lose</span>
+            <span className="truncate font-medium">{app.title}</span>
+            <span className="text-12 text-secondary">{app.detail}</span>
+            <span className="text-12">
+              <span className="sr-only">You lose: </span>
               {app.loss}
             </span>
           </label>
@@ -118,7 +124,7 @@ function Remove({ apps, onClose }: { apps: InstalledApp[]; onClose: () => void }
           return (
             <li key={app.family} className="flex items-center gap-4 border-b border-rule py-3 last:border-b-0">
               <div className="min-w-0 flex-1">
-                <p className="text-15 font-medium">{app.title}</p>
+                <p className="font-medium">{app.title}</p>
                 <p className="text-secondary">{result?.kind === "failed" ? result.message : `You lose: ${app.loss}`}</p>
               </div>
               {result?.kind === "removed" && (

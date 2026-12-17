@@ -26,24 +26,23 @@ export function Scale(props: Props) {
   const at = (id: string | null) => choices.findIndex((choice) => choice.id === id);
   const centre = (index: number) => `${String(((index + 0.5) / choices.length) * 100)}%`;
   const [from, to] = [at(current), at(wanted)].sort((a, b) => a - b) as [number, number];
-  const moving = wanted !== current && from >= 0;
 
   return (
     <div
       role="radiogroup"
       aria-label={label}
-      className="relative grid h-11 w-full"
+      className="relative grid h-10 w-full"
       style={{ gridTemplateColumns: `repeat(${String(choices.length)}, minmax(0, 1fr))` }}
     >
       <span
         aria-hidden
-        className="pointer-events-none absolute top-[27px] h-px bg-control"
+        className="pointer-events-none absolute top-6 h-px bg-control"
         style={{ left: centre(0), right: centre(0) }}
       />
-      {moving && (
+      {from >= 0 && to >= 0 && (
         <span
           aria-hidden
-          className="pointer-events-none absolute top-[26px] h-[3px] bg-active"
+          className="pointer-events-none absolute top-[23px] h-[3px] bg-active transition-[left,right] duration-160 ease-out"
           style={{ left: centre(from), right: `calc(100% - ${centre(to)})` }}
         />
       )}
@@ -66,14 +65,14 @@ export function Scale(props: Props) {
               onClick={() => { onPick(choice.id); }}
             />
             <span
-              className={`h-[18px] max-w-full truncate rounded-control px-1 text-12 leading-[18px] outline-offset-0 outline-active peer-focus-visible:outline-2 ${
+              className={`h-4 max-w-full truncate rounded-control px-0.5 text-12 leading-4 outline-offset-0 outline-active peer-focus-visible:outline-2 ${
                 isWanted ? "text-active" : "text-tertiary group-hover:text-primary"
               }`}
             >
               {choice.label}
               {marks(isCurrent, isWanted, choice.id === windowsDefault, choice.id === before)}
             </span>
-            <span aria-hidden className="relative flex h-[18px] items-center justify-center">
+            <span aria-hidden className="relative flex h-4 items-center justify-center">
               <Mark current={isCurrent} wanted={isWanted} />
             </span>
             <span aria-hidden className="flex h-2 items-start gap-1">
@@ -110,9 +109,9 @@ function Mark({ current, wanted }: { current: boolean; wanted: boolean }) {
   return <span className="h-2 w-px bg-control group-hover:h-3 group-hover:bg-primary" />;
 }
 
-export function DefaultPointer() {
+export function DefaultPointer({ down = false }: { down?: boolean }) {
   return (
-    <svg viewBox="0 0 8 6" className="h-1.5 w-2 fill-secondary">
+    <svg viewBox="0 0 8 6" className={`h-1.5 w-2 fill-secondary ${down ? "rotate-180" : ""}`}>
       <path d="M4 0 8 6H0Z" />
     </svg>
   );
@@ -129,7 +128,7 @@ export function BeforeRing() {
 /** Explains the marks once per list. */
 export function ScaleLegend() {
   return (
-    <p aria-hidden className="flex items-center gap-4 text-12 text-tertiary">
+    <p aria-hidden className="flex items-center gap-4 text-11 text-tertiary">
       <span className="flex items-center gap-1.5">
         <span className="h-2.5 w-[7px] bg-active" /> Now
       </span>

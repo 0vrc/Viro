@@ -3,15 +3,15 @@ import type { Category } from "./Category";
 import type { Choice } from "./Choice";
 import type { Evidence } from "./Evidence";
 import type { Impact } from "./Impact";
-import type { Place } from "./Place";
 import type { Restart } from "./Restart";
 import type { Risk } from "./Risk";
+import type { Tab } from "./Tab";
 import type { Tier } from "./Tier";
 
 /**
  * A tweak with what follows from its entry.
  */
-export type ListedTweak = { place: Place, technicalName: string, id: string, category: Category, title: string, 
+export type ListedTweak = { tab: Tab, technicalName: string, id: string, category: Category, title: string, 
 /**
  * What changes, in one sentence.
  */

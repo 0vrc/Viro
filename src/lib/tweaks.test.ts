@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
 import type { Intent } from "./generated/Intent";
-import type { Tweak } from "./generated/Tweak";
+import type { ListedTweak } from "./generated/ListedTweak";
 import type { TweakState } from "./generated/TweakState";
-import { type Filter, isSuggested, isVisible, stage, stageAll, wantedChoice } from "./tweaks";
+import { type Filter, isSuggested, isVisible, stage, stageAll, standing, wantedChoice } from "./tweaks";
 
-const gameMode: Tweak = {
+const gameMode: ListedTweak = {
   id: "gaming.game-mode",
   category: "gaming",
   title: "Game Mode",
@@ -23,6 +23,8 @@ const gameMode: Tweak = {
   ],
   windowsDefault: "on",
   recommended: "on",
+  tab: "windows",
+  technicalName: "AutoGameModeEnabled",
 };
 
 const off: TweakState = {
@@ -38,7 +40,7 @@ const unavailable: TweakState = { ...off, current: { kind: "unavailable", reason
 
 const on: Intent = { kind: "set", tweak: "gaming.game-mode", choice: "on" };
 
-const everything: Filter = { category: null, show: "all", query: "", advanced: false };
+const everything: Filter = { tab: null, category: null, show: "all", query: "", advanced: false };
 
 describe("staging", () => {
   it("keeps a new choice and drops it when the current one is picked again", () => {
@@ -72,8 +74,25 @@ describe("filtering", () => {
     expect(isVisible(gameMode, off, { ...everything, query: "autogamemode hklm" })).toBe(false);
   });
 
+  it("lists a tweak only in its own tab", () => {
+    expect(isVisible(gameMode, off, { ...everything, tab: "windows" })).toBe(true);
+    expect(isVisible(gameMode, off, { ...everything, tab: "services" })).toBe(false);
+  });
+
+  it("finds settings that are away from the Windows default", () => {
+    const atDefault: TweakState = { ...off, current: { kind: "choice", id: "on" } };
+    const custom: TweakState = { ...off, current: { kind: "custom" } };
+    const different: Filter = { ...everything, show: "different" };
+    expect(isVisible(gameMode, off, different)).toBe(true);
+    expect(isVisible(gameMode, custom, different)).toBe(true);
+    expect(isVisible(gameMode, atDefault, different)).toBe(false);
+    expect(isVisible(gameMode, unavailable, different)).toBe(false);
+    expect([off, atDefault, custom, unavailable, changedByViro].map((state) => standing(gameMode, state)))
+      .toEqual(["different", "default", "different", "unavailable", "viro"]);
+  });
+
   it("hides advanced and unavailable tweaks, but never one VIRO changed", () => {
-    const advanced: Tweak = { ...gameMode, tier: "advanced" };
+    const advanced: ListedTweak = { ...gameMode, tier: "advanced" };
     expect(isVisible(advanced, off, everything)).toBe(false);
     expect(isVisible(advanced, off, { ...everything, advanced: true })).toBe(true);
     expect(isVisible(gameMode, unavailable, everything)).toBe(false);

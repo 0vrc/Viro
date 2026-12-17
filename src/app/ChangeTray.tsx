@@ -29,7 +29,7 @@ export function ChangeTray() {
     return null;
   }
   return (
-    <div className="flex h-14 shrink-0 items-center gap-4 border-t border-control bg-raised px-8">
+    <div className="flex h-11 shrink-0 animate-tray items-center gap-4 border-t border-control bg-raised px-6">
       <p role="status" className="flex-1 font-medium">
         {count(number, "change")} staged.{" "}
         <span className="font-normal text-secondary">Nothing happens until you review and apply.</span>

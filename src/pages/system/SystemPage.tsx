@@ -27,7 +27,7 @@ export function SystemPage() {
         current={tab}
         onPick={setTab}
       />
-      <div className="relative min-h-0 flex-1 overflow-y-auto px-8 py-4 pb-10">
+      <div className="relative min-h-0 flex-1 overflow-y-auto px-6 pt-1 pb-10">
         {tab === "hardware" && <Hardware />}
         {tab === "programs" && <Programs />}
         {tab === "repair" && <Repair />}
@@ -42,21 +42,21 @@ function Hardware() {
     return <p className="text-secondary">{failure ?? "Reading"}</p>;
   }
   return (
-    <div className="max-w-4xl">
+    <div className="max-w-5xl">
       <dl className="select-text">
         {[...hardware(value.report), ...system(value.report)].map(({ label, value, detail }, index) => (
-          <div key={index} className="grid grid-cols-[160px_minmax(0,1fr)] gap-4 border-b border-rule py-2.5">
-            <dt className="text-secondary">{label}</dt>
+          <div key={index} className="grid grid-cols-[160px_minmax(0,1fr)] gap-4 border-b border-rule py-1.5">
+            <dt className="text-12 leading-5 text-secondary">{label}</dt>
             <dd>
-              <span className="text-15 font-medium">{value}</span>
-              {detail !== "" && <span className="block text-secondary">{detail}</span>}
+              <span className="font-medium">{value}</span>
+              {detail !== "" && <span className="block text-12 text-secondary">{detail}</span>}
             </dd>
           </div>
         ))}
       </dl>
       {value.findings.length > 0 && (
         <>
-          <h2 className="mt-10 pb-2 text-20 font-semibold">Worth a look</h2>
+          <h2 className="display mt-8 pb-2 text-15 font-medium">Worth a look</h2>
           <Findings findings={value.findings} />
         </>
       )}
@@ -106,23 +106,23 @@ function Programs() {
   const measured = usage.processorPercent !== null;
   const sorted = (active: boolean) => ({ "aria-sort": active ? ("descending" as const) : ("none" as const) });
   return (
-    <div className="max-w-4xl">
-      <p className="pb-4 text-15 select-text">
+    <div className="max-w-5xl">
+      <p className="py-3 select-text">
         Memory {bytes(usage.memoryUsed)} of {bytes(usage.memoryTotal)} in use. Processor{" "}
         {usage.processorPercent === null ? "being measured" : `${usage.processorPercent.toFixed(0)}% in use`}.
-        <span className="block text-13 text-secondary">
+        <span className="block text-12 text-secondary">
           Updates every two seconds. Memory is what no other program shares. To close a program, use the program itself or Task Manager.
         </span>
       </p>
       <table className="w-full text-left">
         <thead className="text-12 text-tertiary">
           <tr className="border-b border-rule">
-            <th className="py-2 font-normal">Program</th>
-            <th className="w-28 py-2 text-right font-normal">Processes</th>
-            <th className="w-32 py-2 text-right font-normal" {...sorted(!byMemory)}>
+            <th className="py-1.5 font-normal">Program</th>
+            <th className="w-28 py-1.5 text-right font-normal">Processes</th>
+            <th className="w-32 py-1.5 text-right font-normal" {...sorted(!byMemory)}>
               <SortButton active={!byMemory} onClick={() => { setByMemory(false); }}>Processor</SortButton>
             </th>
-            <th className="w-32 py-2 text-right font-normal" {...sorted(byMemory)}>
+            <th className="w-32 py-1.5 text-right font-normal" {...sorted(byMemory)}>
               <SortButton active={byMemory} onClick={() => { setByMemory(true); }}>Memory</SortButton>
             </th>
           </tr>
@@ -130,7 +130,7 @@ function Programs() {
         <tbody className="tabular-nums">
           {programs.map((program) => (
             <tr key={program.name} className="border-b border-rule">
-              <td className="max-w-0 truncate py-1.5">{program.name}</td>
+              <td className="max-w-0 truncate py-1">{program.name}</td>
               <td className="text-right text-secondary">{program.processes}</td>
               <td className="text-right">{measured ? `${program.processorPercent.toFixed(1)}%` : "–"}</td>
               <td className="text-right">{bytes(program.memory)}</td>
@@ -162,8 +162,8 @@ function Repair() {
     return <p className="text-secondary">{failure ?? "Reading"}</p>;
   }
   return (
-    <div className="max-w-4xl">
-      <p className="pb-4 text-secondary">
+    <div className="max-w-5xl">
+      <p className="py-3 text-secondary">
         These tools are part of Windows. VIRO starts them and shows what they answer. They cannot be undone.
       </p>
       <ul>
@@ -201,15 +201,14 @@ function ToolRow({ tool, isBusy, onRun }: { tool: ToolInfo; isBusy: boolean; onR
     }
   };
   return (
-    <li className="border-t border-rule py-4">
+    <li className="border-t border-rule py-2">
       <div className="flex items-center gap-6">
         <div className="min-w-0 flex-1">
-          <h2 className="text-15 font-medium">{tool.title}</h2>
-          <p>{tool.detail}</p>
-          <p className="text-secondary">
-            {tool.cost} {tool.administrator && "Needs administrator access."}
+          <h2 className="font-medium">{tool.title}</h2>
+          <p className="text-12 text-secondary">
+            {tool.detail} {tool.cost} {tool.administrator && "Needs administrator access."}
           </p>
-          <p className="mt-1 font-mono text-12 text-tertiary select-text">{tool.command}</p>
+          <p className="font-mono text-11 text-tertiary select-text">{tool.command}</p>
         </div>
         <Button disabled={isBusy} aria-label={`Run ${tool.title}`} onClick={() => void run()}>Run</Button>
       </div>

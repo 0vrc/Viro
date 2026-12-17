@@ -11,10 +11,10 @@ interface Props {
 export function Switch({ title, detail, checked, onChange }: Props) {
   const id = useId();
   return (
-    <label className="flex min-h-14 items-center gap-6 border-b border-rule py-3">
+    <label className="flex min-h-12 items-center gap-6 border-b border-rule py-1.5">
       <span className="min-w-0 flex-1">
         <span className="block font-medium">{title}</span>
-        <span id={id} className="block text-secondary">{detail}</span>
+        <span id={id} className="block text-12 text-secondary">{detail}</span>
       </span>
       <input
         type="checkbox"
@@ -30,7 +30,7 @@ export function Switch({ title, detail, checked, onChange }: Props) {
           checked ? "border-active" : "border-control"
         }`}
       >
-        <span className={`absolute inset-y-0.5 w-3.5 ${checked ? "right-0.5 bg-active" : "left-0.5 bg-control"}`} />
+        <span className={`absolute inset-y-0.5 left-0.5 w-3.5 transition-transform duration-120 ease-out ${checked ? "translate-x-4 bg-active" : "bg-control"}`} />
       </span>
       <span className="w-6 text-secondary">{checked ? "On" : "Off"}</span>
     </label>

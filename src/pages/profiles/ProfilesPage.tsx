@@ -48,14 +48,14 @@ export function ProfilesPage() {
   return (
     <>
       {notice !== null && <Alert>{notice}</Alert>}
-      <PageHeader title="Profiles">
+      <PageHeader
+        title="Profiles"
+        note="A profile stages a set of choices. You review every one before anything changes."
+      >
         <Button onClick={() => void bringIn()}>Import</Button>
         <Button onClick={() => { setSaving(true); }}>Save current settings</Button>
       </PageHeader>
-      <p className="border-b border-rule px-8 pb-4 text-secondary">
-        A profile stages a set of choices. You review every one before anything changes.
-      </p>
-      <div className="relative min-h-0 flex-1 overflow-y-auto pb-10">
+      <div className="relative min-h-0 flex-1 overflow-y-auto border-t border-rule pb-10">
         {own.map((profile) => (
           <Row key={`own ${profile.name}`} title={profile.name} choices={profile.choices}>
             <OwnActions {...profile} onFailure={setNotice} />
@@ -64,7 +64,7 @@ export function ProfilesPage() {
         {catalog?.profiles.map(({ id, title, summary, cost, choices }) => (
           <Row key={id} title={title} choices={choices}>
             <p className="mt-1 max-w-xl">{summary}</p>
-            <p className="mt-1 max-w-xl text-secondary">{cost}</p>
+            <p className="max-w-xl text-secondary">{cost}</p>
           </Row>
         ))}
       </div>
@@ -85,7 +85,7 @@ function OwnActions(props: { name: string; choices: Choices; onFailure: (message
     }
   };
   return (
-    <div className="mt-1 -ml-2 flex">
+    <div className="mt-1 -ml-1 flex gap-3">
       <Button kind="quiet" onClick={() => void exportFile()}>Export</Button>
       <Button kind="quiet" onClick={() => { setConfirming(true); }}>Delete</Button>
       {confirming && (
@@ -142,7 +142,7 @@ function Save({ catalog, onClose }: { catalog: Catalog; onClose: () => void }) {
             value={name}
             maxLength={60}
             onChange={(event) => { setName(event.target.value); }}
-            className="mt-1 block h-9 w-full rounded-control border border-control bg-canvas px-3 text-15 select-text"
+            className="mt-1 block h-8 w-full rounded-control border border-control bg-canvas px-2.5 select-text"
           />
         </label>
         <div className="mt-4 flex justify-end gap-2">
@@ -169,10 +169,10 @@ function Row({ title, choices, children }: { title: string; choices: Choices; ch
   const set = usable.filter(([id, choice]) => currentChoice(states[id]) === choice).length;
   const left = usable.length - set;
   return (
-    <section className="border-b border-rule px-8 py-6">
+    <section className="border-b border-rule px-6 py-4">
       <div className="flex items-start gap-6">
         <div className="min-w-0 flex-1">
-          <h2 className="truncate text-20 font-semibold">{title}</h2>
+          <h2 className="display truncate text-20 font-medium">{title}</h2>
           {children}
         </div>
         <div className="flex flex-col items-end gap-2">

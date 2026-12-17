@@ -5,13 +5,15 @@ import type { AppInfo } from "./generated/AppInfo";
 import type { Catalog } from "./generated/Catalog";
 import type { Entry } from "./generated/Entry";
 import type { Intent } from "./generated/Intent";
-import type { Tweak } from "./generated/Tweak";
+import type { ListedTweak } from "./generated/ListedTweak";
+import type { Tab } from "./generated/Tab";
 import { ipc } from "./ipc";
-import { type Filter, type Staged, type States, stage, unstage } from "./tweaks";
+import { type Filter, type Show, type Staged, type States, stage, unstage } from "./tweaks";
 
 export type Page =
   | "overview"
   | "tweaks"
+  | Tab
   | "profiles"
   | "games"
   | "startup"
@@ -32,7 +34,7 @@ interface Store {
   failure: string | null;
   staged: Staged;
   selected: string | null;
-  filter: Omit<Filter, "advanced">;
+  filter: Omit<Filter, "advanced" | "tab">;
   /** The changes being reviewed, or `null` when no review is open. */
   reviewing: Intent[] | null;
   /** Counts every refresh, so pages with their own readings read again. */
@@ -40,7 +42,10 @@ interface Store {
 
   load: () => Promise<void>;
   refresh: () => Promise<void>;
-  open: (page: Page) => void;
+  /** Opens a page with a clean filter. */
+  open: (page: Page, show?: Show) => void;
+  /** Shows one tweak in the full list. */
+  reveal: (id: string) => void;
   select: (id: string | null) => void;
   setFilter: (change: Partial<Store["filter"]>) => void;
   pick: (id: string, choice: string) => void;
@@ -51,6 +56,8 @@ interface Store {
   review: (intents: Intent[] | null) => void;
 }
 
+const EVERYTHING = { category: null, show: "all", query: "" } as const;
+
 export const useStore = create<Store>((set, get) => ({
   page: "overview",
   info: null,
@@ -60,7 +67,7 @@ export const useStore = create<Store>((set, get) => ({
   failure: null,
   staged: {},
   selected: null,
-  filter: { category: null, show: "all", query: "" },
+  filter: EVERYTHING,
   reviewing: null,
   revision: 0,
 
@@ -86,7 +93,10 @@ export const useStore = create<Store>((set, get) => ({
       set({ failure: describeError(error) });
     }
   },
-  open: (page) => { set({ page }); },
+  open: (page, show = "all") => {
+    set({ page, selected: null, filter: { ...EVERYTHING, show } });
+  },
+  reveal: (selected) => { set({ page: "tweaks", selected, filter: EVERYTHING }); },
   select: (selected) => { set({ selected }); },
   setFilter: (change) => { set(({ filter }) => ({ filter: { ...filter, ...change } })); },
   pick: (id, choice) => {
@@ -150,6 +160,6 @@ export const usePreferences = create<Preferences>()(
   ),
 );
 
-export function findTweak(catalog: Catalog | null, id: string): Tweak | undefined {
+export function findTweak(catalog: Catalog | null, id: string): ListedTweak | undefined {
   return catalog?.tweaks.find((tweak) => tweak.id === id);
 }

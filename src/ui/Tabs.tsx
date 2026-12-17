@@ -1,6 +1,7 @@
 interface Props<T> {
   label: string;
-  tabs: readonly (readonly [T, string])[];
+  /** The value, its name, and how many things it holds. */
+  tabs: readonly (readonly [T, string, number?])[];
   current: T;
   onPick: (tab: T) => void;
 }
@@ -11,21 +12,24 @@ export function Tabs<T extends string | null>({ label, tabs, current, onPick }: 
     <div
       role="group"
       aria-label={label}
-      className="flex shrink-0 flex-wrap gap-x-5 border-b border-rule px-8"
+      className="flex shrink-0 flex-wrap gap-x-5 border-b border-rule px-6"
     >
-      {tabs.map(([id, name]) => (
+      {tabs.map(([id, name, number]) => (
         <button
           key={name}
           type="button"
           aria-pressed={current === id}
           onClick={() => { onPick(id); }}
-          className={`h-9 shrink-0 border-b-2 -outline-offset-2 ${
+          className={`h-8 shrink-0 border-b -outline-offset-2 ${
             current === id
-              ? "border-active font-medium text-active"
+              ? "border-active text-active"
               : "border-transparent text-secondary hover:text-primary"
           }`}
         >
           {name}
+          {number !== undefined && (
+            <span className="pl-1.5 font-mono text-11 text-tertiary">{number}</span>
+          )}
         </button>
       ))}
     </div>

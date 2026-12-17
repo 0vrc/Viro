@@ -42,6 +42,7 @@ pub fn run() -> Result<()> {
             commands::machine::get_machine,
             commands::machine::get_usage,
             commands::machine::open_page,
+            commands::machine::open_windows_tool,
             commands::machine::get_maintenance,
             commands::machine::run_tool,
             commands::machine::scan_places,

@@ -34,25 +34,25 @@ export function StartupPage() {
   );
   return (
     <>
-      <PageHeader title="Startup" />
-      <p className="px-8 pb-3 text-secondary">
-        Programs that start when you sign in. Switching one off does not remove it, and you can still open it yourself.
-      </p>
+      <PageHeader
+        title="Startup"
+        note="Programs that start when you sign in. Switching one off does not remove it, and you can still open it yourself."
+      />
       <Tabs
         label="Show"
         tabs={[
-          ["on", `On (${String(on.length)})`],
-          ["off", `Off (${String(entries.length - on.length)})`],
-          ["all", "All"],
+          ["on", "On", on.length],
+          ["off", "Off", entries.length - on.length],
+          ["all", "All", entries.length],
         ]}
         current={show}
         onPick={setShow}
       />
       <div className="relative min-h-0 flex-1 overflow-y-auto pb-10">
-        {value === null && <p className="px-8 py-6 text-secondary">{failure ?? "Reading"}</p>}
+        {value === null && <p className="px-6 py-6 text-secondary">{failure ?? "Reading"}</p>}
         {shown.map((entry) => <Row key={entry.subject} entry={entry} />)}
         {value !== null && shown.length === 0 && (
-          <p className="px-8 py-10 text-15 text-secondary">Nothing here.</p>
+          <p className="px-6 py-8 text-secondary">Nothing here.</p>
         )}
       </div>
     </>
@@ -77,15 +77,15 @@ function Row({ entry }: { entry: StartupEntry }) {
     }
   };
   return (
-    <div className="relative grid min-h-15 grid-cols-[minmax(0,720px)_176px] items-center gap-6 border-b border-rule px-8 py-2">
+    <div className="relative grid min-h-12 grid-cols-[minmax(0,1fr)_176px] items-center gap-6 border-b border-rule px-6 py-1">
       {staged !== undefined && <span aria-hidden className="absolute inset-y-0 left-0 w-[3px] bg-active" />}
       <div className="min-w-0 select-text">
-        <p className="truncate text-15 font-medium">{entry.title}</p>
-        <p className="truncate text-secondary" title={entry.command}>
+        <p className="truncate font-medium">{entry.title}</p>
+        <p className="truncate text-12 text-secondary" title={entry.command}>
           {SOURCE[entry.item.source]}
-          {entry.command !== "" && <span className="pl-3 font-mono text-12 text-tertiary">{entry.command}</span>}
+          {entry.command !== "" && <span className="pl-3 font-mono text-11 text-tertiary">{entry.command}</span>}
         </p>
-        {entry.warning !== null && <p>{entry.warning}</p>}
+        {entry.warning !== null && <p className="text-12">{entry.warning}</p>}
       </div>
       <Scale
         label={`${entry.title} at startup`}

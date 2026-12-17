@@ -17,6 +17,7 @@
     "allow-get-machine",
     "allow-get-usage",
     "allow-open-page",
+    "allow-open-windows-tool",
     "allow-get-maintenance",
     "allow-run-tool",
     "allow-scan-places",

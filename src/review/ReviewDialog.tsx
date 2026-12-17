@@ -128,13 +128,13 @@ export function ReviewDialog({ intents }: { intents: Intent[] }) {
         </p>
       )}
       {administrator > 0 && step.kind === "ready" && (
-        <p className="border-b border-rule py-4 text-secondary">
+        <p className="border-b border-rule py-2.5 text-secondary">
           Windows will ask for permission, because{" "}
           {count(administrator, "change affects", "changes affect")} every account on this PC.
         </p>
       )}
       {protection !== null && (
-        <p className="border-b border-rule py-4 text-secondary">{protection}</p>
+        <p className="border-b border-rule py-2.5 text-secondary">{protection}</p>
       )}
       <ol>
         {reviews.map((review) => {
@@ -189,9 +189,9 @@ function titleOf(step: Step, done: number, total: number): string {
 function Change(props: { review: Review; result: Applied | undefined; waiting: boolean }) {
   const { review, result, waiting } = props;
   return (
-    <li className="border-b border-rule py-4 last:border-b-0">
+    <li className="border-b border-rule py-2.5 last:border-b-0">
       <div className="flex items-baseline gap-4">
-        <h3 className="min-w-0 flex-1 text-15 font-medium">
+        <h3 className="min-w-0 flex-1 font-medium">
           {review.title}{" "}
           <span className="font-normal text-secondary">
             {review.intent.kind === "undo" ? "back to before VIRO" : `to ${review.choice}`}
@@ -205,7 +205,7 @@ function Change(props: { review: Review; result: Applied | undefined; waiting: b
         </p>
       )}
       {review.lines.map((line) => (
-        <div key={line.location} className="mt-2 font-mono text-12 select-text">
+        <div key={line.location} className="mt-1 font-mono text-11 leading-4 select-text">
           <p className="wrap-anywhere text-tertiary">{line.location}</p>
           <p className="wrap-anywhere">
             <span className="text-secondary">{line.before}</span>

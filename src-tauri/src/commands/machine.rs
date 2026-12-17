@@ -19,6 +19,7 @@ use viro_core::startup::StartupEntry;
 use viro_core::usage::Usage;
 
 use super::{SharedBackend, run};
+use viro_core::tweak::Tab;
 
 #[derive(Serialize)]
 #[cfg_attr(test, derive(ts_rs::TS))]
@@ -67,6 +68,11 @@ pub async fn get_usage(backend: SharedBackend<'_>) -> Result<Usage> {
 #[tauri::command]
 pub async fn open_page(page: Page) -> Result<()> {
     viro_windows::shell::open(page.address())
+}
+
+#[tauri::command]
+pub async fn open_windows_tool(tab: Tab) -> Result<()> {
+    viro_windows::shell::open_tool(tab)
 }
 
 #[tauri::command]

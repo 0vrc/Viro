@@ -69,51 +69,45 @@ export function MeasurePage() {
   return (
     <>
       {status.kind === "failed" && <Alert>{status.message}</Alert>}
-      <PageHeader title="Measure">
+      <PageHeader
+        title="Measure"
+        note={`Find out whether a change helps your game. Record ${String(RUNS)} runs, apply the change, then record ${String(RUNS)} more of the same scene. Intel PresentMon counts the frames from outside the game.`}
+      >
         {hasRuns && <Button kind="quiet" disabled={isBusy} onClick={test.clear}>Start over</Button>}
       </PageHeader>
       <div className="relative min-h-0 flex-1 overflow-y-auto pb-10">
-        <div className="max-w-3xl px-8 pb-6">
-          <p className="text-15">
-            Find out whether a change helps your game. Record {RUNS} runs, apply the change, then record {RUNS} more.
-          </p>
-          <p className="mt-1 text-secondary">
-            Play the same scene each time, and the game’s own benchmark is best. Intel PresentMon counts the frames
-            from outside, so nothing is added to the game.
-          </p>
-        </div>
-        <div className="flex min-h-20 flex-wrap items-end gap-x-8 gap-y-3 border-y border-rule px-8 py-4">
+        <div className="flex flex-wrap items-end gap-x-6 gap-y-3 border-y border-rule px-6 py-3">
           <Recorder side="before" runs={before.length} disabled={isBusy} onRecord={record} />
           <Recorder side="after" runs={after.length} disabled={isBusy || before.length === 0} onRecord={record} />
-          <label className="text-secondary">
-            <span className="block pb-1">Length</span>
+          <label>
+            <span className="block pb-1 text-12 text-secondary">Length</span>
             <select
               value={seconds}
               disabled={isBusy}
               onChange={(event) => { setSeconds(Number(event.target.value)); }}
-              className="h-8 rounded-control border border-control bg-canvas px-2 text-primary"
+              className="h-7 rounded-control border border-control bg-canvas px-2 text-primary"
             >
               {LENGTHS.map((length) => <option key={length} value={length}>{length} seconds</option>)}
             </select>
           </label>
-          <p role="status" className="min-h-8 min-w-60 flex-1 text-15 font-medium">{isBusy && status.text}</p>
+          <p role="status" className="min-h-7 min-w-60 leading-7 flex-1 font-medium">{isBusy && status.text}</p>
         </div>
 
         {hasRuns && (
           <>
-            <p className="px-8 pt-6 font-mono text-12 text-secondary select-text">{program}</p>
+            <p className="px-6 pt-6 font-mono text-12 text-secondary select-text">{program}</p>
             {METRICS.map(({ id, name, unit, detail }) => (
-              <section key={id} className="grid grid-cols-[220px_minmax(0,1fr)] gap-8 border-b border-rule px-8 py-5">
+              <section key={id} className="grid grid-cols-[220px_minmax(0,1fr)] gap-8 border-b border-rule px-6 py-5">
                 <div>
-                  <h2 className="text-20 font-semibold">{name}</h2>
+                  <h2 className="display text-15 font-medium">{name}</h2>
                   <Answer verdict={compare(before.map((run) => run[id]), after.map((run) => run[id]))} />
                   <p className="mt-1 text-12 text-tertiary">{detail}</p>
                 </div>
                 <RunStrip label={name} unit={unit} before={before.map((run) => run[id])} after={after.map((run) => run[id])} />
               </section>
             ))}
-            <section className="border-b border-rule px-8 py-5">
-              <h2 className="text-20 font-semibold">Frame times of the last run</h2>
+            <section className="border-b border-rule px-6 py-5">
+              <h2 className="display text-15 font-medium">Frame times of the last run</h2>
               <p className="pb-4 text-12 text-tertiary">
                 The longest frame in each moment, on one scale for both. Lower and flatter is smoother.
               </p>
@@ -159,7 +153,7 @@ function Recorder(props: { side: Side; runs: number; disabled: boolean; onRecord
   const isNext = runs < RUNS;
   return (
     <div role="group" aria-label={`Runs ${side} the change`}>
-      <p aria-hidden className="pb-1 text-secondary">{side === "before" ? "Before" : "After"} the change</p>
+      <p aria-hidden className="pb-1 text-12 text-secondary">{side === "before" ? "Before" : "After"} the change</p>
       <Button kind={isNext ? "primary" : "plain"} disabled={disabled} onClick={() => void onRecord(side)}>
         {isNext ? `Record run ${String(runs + 1)} of ${String(RUNS)}` : "Record another run"}
       </Button>
@@ -175,10 +169,10 @@ function Answer({ verdict }: { verdict: Verdict }) {
       return <p className="text-secondary">Runs still needed: {missing.join(", ")}</p>;
     }
     case "noChange":
-      return <p className="text-15 font-medium">No measurable change</p>;
+      return <p className="font-medium">No measurable change</p>;
     case "change":
       return (
-        <p className="text-15 font-medium">
+        <p className="font-medium">
           {Math.abs(verdict.percent).toFixed(0)}% {verdict.percent > 0 ? "higher" : "lower"} after the change
         </p>
       );
@@ -191,8 +185,8 @@ function Runs() {
     test[side].map((capture, index) => ({ side, capture, index })),
   );
   return (
-    <section className="max-w-4xl px-8 py-5">
-      <h2 className="pb-2 text-20 font-semibold">Every run</h2>
+    <section className="max-w-4xl px-6 py-5">
+      <h2 className="display pb-2 text-15 font-medium">Every run</h2>
       <table className="w-full text-right tabular-nums select-text">
         <thead className="text-12 text-tertiary">
           <tr className="border-b border-rule [&>th]:py-2 [&>th]:font-normal">

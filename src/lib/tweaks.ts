@@ -1,5 +1,7 @@
 import type { Category } from "./generated/Category";
 import type { Intent } from "./generated/Intent";
+import type { ListedTweak } from "./generated/ListedTweak";
+import type { Tab } from "./generated/Tab";
 import type { Tier } from "./generated/Tier";
 import type { Tweak } from "./generated/Tweak";
 import type { TweakState } from "./generated/TweakState";
@@ -9,9 +11,11 @@ export type Staged = Readonly<Record<string, Intent>>;
 
 export type States = Readonly<Record<string, TweakState>>;
 
-export type Show = "all" | "suggested" | "changed" | "unavailable";
+export type Show = "all" | "suggested" | "different" | "changed" | "unavailable";
 
 export interface Filter {
+  /** `null` shows every tab. */
+  tab: Tab | null;
   category: Category | null;
   show: Show;
   query: string;
@@ -89,10 +93,13 @@ export function isAdvanced(tier: Tier): boolean {
 }
 
 export function isVisible(
-  tweak: Tweak,
+  tweak: ListedTweak,
   state: TweakState | undefined,
   filter: Filter,
 ): boolean {
+  if (filter.tab !== null && tweak.tab !== filter.tab) {
+    return false;
+  }
   if (filter.category !== null && tweak.category !== filter.category) {
     return false;
   }
@@ -105,6 +112,8 @@ export function isVisible(
   switch (filter.show) {
     case "suggested":
       return isSuggested(tweak, state);
+    case "different":
+      return state !== undefined && !unavailable && currentChoice(state) !== tweak.windowsDefault;
     case "changed":
       return changed;
     case "unavailable":
@@ -114,8 +123,24 @@ export function isVisible(
   }
 }
 
+/**
+ * Where a setting stands against the Windows default. The overview draws one
+ * mark for each.
+ */
+export type Standing = "unavailable" | "default" | "different" | "viro";
+
+export function standing(tweak: Tweak, state: TweakState | undefined): Standing {
+  if (state === undefined || state.current.kind === "unavailable") {
+    return "unavailable";
+  }
+  if (state.changed !== null) {
+    return "viro";
+  }
+  return currentChoice(state) === tweak.windowsDefault ? "default" : "different";
+}
+
 /** Every word must appear in the name, the description or a registry location. */
-function matches(tweak: Tweak, state: TweakState | undefined, query: string): boolean {
+function matches(tweak: ListedTweak, state: TweakState | undefined, query: string): boolean {
   const words = query.toLowerCase().split(/\s+/).filter(Boolean);
   if (words.length === 0) {
     return true;
@@ -125,6 +150,7 @@ function matches(tweak: Tweak, state: TweakState | undefined, query: string): bo
     tweak.effect,
     tweak.detail,
     tweak.category,
+    tweak.technicalName,
     ...(state?.settings.map((setting) => setting.location) ?? []),
   ]
     .join("\n")

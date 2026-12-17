@@ -11,11 +11,11 @@ const LOOK = {
 };
 
 export function Button({ kind = "plain", className = "", ...props }: Props) {
-  const padding = kind === "quiet" ? "px-2" : "px-4";
+  const padding = kind === "quiet" ? "px-1" : "px-3";
   return (
     <button
       type="button"
-      className={`h-8 shrink-0 rounded-control font-medium whitespace-nowrap ${padding} ${LOOK[kind]} ${className}`}
+      className={`h-7 shrink-0 rounded-control font-medium whitespace-nowrap ${padding} ${LOOK[kind]} ${className}`}
       {...props}
     />
   );

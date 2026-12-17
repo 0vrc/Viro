@@ -1,4 +1,5 @@
-import { memo } from "react";
+import { memo, useEffect, useRef } from "react";
+import type { ListedTweak } from "../../lib/generated/ListedTweak";
 import type { Tweak } from "../../lib/generated/Tweak";
 import type { TweakState } from "../../lib/generated/TweakState";
 import { useStore } from "../../lib/store";
@@ -6,15 +7,28 @@ import { currentChoice, wantedChoice } from "../../lib/tweaks";
 import { Scale } from "../../ui/Scale";
 import { TierMark } from "../../ui/TierMark";
 
-export const TweakRow = memo(function TweakRow({ tweak }: { tweak: Tweak }) {
+/** Marks a row for the arrow keys. */
+export const ROW = "data-row";
+
+export const TweakRow = memo(function TweakRow({ tweak }: { tweak: ListedTweak }) {
   const state = useStore((store) => store.states?.[tweak.id]);
   const isSelected = useStore((store) => store.selected === tweak.id);
   const isStaged = useStore((store) => tweak.id in store.staged);
   const select = useStore((store) => store.select);
+  const row = useRef<HTMLDivElement>(null);
+
+  // Opening a tweak from another page has to bring its row into view.
+  useEffect(() => {
+    if (useStore.getState().selected === tweak.id) {
+      row.current?.scrollIntoView({ block: "center" });
+    }
+  }, [tweak.id]);
 
   return (
     <div
-      className={`relative grid min-h-15 grid-cols-[minmax(0,720px)_min(304px,44%)] items-center gap-6 border-b border-rule px-8 ${
+      ref={row}
+      {...{ [ROW]: "" }}
+      className={`lazy-row relative grid min-h-12 grid-cols-[minmax(0,1fr)_304px] items-center gap-6 border-b border-rule px-6 @min-[820px]:grid-cols-[minmax(0,5fr)_minmax(0,6fr)_304px] ${
         isSelected ? "bg-raised" : "hover:bg-panel"
       }`}
     >
@@ -22,16 +36,27 @@ export const TweakRow = memo(function TweakRow({ tweak }: { tweak: Tweak }) {
       <button
         type="button"
         aria-expanded={isSelected}
+        aria-description={tweak.effect}
         onClick={() => { select(isSelected ? null : tweak.id); }}
         // The whole row opens the details. The scale sits above this layer.
-        className="flex min-w-0 items-center gap-3 py-2 text-left after:absolute after:inset-0"
+        className="flex min-w-0 items-center gap-3 py-1 text-left -outline-offset-2 after:absolute after:inset-0"
       >
         <TierMark tier={tweak.tier} />
         <span className="min-w-0">
-          <span className="block truncate text-15 font-medium">{tweak.title}</span>
-          <span className="block truncate text-secondary">{note(state) ?? tweak.effect}</span>
+          <span className="block truncate leading-[18px] font-medium" title={tweak.title}>{tweak.title}</span>
+          <span aria-hidden className="block truncate text-12 leading-4 text-secondary @min-[820px]:hidden">
+            {note(state) ?? tweak.effect}
+          </span>
+          {tweak.technicalName !== "" && (
+            <span className="hidden truncate font-mono text-11 leading-4 text-tertiary @min-[820px]:block">
+              {tweak.technicalName}
+            </span>
+          )}
         </span>
       </button>
+      <p className="line-clamp-2 hidden text-12 leading-4 text-secondary @min-[820px]:[display:-webkit-box]">
+        {note(state) ?? tweak.effect}
+      </p>
       <div className="relative z-[1] min-w-0"><TweakScale tweak={tweak} place="row" /></div>
     </div>
   );
@@ -63,12 +88,12 @@ export function TweakScale({ tweak, place }: { tweak: Tweak; place: "row" | "det
     <div className="flex items-start gap-3">
       {state.current.kind === "custom" && (
         <div className="flex w-14 shrink-0 flex-col items-center text-12">
-          <span className={`leading-[18px] ${wanted === null ? "text-active" : "text-tertiary"}`}>
+          <span className={`leading-4 ${wanted === null ? "text-active" : "text-tertiary"}`}>
             Custom
           </span>
           <span
             aria-hidden
-            className={`mt-0.5 h-3.5 w-2.5 ${wanted === null ? "bg-active" : "bg-control"}`}
+            className={`mt-px h-3.5 w-2.5 ${wanted === null ? "bg-active" : "bg-control"}`}
           />
         </div>
       )}

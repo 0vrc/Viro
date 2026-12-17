@@ -6,6 +6,7 @@ import type { Intent } from "./generated/Intent";
 import type { Progress } from "./generated/Progress";
 import type { RestorePoint } from "./generated/RestorePoint";
 import type { Review } from "./generated/Review";
+import type { Tab } from "./generated/Tab";
 import type { ToApply } from "./generated/ToApply";
 import type { TweakState } from "./generated/TweakState";
 import type { Capture } from "./generated/Capture";
@@ -41,6 +42,7 @@ export const ipc = {
   machine: () => invoke<Machine>("get_machine"),
   usage: () => invoke<Usage>("get_usage"),
   openPage: (page: WindowsPage) => invoke<null>("open_page", { page }),
+  openWindowsTool: (tab: Tab) => invoke<null>("open_windows_tool", { tab }),
   maintenance: () => invoke<Maintenance>("get_maintenance"),
   runTool: (tool: Tool) => invoke<ToolResult>("run_tool", { tool }),
   scan: (places: Place[]) => invoke<Found[]>("scan_places", { places }),

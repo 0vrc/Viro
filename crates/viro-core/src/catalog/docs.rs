@@ -5,13 +5,13 @@ use std::fmt::Write;
 
 use super::{PROFILES, REJECTED, find, tweaks};
 use crate::resource::Scope;
-use crate::tweak::{Evidence, Place, Restart, Tweak};
+use crate::tweak::{Evidence, Restart, Tab, Tweak};
 
-const PLACES: [(Place, &str); 4] = [
-    (Place::Windows, "Windows"),
-    (Place::Registry, "Registry"),
-    (Place::Policy, "Group Policy"),
-    (Place::Services, "Services"),
+const TABS: [(Tab, &str); 4] = [
+    (Tab::Windows, "Windows"),
+    (Tab::Registry, "Registry"),
+    (Tab::Policy, "Group Policy"),
+    (Tab::Services, "Services"),
 ];
 
 fn describe(tweak: &Tweak) -> String {
@@ -65,9 +65,9 @@ fn document() -> String {
          exact value\nthat was there before VIRO.\n",
         tweaks().count()
     );
-    for (place, name) in PLACES {
+    for (tab, name) in TABS {
         let _ = write!(text, "\n## {name}\n");
-        for tweak in tweaks().filter(|tweak| tweak.place() == place) {
+        for tweak in tweaks().filter(|tweak| tweak.tab() == tab) {
             let _ = write!(text, "\n{}", describe(tweak));
         }
     }

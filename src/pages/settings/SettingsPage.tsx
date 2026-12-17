@@ -19,7 +19,7 @@ export function SettingsPage() {
   return (
     <>
       <PageHeader title="Settings" />
-      <div className="relative min-h-0 flex-1 overflow-y-auto px-8 pb-10">
+      <div className="relative min-h-0 flex-1 overflow-y-auto px-6 pb-10">
         <div className="max-w-3xl border-t border-rule">
           <Switch
             title="Show advanced tweaks"
@@ -35,24 +35,24 @@ export function SettingsPage() {
           />
         </div>
 
-        <h2 className="mt-12 text-20 font-semibold">Tweaks VIRO refuses</h2>
-        <p className="mt-1 max-w-2xl text-secondary">
+        <h2 className="display mt-8 text-15 font-medium">Tweaks VIRO refuses</h2>
+        <p className="max-w-2xl text-secondary">
           Other tools offer these. VIRO leaves them out on purpose, and this is why.
         </p>
-        <dl className="mt-4 max-w-4xl border-t border-rule select-text">
+        <dl className="mt-2 max-w-5xl border-t border-rule select-text">
           {rejected?.map((entry) => (
             <div
               key={entry.title}
-              className="grid grid-cols-[minmax(0,2fr)_100px_minmax(0,3fr)] gap-6 border-b border-rule py-3"
+              className="grid grid-cols-[minmax(0,2fr)_100px_minmax(0,3fr)] gap-6 border-b border-rule py-2"
             >
               <dt className="font-medium">{entry.title}</dt>
-              <dd className="text-secondary">{VERDICT[entry.verdict]}</dd>
-              <dd className="text-secondary">{entry.reason}</dd>
+              <dd className="text-12 leading-5 text-secondary">{VERDICT[entry.verdict]}</dd>
+              <dd className="text-12 leading-5 text-secondary">{entry.reason}</dd>
             </div>
           ))}
         </dl>
 
-        <h2 className="mt-12 text-20 font-semibold">About</h2>
+        <h2 className="display mt-8 text-15 font-medium">About</h2>
         <p className="mt-1 text-secondary select-text">
           VIRO {info?.version}. Windows build {info?.windowsBuild}. Free software under GPL-3.0 or
           later. VIRO sends nothing over the internet.

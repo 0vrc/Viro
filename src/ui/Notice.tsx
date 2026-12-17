@@ -15,8 +15,8 @@ export function Alert({ children, action }: { children: ReactNode; action?: Reac
 
 export function Empty({ children, action }: { children: ReactNode; action?: ReactNode }) {
   return (
-    <div className="flex flex-col items-start gap-4 px-8 py-16">
-      <p className="max-w-md text-15 text-secondary">{children}</p>
+    <div className="flex flex-col items-start gap-3 px-6 py-8">
+      <p className="max-w-md text-secondary">{children}</p>
       {action}
     </div>
   );

@@ -22,11 +22,11 @@ pub enum Category {
 }
 
 /// Where in Windows a person would look for the setting.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[cfg_attr(feature = "typescript", derive(ts_rs::TS))]
 #[cfg_attr(feature = "typescript", ts(export))]
 #[serde(rename_all = "camelCase")]
-pub enum Place {
+pub enum Tab {
     /// Windows has its own switch, or it belongs to a device or a power plan.
     Windows,
     /// Only the registry holds it.
@@ -159,13 +159,13 @@ impl Tweak {
     }
 
     /// Follows from what the tweak writes, so an entry cannot be filed wrongly.
-    pub fn place(&self) -> Place {
+    pub fn tab(&self) -> Tab {
         let mut registry_only = true;
         for target in self.choices[0].targets {
             match &target.resource {
-                Resource::Service { .. } => return Place::Services,
+                Resource::Service { .. } => return Tab::Services,
                 Resource::Registry { key, .. } if key.contains(r"\Policies\") => {
-                    return Place::Policy;
+                    return Tab::Policy;
                 }
                 Resource::Registry { .. }
                 | Resource::RegistryField { .. }
@@ -174,8 +174,8 @@ impl Tweak {
             }
         }
         match self.evidence {
-            Evidence::Documented(_) | Evidence::Community(_) if registry_only => Place::Registry,
-            _ => Place::Windows,
+            Evidence::Documented(_) | Evidence::Community(_) if registry_only => Tab::Registry,
+            _ => Tab::Windows,
         }
     }
 
