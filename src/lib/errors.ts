@@ -37,3 +37,11 @@ export function describeError(error: unknown): string {
   // The table is keyed by kind, so each function receives its own error.
   return (DESCRIBE[error.kind] as (error: ViroError) => string)(error);
 }
+
+/** The user asked for a restore point first, so without one nothing is applied. */
+export function withoutRestorePoint(error: unknown): string {
+  if (isViroError(error) && error.kind === "elevationDeclined") {
+    return describeError(error);
+  }
+  return `${describeError(error)} There is no restore point, so VIRO changed nothing. To continue without one, review again and clear "Create a restore point first".`;
+}

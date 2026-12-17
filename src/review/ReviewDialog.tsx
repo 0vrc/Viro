@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { describeError } from "../lib/errors";
+import { describeError, withoutRestorePoint } from "../lib/errors";
 import type { Applied } from "../lib/generated/Applied";
 import type { Intent } from "../lib/generated/Intent";
 import type { RestorePoint } from "../lib/generated/RestorePoint";
@@ -63,7 +63,8 @@ export function ReviewDialog({ intents }: { intents: Intent[] }) {
       try {
         setProtection(PROTECTED[await ipc.createRestorePoint()]);
       } catch (error) {
-        setProtection(describeError(error));
+        setStep({ kind: "failed", message: withoutRestorePoint(error) });
+        return;
       }
     }
     const changes = ready.map((review) => ({
