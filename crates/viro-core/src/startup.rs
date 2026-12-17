@@ -136,11 +136,17 @@ impl StartupItem {
     /// VIRO leaves parts of Windows itself alone.
     pub fn is_protected(&self) -> bool {
         match self.source {
-            StartupSource::Task => self
-                .name
-                .trim_start_matches('\\')
-                .to_lowercase()
-                .starts_with("microsoft\\"),
+            // The name can come from a tampered interface. Anything but a plain
+            // path could be another way to write a Windows task.
+            StartupSource::Task => {
+                let folder = self.name.split('\\').find(|part| !part.is_empty());
+                folder.is_none_or(|folder| folder.eq_ignore_ascii_case("microsoft"))
+                    || self.name.contains('/')
+                    || self
+                        .name
+                        .split('\\')
+                        .any(|part| part.trim_matches(['.', ' ']).is_empty() && !part.is_empty())
+            }
             _ => self.name.eq_ignore_ascii_case(PROTECTED),
         }
     }
@@ -234,6 +240,23 @@ mod tests {
         StartupItem {
             source,
             name: name.into(),
+        }
+    }
+
+    #[test]
+    fn no_spelling_of_a_windows_task_gets_through() {
+        for name in [
+            r"\Microsoft\Windows\Defrag\ScheduledDefrag",
+            r"\MICROSOFT\Windows\Defrag\ScheduledDefrag",
+            "/Microsoft/Windows/Defrag/ScheduledDefrag",
+            r"\Vendor\..\Microsoft\Windows\Defrag\ScheduledDefrag",
+            r"\.\Microsoft\Windows\Defrag\ScheduledDefrag",
+            "",
+        ] {
+            assert!(item(StartupSource::Task, name).is_protected(), "{name}");
+        }
+        for name in [r"\Vendor\Update.Task", r"\Intel Extreme Tuning Utility"] {
+            assert!(!item(StartupSource::Task, name).is_protected(), "{name}");
         }
     }
 

@@ -5,7 +5,7 @@
 | Command | Runs as | Purpose |
 |---|---|---|
 | `viro.exe` | Normal user | The interface |
-| `viro.exe worker --pipe <id>` | Administrator | Machine-level changes, started by the interface |
+| `viro.exe worker --pipe <id>` | Administrator | Changes to the whole PC, started by the interface |
 | `viro.exe restore --all` | Caller | Recovery without the interface. The uninstaller uses it. |
 
 `src-tauri/src/main.rs` picks the mode before Tauri starts, so the elevated modes
@@ -16,19 +16,58 @@ one file to sign.
 
 | Crate | Owns | Must not |
 |---|---|---|
-| `viro-core` | Types, modes, worker messages, errors | Call Windows |
+| `viro-core` | The catalog, planning, history, messages, statistics | Call Windows |
 | `viro-windows` | Every Windows call | Decide policy |
 | `viro-worker` | The elevated loop and the client that starts it | Use `unsafe` |
 | `src-tauri` | The window, commands and shared state | Contain system logic |
 
+## Two kinds of work
+
+**Changes** can be undone. A tweak, a startup item, a game setting, a profile and
+an undo all become the same thing, a list of steps with an old and a new value.
+
+```
+Intent -> plan -> Review (shown to the user) -> Approved -> apply -> verify
+```
+
+1. The interface sends an `Intent`, which holds only names.
+2. `plan` reads the current values and returns a `Review` with a fingerprint.
+3. The user approves. The interface sends the intent and the fingerprint back.
+4. `apply` plans again. If the fingerprint differs, something changed in the
+   meantime, and nothing is written.
+5. The engine saves the old value to disk, writes, reads back and records the
+   outcome.
+
+**Jobs** cannot be undone: removing apps, deleting files, repair tools. They use
+the separate trait `Jobs`, which has no undo to promise.
+
+## History
+
+Each history is a file with one JSON record per line, flushed before the next
+step. It survives a torn last line.
+
+| File | Written by | Holds |
+|---|---|---|
+| `%LOCALAPPDATA%\VIRO\history.jsonl` | The interface | Settings of one user |
+| `%ProgramData%\VIRO\history.jsonl` | The worker | Settings of the whole PC. Only administrators can write it. |
+
+- The first value VIRO ever saw is the one undo returns to.
+- "Missing" is a value too, so undo deletes what VIRO created.
+- After a crash, opening the history finishes or reverts the interrupted step.
+- If another program changed a value after VIRO, undo says so and does not
+  overwrite it.
+
+A setting of a user is never written by the worker. When someone types another
+person's password into the prompt, the worker runs as that other person.
+
 ## Interface to Rust
 
-React calls the functions in `src/lib/ipc.ts`. `src-tauri/build.rs` lists every
-command, and `src-tauri/capabilities/default.json` grants them to the main
-window. A new command needs both, or Tauri refuses it.
+React calls the functions in `src/lib/ipc.ts`. `cargo test` generates the types in
+`src/lib/generated` from Rust. Failures arrive as `ViroError`, and
+`src/lib/errors.ts` turns each into a sentence.
 
-`cargo test` generates the TypeScript types in `src/lib/generated` from Rust.
-Failures arrive as `ViroError`, and `src/lib/errors.ts` turns each into a sentence.
+Staged changes live in one map in `src/lib/store.ts`, so every page shares the
+tray, the review and the history.
 
 ## Interface to worker
 
@@ -39,9 +78,23 @@ Failures arrive as `ViroError`, and `src/lib/errors.ts` turns each into a senten
 4. The worker checks that the pipe belongs to the same program file.
 5. Each message is a four-byte length and then JSON, up to 1 MiB.
 
-The interface owns the pipe so that the access list still fits when a standard
-user types another account's administrator password. That case is not tested yet.
-
 The pipe is synchronous, so Windows runs one operation on it at a time. The
 worker reads and replies from a single loop. A second thread waiting to read
 would block every reply.
+
+## Cleanup
+
+The scan remembers each file with its size and time. Cleaning opens each file
+again without following links, checks that its real location is still inside the
+scanned folder and that nothing changed, and deletes it through that same handle.
+This stops another program from swapping a folder for a link in between.
+
+## Measure
+
+The worker starts Intel's PresentMon, which reads events that Windows already
+records. Nothing is loaded into the game. The worker holds the file open while it
+checks the hash and runs it, so it cannot be replaced in between.
+
+Two groups count as different only when no run of one overlaps the other, the
+middle runs are further apart than either group is wide, and the difference is at
+least 2 percent.

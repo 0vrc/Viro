@@ -1,33 +1,61 @@
 # Progress
 
-| Phase | State |
-|---|---|
-| 0. Foundation | Built. Checks that need a disposable machine are open. |
-| 1. Design and brand | Not started |
-| 2. Engine | Not started |
-| 3. Elevated worker | Connection only, from the phase 0 prototype |
-| 4. First usable version | Not started |
-| 5. Full tweak library | Not started |
-| 6. System detection | Not started |
-| 7. Apps and cleanup | Not started |
-| 8. Measure | Prototype only |
-| 9. Release 1.0 | Not started |
+Last updated on 17 December 2026. Everything here was run on one laptop with
+Windows 11 Pro build 26300, unless a line says otherwise.
 
-## Phase 0 prototypes
+| Phase | Built | Checked | Open |
+|---|---|---|---|
+| 0. Foundation | Yes | Build, pipe, title bar | CI has never run |
+| 1. Design and brand | Yes | Screenshots at 960, 1200 and 1920 pixels, keyboard, contrast | Approval of the logo |
+| 2. Engine | Yes | Interrupted at every step in tests | Real round trip in a virtual machine |
+| 3. Elevated worker | Yes | Refuses foreign processes | Real round trip, the Windows prompt, a second administrator account |
+| 4. First usable version | Yes | Whole flow in a dry run | Install, use and uninstall in a virtual machine |
+| 5. Full library | Yes, 56 tweaks | Catalog rules, and every evidence link answers | Round trip on each Windows release |
+| 6. System | Yes | Values match Windows on this PC | Two more PCs |
+| 7. Apps and cleanup | Yes | Junction attack and changed files in tests | Real removal and cleaning |
+| 8. Measure | Yes | Identical runs give no change, a halved frame rate is found | A real game |
+| 9. Release 1.0 | Partly | Licences, keyboard, high contrast | Signing, upgrade tests |
 
-All results are from one PC with Windows 11 build 26300, on 17 December 2026.
+## What has never happened for real
+
+VIRO has not written a single setting to a real Windows yet. The dry run and the
+tests replace the last step, the write itself. Before a release, a disposable
+machine must confirm these:
+
+- Every tweak, startup item and game setting, applied and undone
+- Restore points, app removal, the repair tools, cleaning and the Explorer restart
+- Both installers, the uninstaller's restore question, and an upgrade
+- The elevation prompt, accepted and declined, also with another person's password
+- Anything on Windows 10
+
+`round_trip` and `tests/installer.ps1` cover the first and third line, and CI runs
+both once the repository is on GitHub. CI machines run Windows Server, so they do
+not replace a test on Windows 10 and 11.
+
+## Measured
 
 | Question | Result |
 |---|---|
-| Can one program elevate itself and talk over a pipe in the release build? | Yes, from an elevated interface. The worker is reused, replaced after being killed, and ends with the interface. The path from a normal interface through the Windows prompt still needs a person to test it. |
-| Is the pipe private? | Yes. A normal process gets access denied, and an unexpected elevated process is refused. `crates/viro-windows/tests/pipe.rs` covers both. |
-| Can the uninstaller restore changes first? | The hook compiles into the installer. It has not been run. `tests/installer.ps1` runs it on a disposable machine. |
-| Can the native title bar match the interface? | Yes on Windows 11. Windows 10 and Snap Layouts are not tested. |
-| Can PresentMon measure frames without injection? | Yes. Version 2.6.1 recorded the desktop compositor at a median of 6.95 ms, which matches the 144 Hz display. It was started from an administrator terminal, not by the worker, and not with a game. |
+| Does Measure find the right frame rate? | A window drawing at 144 Hz gave 144.0 FPS in 5 of 6 runs of the test and 143.9 in the other. Drawing every second frame gave 72.0. |
+| Do identical runs give "No measurable change"? | Yes, for the average and the 1% low, with three runs on each side. |
+| Does memory per program match Windows? | `svchost.exe` gave 108 MB, and the Windows counter gave 110 MB moments later. |
+| Is the pipe private? | Yes. A normal process gets access denied, and an unexpected elevated process is refused. |
 
-## Open
+## Decisions that differ from the plan
 
-- CI is written but has never run, because the repository is not on GitHub.
-- The program icon is still the Tauri template's. Phase 1 replaces it.
-- The identifier `com.vanrave.viro` names the data folders and becomes permanent
-  at the first public release.
+- **No log files.** The history already records every change and its outcome, and
+  errors appear where they happen.
+- **No UI test framework.** The flows were driven in the real window with a script.
+  Playwright would be worth adding once the repository has CI.
+- **No `sysinfo` library.** It counted protected programs as using nothing.
+- **Left out of the catalog.** Encrypted DNS, page file size, memory compression
+  and processor idle states. They need a new kind of setting, or have no shown
+  benefit. NVIDIA driver profiles are planned for after 1.0.
+- **Security settings are shown and never changed.** Memory Integrity costs some
+  performance on some PCs. VIRO opens the Windows page for it.
+
+## Before the first public release
+
+- The identifier `com.vanrave.viro` names the data folders and becomes permanent.
+- Nobody has checked whether the name VIRO is free to use as a trademark.
+- The files are unsigned, so SmartScreen will warn.

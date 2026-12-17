@@ -1,18 +1,42 @@
 # VIRO
 
 VIRO is a free, open-source Windows optimizer for gaming and everyday use. It
-targets Windows 10 22H2 and Windows 11, x64.
+runs on Windows 10 22H2 and Windows 11, x64.
 
-**Status: foundation build.** VIRO has no optimization features yet, and this
-version changes no Windows settings. See [progress](docs/progress.md).
+**Status: not released yet.** Every feature below is built and runs on the
+development PC. Writing settings for real has not been tested on a separate
+machine, so do not use VIRO on a PC you rely on. [Progress](docs/progress.md)
+lists what is tested and what is not.
 
-## What VIRO will hold to
+## What it does
 
-- Every change shows its exact effect, its evidence and its downside first.
-- The original value is saved before anything changes, so it can be undone.
-- Tweaks without a source or a measurement are left out, and VIRO says why.
-- Defender, Firewall and Windows Update are never disabled.
-- No ads, accounts, telemetry or paid features.
+| Page | Purpose |
+|---|---|
+| Overview | Your hardware, what is worth a look, and what VIRO has changed |
+| Tweaks | [56 settings](docs/tweaks.md), each with its effect, downside and evidence |
+| Profiles | Balanced, Gaming, Competitive Gaming and Maximum Performance, or your own. Import and export as a file. |
+| Games | The graphics card and fullscreen optimizations for each game |
+| Startup | What starts with Windows, switched the way Task Manager does it |
+| Apps | Removes apps that came with Windows, from a list of safe ones |
+| Cleanup | Scans first, shows the files, then deletes only what you select |
+| System | Hardware, running programs, and the repair tools of Windows |
+| Measure | Records a game before and after a change, and says when there is no difference |
+| History | Every change, with undo for one or all |
+
+## What VIRO holds to
+
+- You see the exact old and new value of every setting before anything changes.
+- The old value is saved first, and undo returns exactly that value.
+- Removing apps, deleting files and repair tools cannot be undone. VIRO says so
+  before you start them.
+- A tweak without a source is left out. VIRO lists the popular tweaks it refuses,
+  with the reason.
+- Defender, Firewall and Windows Update are never switched off.
+- No ads, accounts, telemetry or paid features. VIRO sends nothing over the
+  internet.
+
+Expect small gains. Most tweaks help only in specific cases, and the Measure page
+exists so that you can check instead of believe.
 
 ## Build it
 
@@ -21,11 +45,8 @@ You need Windows, [Rust](https://rustup.rs) (stable, MSVC),
 
 ```
 npm ci
-npm run tauri dev      # run in development
-npm run tauri build    # build the program and both installers
+npm run tauri build
 ```
-
-`npm run tauri build` writes:
 
 | File | Location |
 |---|---|
@@ -34,15 +55,25 @@ npm run tauri build    # build the program and both installers
 | MSI installer | `target/release/bundle/msi/` |
 
 The program needs the WebView2 runtime. Windows 11 includes it, and the
-installers download it when it is missing.
+installers download it when it is missing. To measure games with the standalone
+program, put `src-tauri/resources/PresentMon.exe` in the same folder.
+
+The files are not signed, so Windows SmartScreen warns about them.
+
+If VIRO itself does not start, `viro.exe restore --all` undoes its changes.
+Windows asks for permission when some of them affect the whole PC. The NSIS
+uninstaller offers this. The MSI cannot, so restore before you remove it.
 
 ## More
 
+- [Every tweak](docs/tweaks.md)
 - [Architecture](docs/architecture.md)
+- [Development](docs/development.md)
 - [Contributing](CONTRIBUTING.md)
 - [Security](SECURITY.md)
 - [Changelog](CHANGELOG.md)
 
 ## License
 
-[GPL-3.0-or-later](LICENSE)
+[GPL-3.0-or-later](LICENSE). VIRO includes
+[work by other people](THIRD-PARTY.txt), such as Intel's PresentMon.

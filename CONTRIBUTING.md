@@ -6,6 +6,7 @@ Run the same checks as CI:
 
 ```
 npm run lint
+npm test
 npm run build
 cargo fmt --all --check
 cargo clippy --workspace --all-targets -- -D warnings
@@ -15,7 +16,9 @@ cargo test --workspace
 Run the Rust tests from a normal terminal and from an administrator terminal.
 The pipe tests check different things in each.
 
-`cargo test` also regenerates `src/lib/generated`. Commit any change it makes.
+`cargo test` also writes `src/lib/generated` and `docs/tweaks.md`. Commit any
+change it makes. [Development](docs/development.md) explains the dry run and how
+to add a tweak.
 
 ## Rules
 
