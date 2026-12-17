@@ -11,6 +11,22 @@ fn main() {
         "get_history",
         "create_restore_point",
         "repair_changes",
+        "get_machine",
+        "get_usage",
+        "open_page",
+        "get_maintenance",
+        "run_tool",
+        "scan_places",
+        "clean_places",
+        "get_apps",
+        "remove_app",
+        "open_store_page",
+        "get_startup",
+        "get_games",
+        "pick_program",
+        "export_profile",
+        "import_profile",
+        "record_frames",
     ]);
     tauri_build::try_build(tauri_build::Attributes::new().app_manifest(commands))
         .expect("the Tauri build step failed");

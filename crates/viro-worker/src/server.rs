@@ -5,11 +5,12 @@ use std::time::{Duration, Instant};
 
 use viro_core::engine::Engine;
 use viro_core::error::{Result, ViroError};
+use viro_core::jobs::Jobs;
 use viro_core::journal::Journal;
 use viro_core::protocol::{Request, receive, send};
 use viro_core::resource::System;
 use viro_windows::{
-    elevation::is_elevated, facts::facts, pipe, restore_point, settings::Windows, storage,
+    elevation::is_elevated, facts::facts, jobs::WindowsJobs, pipe, settings::Windows, storage,
 };
 
 use crate::Service;
@@ -23,7 +24,7 @@ pub fn run(pipe_id: &str) -> Result<()> {
         return Err(ViroError::ElevationDeclined);
     }
     let mut pipe = pipe::connect(pipe_id)?;
-    let mut service = service(Windows)?;
+    let mut service = service(Windows, WindowsJobs::default())?;
     let activity = Activity::default();
     activity.exit_when_idle();
 
@@ -42,12 +43,10 @@ pub fn run(pipe_id: &str) -> Result<()> {
 }
 
 /// Opens the machine history, which also repairs an interrupted change.
-pub fn service<S: System>(system: S) -> Result<Service<S>> {
+pub fn service<S: System, J: Jobs>(system: S, jobs: J) -> Result<Service<S, J>> {
     let history = Journal::open(&storage::protect_machine_folder()?)?;
     let engine = Engine::open(system, history)?;
-    Ok(Service::new(engine, facts(), || {
-        restore_point::create("Before VIRO changes")
-    }))
+    Ok(Service::new(engine, facts(), jobs))
 }
 
 /// When the worker last became idle, or `None` while it handles a request.

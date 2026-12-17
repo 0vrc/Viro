@@ -9,7 +9,9 @@ use std::io::{self, Read, Write};
 use serde::{Deserialize, Serialize, de::DeserializeOwned};
 
 use crate::error::ViroError;
+use crate::jobs::{Cleaned, Found, Place, Tool, ToolResult};
 use crate::journal::Outcome;
+use crate::measure::Capture;
 use crate::plan::Approved;
 
 const MAX_MESSAGE_BYTES: u32 = 1024 * 1024;
@@ -20,14 +22,22 @@ pub enum Request {
     Status,
     Apply(Approved),
     CreateRestorePoint,
+    Run(Tool),
+    Scan(Vec<Place>),
+    Clean(Vec<Place>),
+    Capture { seconds: u32 },
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub enum Response {
     Status(WorkerStatus),
     Applied(Outcome),
     RestorePoint(RestorePoint),
+    Ran(ToolResult),
+    Found(Vec<Found>),
+    Cleaned(Vec<Cleaned>),
+    Captured(Vec<Capture>),
     Failed(ViroError),
 }
 

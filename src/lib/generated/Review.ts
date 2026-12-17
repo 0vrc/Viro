@@ -6,7 +6,7 @@ import type { Restart } from "./Restart";
 /**
  * One change as the review shows it.
  */
-export type Review = { intent: Intent, title: string, choice: string, administrator: boolean, restart: Restart, 
+export type Review = { intent: Intent, subject: string, title: string, choice: string, administrator: boolean, restart: Restart, 
 /**
  * Empty when the PC is already set this way.
  */

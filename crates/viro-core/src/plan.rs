@@ -8,11 +8,14 @@ use crate::catalog;
 use crate::engine::{Engine, Work, steps_to, steps_to_undo};
 use crate::error::{Result, ViroError};
 use crate::facts::Facts;
+use crate::games::{self, GameSetting};
 use crate::journal::{Action, Change, Outcome, Step, held};
 use crate::resource::{Reading, Resource, Scope, System, Target, Value};
+use crate::startup::StartupItem;
 use crate::tweak::{Restart, Tweak};
 
-/// What the interface may ask for. Only names, never a place or a value.
+/// What the interface may ask for. Only names, never a place or a value. A game
+/// is named by its path, and that affects only the current user.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[cfg_attr(feature = "typescript", derive(ts_rs::TS))]
 #[cfg_attr(feature = "typescript", ts(export))]
@@ -20,6 +23,15 @@ use crate::tweak::{Restart, Tweak};
 pub enum Intent {
     Set {
         tweak: String,
+        choice: String,
+    },
+    Startup {
+        item: StartupItem,
+        enabled: bool,
+    },
+    Game {
+        program: String,
+        setting: GameSetting,
         choice: String,
     },
     /// Returns everything a subject changed to its value before VIRO.
@@ -76,6 +88,7 @@ pub struct Plan {
 #[serde(rename_all = "camelCase")]
 pub struct Review {
     pub intent: Intent,
+    pub subject: String,
     pub title: String,
     pub choice: String,
     pub administrator: bool,
@@ -144,6 +157,32 @@ pub fn plan(
                 },
             })
         }
+        Intent::Startup { item, enabled } => Ok(Plan {
+            scope: item.scope(),
+            restart: Restart::None,
+            work: Work {
+                action: Action::Set,
+                subject: item.subject(),
+                title: intent.title(),
+                choice: intent.choice(),
+                steps: item.steps(*enabled, system)?,
+            },
+        }),
+        Intent::Game {
+            program,
+            setting,
+            choice,
+        } => Ok(Plan {
+            scope: Scope::User,
+            restart: Restart::None,
+            work: Work {
+                action: Action::Set,
+                subject: setting.subject(program),
+                title: intent.title(),
+                choice: intent.choice(),
+                steps: setting.steps(program, choice, system)?,
+            },
+        }),
         Intent::Undo { subject } => {
             let scope = histories
                 .holder(subject)
@@ -227,6 +266,7 @@ pub fn review(
             let plan = plan(&intent, &system, facts, histories);
             match plan {
                 Ok(plan) => Review {
+                    subject: intent.subject(),
                     intent,
                     administrator: plan.scope == Scope::Machine,
                     restart: plan.restart,
@@ -243,17 +283,10 @@ pub fn review(
 }
 
 fn refused(intent: Intent, error: &ViroError) -> Review {
-    let subject = intent.subject();
-    let tweak = catalog::find(subject);
-    let choice = match &intent {
-        Intent::Set { choice, .. } => tweak
-            .and_then(|tweak| tweak.choice(choice))
-            .map_or(choice.clone(), |choice| choice.label.to_owned()),
-        Intent::Undo { .. } => "Before VIRO".into(),
-    };
     Review {
-        title: tweak.map_or(subject, |tweak| tweak.title).to_owned(),
-        choice,
+        subject: intent.subject(),
+        title: intent.title(),
+        choice: intent.choice(),
         administrator: false,
         restart: Restart::None,
         lines: Vec::new(),
@@ -264,18 +297,52 @@ fn refused(intent: Intent, error: &ViroError) -> Review {
 }
 
 impl Intent {
-    pub fn subject(&self) -> &str {
+    pub fn subject(&self) -> String {
         match self {
-            Self::Set { tweak, .. } => tweak,
-            Self::Undo { subject } => subject,
+            Self::Set { tweak, .. } => tweak.clone(),
+            Self::Startup { item, .. } => item.subject(),
+            Self::Game {
+                program, setting, ..
+            } => setting.subject(program),
+            Self::Undo { subject } => subject.clone(),
+        }
+    }
+
+    fn title(&self) -> String {
+        let of_tweak = |id: &str| catalog::find(id).map_or(id, |tweak| tweak.title).to_owned();
+        match self {
+            Self::Set { tweak, .. } => of_tweak(tweak),
+            Self::Startup { item, .. } => {
+                let name = item.name.rsplit('\\').next().unwrap_or(&item.name);
+                format!("{name} at startup")
+            }
+            Self::Game {
+                program, setting, ..
+            } => format!("{} for {}", setting.title(), games::name(program)),
+            Self::Undo { subject } => of_tweak(subject),
+        }
+    }
+
+    fn choice(&self) -> String {
+        match self {
+            Self::Set { tweak, choice } => catalog::find(tweak)
+                .and_then(|tweak| tweak.choice(choice))
+                .map_or(choice.as_str(), |choice| choice.label)
+                .to_owned(),
+            Self::Startup { enabled, .. } => if *enabled { "On" } else { "Off" }.into(),
+            Self::Game {
+                setting, choice, ..
+            } => setting.label(choice).unwrap_or(choice).to_owned(),
+            Self::Undo { .. } => "Before VIRO".into(),
         }
     }
 }
 
 /// Catalog order. The power plan comes before the settings stored inside it.
 fn order(intent: &Intent) -> usize {
+    let subject = intent.subject();
     catalog::tweaks()
-        .position(|tweak| tweak.id == intent.subject())
+        .position(|tweak| tweak.id == subject)
         .unwrap_or(usize::MAX)
 }
 
@@ -293,7 +360,7 @@ fn chosen_plan(intents: &[Intent]) -> Option<u128> {
                 } => Some(*plan),
                 _ => None,
             }),
-        Intent::Undo { .. } => None,
+        Intent::Startup { .. } | Intent::Game { .. } | Intent::Undo { .. } => None,
     })
 }
 
@@ -450,6 +517,35 @@ mod tests {
             }
         ));
         assert_eq!(reviews[1].fingerprint, plan.fingerprint());
+    }
+
+    #[test]
+    fn startup_items_and_games_are_reviewed_like_tweaks() {
+        let fake = Fake::default();
+        let startup = one(
+            Intent::Startup {
+                item: StartupItem {
+                    source: crate::startup::StartupSource::MachineRun,
+                    name: "Updater".into(),
+                },
+                enabled: false,
+            },
+            &fake,
+        );
+        assert_eq!(startup.title, "Updater at startup");
+        assert!(startup.administrator && startup.lines.len() == 1);
+
+        let game = one(
+            Intent::Game {
+                program: r"C:\Games\doom.exe".into(),
+                setting: GameSetting::Graphics,
+                choice: "performance".into(),
+            },
+            &fake,
+        );
+        assert_eq!(game.title, "Graphics card for doom");
+        assert_eq!(game.choice, "High performance");
+        assert!(!game.administrator && game.lines[0].after == "2");
     }
 
     #[test]

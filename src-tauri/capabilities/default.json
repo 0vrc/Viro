@@ -13,6 +13,22 @@
     "allow-apply-changes",
     "allow-get-history",
     "allow-create-restore-point",
-    "allow-repair-changes"
+    "allow-repair-changes",
+    "allow-get-machine",
+    "allow-get-usage",
+    "allow-open-page",
+    "allow-get-maintenance",
+    "allow-run-tool",
+    "allow-scan-places",
+    "allow-clean-places",
+    "allow-get-apps",
+    "allow-remove-app",
+    "allow-open-store-page",
+    "allow-get-startup",
+    "allow-get-games",
+    "allow-pick-program",
+    "allow-export-profile",
+    "allow-import-profile",
+    "allow-record-frames"
   ]
 }

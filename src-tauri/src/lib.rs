@@ -4,6 +4,7 @@ mod backend;
 mod commands;
 #[cfg(debug_assertions)]
 mod sandbox;
+mod usage;
 
 use std::sync::Arc;
 
@@ -27,6 +28,7 @@ pub fn run() -> Result<()> {
                 .with_state_flags(StateFlags::SIZE | StateFlags::POSITION | StateFlags::MAXIMIZED)
                 .build(),
         )
+        .plugin(tauri_plugin_dialog::init())
         .manage(backend)
         .invoke_handler(tauri::generate_handler![
             commands::system::app_info,
@@ -38,6 +40,22 @@ pub fn run() -> Result<()> {
             commands::changes::get_history,
             commands::changes::create_restore_point,
             commands::changes::repair_changes,
+            commands::machine::get_machine,
+            commands::machine::get_usage,
+            commands::machine::open_page,
+            commands::machine::get_maintenance,
+            commands::machine::run_tool,
+            commands::machine::scan_places,
+            commands::machine::clean_places,
+            commands::machine::get_apps,
+            commands::machine::remove_app,
+            commands::machine::open_store_page,
+            commands::machine::get_startup,
+            commands::machine::get_games,
+            commands::machine::pick_program,
+            commands::machine::export_profile,
+            commands::machine::import_profile,
+            commands::machine::record_frames,
         ])
         .setup(|app| {
             let window = app

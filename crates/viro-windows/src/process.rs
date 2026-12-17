@@ -3,11 +3,14 @@ use std::path::PathBuf;
 
 use viro_core::error::Result;
 use windows::Win32::Foundation::{HANDLE, WAIT_OBJECT_0};
+use windows::Win32::System::Diagnostics::ToolHelp::{
+    CreateToolhelp32Snapshot, PROCESSENTRY32W, Process32FirstW, Process32NextW, TH32CS_SNAPPROCESS,
+};
 use windows::Win32::System::Threading::{
     GetProcessId, OpenProcess, PROCESS_NAME_WIN32, PROCESS_QUERY_LIMITED_INFORMATION,
     QueryFullProcessImageNameW, WaitForSingleObject,
 };
-use windows::core::PWSTR;
+use windows::core::{Owned, PWSTR};
 
 use crate::Context;
 
@@ -60,4 +63,25 @@ impl Process {
     pub(crate) fn raw(&self) -> HANDLE {
         HANDLE(self.0.as_raw_handle())
     }
+}
+
+/// The file names of every running program.
+pub(crate) fn running() -> Result<Vec<String>> {
+    let mut entry = PROCESSENTRY32W {
+        dwSize: size_of::<PROCESSENTRY32W>() as u32,
+        ..Default::default()
+    };
+    let mut names = Vec::new();
+    // SAFETY: the entry states its own size, and the snapshot is closed on return.
+    unsafe {
+        let snapshot = CreateToolhelp32Snapshot(TH32CS_SNAPPROCESS, 0)
+            .map(|snapshot| Owned::new(snapshot))
+            .context("list the running programs")?;
+        let mut next = Process32FirstW(*snapshot, &mut entry);
+        while next.is_ok() {
+            names.push(crate::wide_text(&entry.szExeFile));
+            next = Process32NextW(*snapshot, &mut entry);
+        }
+    }
+    Ok(names)
 }

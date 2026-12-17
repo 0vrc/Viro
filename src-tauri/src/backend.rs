@@ -4,25 +4,34 @@
 use std::path::Path;
 use std::path::PathBuf;
 use std::sync::{Mutex, MutexGuard, OnceLock, PoisonError};
+use std::time::Duration;
 
 use serde::Serialize;
 use viro_core::engine::Engine;
 use viro_core::error::{Result, ViroError};
 use viro_core::facts::Facts;
+use viro_core::games::{self, Game, GameSetting, GameState};
+use viro_core::jobs::{Cleaned, Found, Jobs, Place, Tool, ToolResult};
 use viro_core::journal::{Action, Change, Journal, Outcome, held};
+use viro_core::measure::Capture;
 use viro_core::plan::{self, Approved, Histories, Intent, Line, Review};
 use viro_core::protocol::{Request, Response, RestorePoint};
 use viro_core::resource::{Scope, System};
+use viro_core::startup::StartupEntry;
 use viro_core::state::{TweakState, states};
 use viro_windows::facts::{facts, started};
+use viro_windows::jobs::WindowsJobs;
 use viro_windows::settings::{Windows, announce};
-use viro_windows::{elevation::is_elevated, storage};
+use viro_windows::{apps, capture, elevation::is_elevated, startup, storage};
 use viro_worker::{Service, WorkerClient};
 
+use crate::commands::machine::RecordingStage;
 #[cfg(debug_assertions)]
-use crate::sandbox::{self, Sandbox};
+use crate::sandbox::{self, DryJobs, Sandbox};
+use crate::usage::{Meter, Usage};
 
 type AnySystem = Box<dyn System + Send + Sync>;
+type AnyJobs = Box<dyn Jobs + Send>;
 
 pub struct Backend {
     on: On,
@@ -32,6 +41,9 @@ pub struct Backend {
     user: Mutex<Option<Engine<AnySystem>>>,
     /// `None` until a change first needs administrator access.
     machine: Mutex<Option<Machine>>,
+    /// Work for the current user that needs no administrator access.
+    jobs: Mutex<AnyJobs>,
+    meter: Mutex<Meter>,
     user_history: PathBuf,
     machine_history: PathBuf,
 }
@@ -47,7 +59,7 @@ enum On {
 enum Machine {
     Worker(WorkerClient),
     /// This process is already elevated, or nothing real is changed.
-    Here(Box<Service<AnySystem>>),
+    Here(Box<Service<AnySystem, AnyJobs>>),
 }
 
 impl On {
@@ -56,6 +68,14 @@ impl On {
             Self::ThisPc => Box::new(Windows),
             #[cfg(debug_assertions)]
             Self::DryRun(sandbox) => Box::new(sandbox.clone()),
+        }
+    }
+
+    fn jobs(&self) -> AnyJobs {
+        match self {
+            Self::ThisPc => Box::new(WindowsJobs::default()),
+            #[cfg(debug_assertions)]
+            Self::DryRun(_) => Box::new(DryJobs::default()),
         }
     }
 }
@@ -128,6 +148,8 @@ impl Backend {
     fn on(on: On, user_history: PathBuf, machine_history: PathBuf) -> Self {
         Self {
             system: on.system(),
+            jobs: Mutex::new(on.jobs()),
+            meter: Mutex::default(),
             on,
             facts: OnceLock::new(),
             user: Mutex::new(None),
@@ -199,6 +221,131 @@ impl Backend {
         }
     }
 
+    pub fn usage(&self) -> Result<Usage> {
+        self.meter
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .read()
+    }
+
+    pub fn run_tool(&self, tool: Tool) -> Result<ToolResult> {
+        if !tool.info().administrator {
+            return self.jobs().run_tool(tool);
+        }
+        match self.machine_call(&Request::Run(tool))? {
+            Response::Ran(result) => Ok(result),
+            _ => Err(unexpected_answer()),
+        }
+    }
+
+    pub fn scan(&self, places: &[Place]) -> Result<Vec<Found>> {
+        let (user, machine) = split(places);
+        let mut found = self.jobs().scan(&user)?;
+        if !machine.is_empty() {
+            match self.machine_call(&Request::Scan(machine))? {
+                Response::Found(more) => found.extend(more),
+                _ => return Err(unexpected_answer()),
+            }
+        }
+        Ok(found)
+    }
+
+    pub fn clean(&self, places: &[Place]) -> Result<Vec<Cleaned>> {
+        let (user, machine) = split(places);
+        let mut cleaned = self.jobs().clean(&user)?;
+        if !machine.is_empty() {
+            match self.machine_call(&Request::Clean(machine))? {
+                Response::Cleaned(more) => cleaned.extend(more),
+                _ => return Err(unexpected_answer()),
+            }
+        }
+        Ok(cleaned)
+    }
+
+    pub fn remove_app(&self, family: &str) -> Result<()> {
+        match self.on {
+            On::ThisPc => apps::remove(family),
+            #[cfg(debug_assertions)]
+            On::DryRun(_) => sandbox::refuse(),
+        }
+    }
+
+    pub fn startup(&self) -> Result<Vec<StartupEntry>> {
+        let held = self.held_subjects()?;
+        startup::entries(&self.system, |subject| held.contains(subject))
+    }
+
+    pub fn games(&self, added: Vec<String>) -> Result<Vec<Game>> {
+        let held = self.held_subjects()?;
+        let mut programs = startup::known_games()?;
+        for program in added {
+            let is_new = !programs
+                .iter()
+                .any(|known| known.eq_ignore_ascii_case(&program));
+            if is_new && games::is_program(&program) {
+                programs.push(program);
+            }
+        }
+        let mut list = Vec::new();
+        for program in programs {
+            let mut settings = Vec::new();
+            for setting in GameSetting::ALL {
+                let subject = setting.subject(&program);
+                settings.push(GameState {
+                    setting,
+                    choice: setting.current(&program, &self.system)?,
+                    changed: held.contains(&subject),
+                    subject,
+                });
+            }
+            list.push(Game {
+                name: games::name(&program).to_owned(),
+                installed: std::path::Path::new(&program).is_file(),
+                program,
+                settings,
+            });
+        }
+        // A game that is gone matters only while VIRO holds a change to it.
+        list.retain(|game| game.installed || game.settings.iter().any(|state| state.changed));
+        list.sort_by_key(|game| game.name.to_lowercase());
+        Ok(list)
+    }
+
+    /// Waits, so the person can switch to the game, then records.
+    pub fn record_frames(
+        &self,
+        delay: u32,
+        seconds: u32,
+        stage: impl Fn(RecordingStage),
+    ) -> Result<Vec<Capture>> {
+        // The permission prompt would otherwise appear over the game.
+        self.machine_call(&Request::Status)?;
+        stage(RecordingStage::Waiting);
+        std::thread::sleep(Duration::from_secs(delay.min(60).into()));
+        capture::beep();
+        stage(RecordingStage::Recording);
+        let answer = self.machine_call(&Request::Capture { seconds });
+        capture::beep();
+        match answer? {
+            Response::Captured(captures) => Ok(captures),
+            _ => Err(unexpected_answer()),
+        }
+    }
+
+    fn jobs(&self) -> MutexGuard<'_, AnyJobs> {
+        self.jobs.lock().unwrap_or_else(PoisonError::into_inner)
+    }
+
+    /// Everything VIRO has changed and not yet undone.
+    fn held_subjects(&self) -> Result<std::collections::HashSet<String>> {
+        self.with_histories(|histories| {
+            [histories.user, histories.machine]
+                .into_iter()
+                .flat_map(|changes| held(changes).into_values().map(|held| held.subject))
+                .collect()
+        })
+    }
+
     /// Starts the administrator process, which repairs an interrupted change.
     pub fn repair(&self) -> Result<()> {
         self.machine_call(&Request::Status).map(|_| ())
@@ -217,18 +364,12 @@ impl Backend {
     /// Undoes everything, for `viro.exe restore --all`. Returns the titles of
     /// changes that could not be undone.
     pub fn restore_all(&self) -> Result<(usize, Vec<String>)> {
-        let intents = self.with_histories(|histories| {
-            let mut subjects: Vec<String> = [histories.user, histories.machine]
-                .into_iter()
-                .flat_map(|changes| held(changes).into_values().map(|held| held.subject))
-                .collect();
-            subjects.sort();
-            subjects.dedup();
-            subjects
-                .into_iter()
-                .map(|subject| Intent::Undo { subject })
-                .collect::<Vec<_>>()
-        })?;
+        let mut subjects: Vec<String> = self.held_subjects()?.into_iter().collect();
+        subjects.sort();
+        let intents = subjects
+            .into_iter()
+            .map(|subject| Intent::Undo { subject })
+            .collect();
         let reviews = self.review(intents)?;
         let (ready, blocked): (Vec<Review>, Vec<Review>) = reviews
             .into_iter()
@@ -278,19 +419,14 @@ impl Backend {
 
     fn start_machine(&self) -> Result<Machine> {
         match &self.on {
-            On::ThisPc if is_elevated()? => {
-                viro_worker::service(self.on.system()).map(|service| Machine::Here(service.into()))
-            }
+            On::ThisPc if is_elevated()? => viro_worker::service(self.on.system(), self.on.jobs())
+                .map(|service| Machine::Here(service.into())),
             On::ThisPc => WorkerClient::launch().map(Machine::Worker),
             #[cfg(debug_assertions)]
             On::DryRun(_) => {
                 let journal = Journal::open(&self.machine_history)?;
                 let engine = Engine::open(self.on.system(), journal)?;
-                let service = Service::new(engine, self.facts().clone(), || {
-                    Err(ViroError::Unsupported {
-                        reason: "A dry run makes no restore point".into(),
-                    })
-                });
+                let service = Service::new(engine, self.facts().clone(), self.on.jobs());
                 Ok(Machine::Here(Box::new(service)))
             }
         }
@@ -335,6 +471,13 @@ fn entries(changes: &[Change], administrator: bool) -> Vec<Entry> {
             undoable: held.values().any(|held| held.subject == change.subject),
         })
         .collect()
+}
+
+/// Places of the current user, then places of the whole PC.
+fn split(places: &[Place]) -> (Vec<Place>, Vec<Place>) {
+    places
+        .iter()
+        .partition(|place| place.scope() == Scope::User)
 }
 
 fn unexpected_answer() -> ViroError {
@@ -436,6 +579,63 @@ mod tests {
             };
             assert_eq!(settings(&after), settings(&before));
         }
+    }
+
+    #[test]
+    fn startup_items_and_games_can_be_changed_and_undone() {
+        let (backend, _folder) = dry_run("items");
+        let program = r"C:\Windows\explorer.exe";
+        let games = || backend.games(vec![program.into()]).unwrap();
+        let choice = || {
+            let games = games();
+            let game = games.iter().find(|game| game.program == program).unwrap();
+            (game.settings[0].choice, game.settings[0].changed)
+        };
+        assert_eq!(choice(), (Some("windows"), false));
+        let intent = Intent::Game {
+            program: program.into(),
+            setting: GameSetting::Graphics,
+            choice: "performance".into(),
+        };
+        let review = backend.review(vec![intent]).unwrap().remove(0);
+        assert_eq!(
+            apply(&backend, &review),
+            Applied::Finished(Outcome::Verified)
+        );
+        assert_eq!(choice(), (Some("performance"), true));
+
+        // Every startup item on this PC can be reviewed and switched.
+        let before = backend.startup().unwrap();
+        let intents = before.iter().map(|entry| Intent::Startup {
+            item: entry.item.clone(),
+            enabled: !entry.enabled,
+        });
+        for review in backend.review(intents.collect()).unwrap() {
+            assert_eq!(
+                apply(&backend, &review),
+                Applied::Finished(Outcome::Verified)
+            );
+        }
+        for (before, after) in before.iter().zip(backend.startup().unwrap()) {
+            assert_eq!(before.subject, after.subject);
+            assert!(after.changed && after.enabled != before.enabled);
+        }
+        assert_eq!(backend.restore_all().unwrap().1, Vec::<String>::new());
+        assert_eq!(choice(), (Some("windows"), false));
+    }
+
+    #[test]
+    fn a_dry_run_looks_for_files_and_removes_none() {
+        let (backend, _folder) = dry_run("files");
+        let places = [Place::CrashReports, Place::WindowsTemp];
+        assert_eq!(backend.scan(&places).unwrap().len(), 2);
+        assert!(backend.clean(&places).is_err());
+        assert!(backend.run_tool(Tool::RestartExplorer).is_err());
+        assert!(
+            backend
+                .remove_app("Microsoft.BingWeather_8wekyb3d8bbwe")
+                .is_err()
+        );
     }
 
     #[test]

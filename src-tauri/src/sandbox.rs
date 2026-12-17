@@ -4,8 +4,12 @@
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex, PoisonError};
 
-use viro_core::error::Result;
+use viro_core::error::{Result, ViroError};
+use viro_core::jobs::{Cleaned, Found, Jobs, Place, Tool, ToolResult};
+use viro_core::measure::Capture;
+use viro_core::protocol::RestorePoint;
 use viro_core::resource::{Reading, Resource, System, Target, Value};
+use viro_windows::jobs::WindowsJobs;
 use viro_windows::settings::Windows;
 
 pub const VARIABLE: &str = "VIRO_DRY_RUN";
@@ -33,4 +37,37 @@ impl System for Sandbox {
             .insert(resource.clone(), value.clone());
         Ok(())
     }
+}
+
+/// Looks for files like the real thing, and refuses everything that would
+/// remove or repair something.
+#[derive(Default)]
+pub struct DryJobs(WindowsJobs);
+
+impl Jobs for DryJobs {
+    fn create_restore_point(&self) -> Result<RestorePoint> {
+        refuse()
+    }
+
+    fn run_tool(&self, _: Tool) -> Result<ToolResult> {
+        refuse()
+    }
+
+    fn scan(&mut self, places: &[Place]) -> Result<Vec<Found>> {
+        self.0.scan(places)
+    }
+
+    fn clean(&mut self, _: &[Place]) -> Result<Vec<Cleaned>> {
+        refuse()
+    }
+
+    fn capture(&self, seconds: u32) -> Result<Vec<Capture>> {
+        self.0.capture(seconds)
+    }
+}
+
+pub fn refuse<T>() -> Result<T> {
+    Err(ViroError::Unsupported {
+        reason: "A dry run does not do this".into(),
+    })
 }

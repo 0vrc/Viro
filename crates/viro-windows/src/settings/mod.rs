@@ -1,6 +1,6 @@
 //! Reads and writes the real settings of this PC.
 
-mod network;
+pub(crate) mod network;
 mod parameter;
 mod power;
 pub(crate) mod registry;

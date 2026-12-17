@@ -1,17 +1,24 @@
 #![cfg(windows)]
 
+pub mod apps;
+pub mod capture;
+pub mod cleanup;
 mod com;
 pub mod console;
 pub mod elevation;
 pub mod facts;
+pub mod jobs;
 pub mod pipe;
+pub mod probe;
 pub mod process;
 pub mod restore_point;
 mod security;
 pub mod settings;
 pub mod shell;
+pub mod startup;
 pub mod storage;
 pub mod title_bar;
+pub mod tools;
 pub mod version;
 
 use viro_core::error::ViroError;
@@ -39,4 +46,13 @@ pub(crate) fn check(error: WIN32_ERROR, action: &str) -> viro_core::error::Resul
     } else {
         Err(windows::core::Error::from(error.to_hresult())).context(action)
     }
+}
+
+/// Text in a fixed buffer, up to its first zero.
+pub(crate) fn wide_text(buffer: &[u16]) -> String {
+    let end = buffer
+        .iter()
+        .position(|unit| *unit == 0)
+        .unwrap_or(buffer.len());
+    String::from_utf16_lossy(&buffer[..end]).trim().to_owned()
 }

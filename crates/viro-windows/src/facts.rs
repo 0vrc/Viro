@@ -89,23 +89,24 @@ pub fn started() -> Started {
         .map_or(0, |since| since.as_millis() as u64);
     Started {
         windows,
-        explorer: explorer_started().unwrap_or(windows),
+        explorer: explorer().map_or(windows, |(_, started)| {
+            let ticks = u64::from(started.dwHighDateTime) << 32 | u64::from(started.dwLowDateTime);
+            filetime_to_unix_ms(ticks)
+        }),
     }
 }
 
-fn explorer_started() -> Option<u64> {
+/// The process that shows the desktop, and when it started.
+pub(crate) fn explorer() -> Option<(u32, FILETIME)> {
+    let mut id = 0;
     // SAFETY: neither call keeps a pointer.
-    let process = unsafe {
-        let mut id = 0;
-        GetWindowThreadProcessId(GetShellWindow(), Some(&mut id));
-        Process::open(id).ok()?
-    };
+    unsafe { GetWindowThreadProcessId(GetShellWindow(), Some(&mut id)) };
+    let process = Process::open(id).ok()?;
     let mut times = [FILETIME::default(); 4];
     let [created, exited, kernel, user] = &mut times;
     // SAFETY: the process is open and the four outputs outlive the call.
     unsafe { GetProcessTimes(process.raw(), created, exited, kernel, user) }.ok()?;
-    let ticks = u64::from(created.dwHighDateTime) << 32 | u64::from(created.dwLowDateTime);
-    Some(filetime_to_unix_ms(ticks))
+    Some((id, *created))
 }
 
 /// Windows counts 100-nanosecond steps from 1601.

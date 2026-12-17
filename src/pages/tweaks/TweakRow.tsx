@@ -14,7 +14,7 @@ export const TweakRow = memo(function TweakRow({ tweak }: { tweak: Tweak }) {
 
   return (
     <div
-      className={`relative grid min-h-15 grid-cols-[minmax(0,1fr)_min(304px,44%)] items-center gap-6 border-b border-rule px-8 ${
+      className={`relative grid min-h-15 grid-cols-[minmax(0,720px)_min(304px,44%)] items-center gap-6 border-b border-rule px-8 ${
         isSelected ? "bg-raised" : "hover:bg-panel"
       }`}
     >

@@ -1,14 +1,21 @@
 #![forbid(unsafe_code)]
 
+pub mod apps;
 pub mod catalog;
 pub mod engine;
 pub mod error;
 pub mod facts;
+pub mod games;
+pub mod jobs;
 pub mod journal;
+pub mod measure;
 pub mod mode;
 pub mod plan;
+pub mod profile_file;
 pub mod protocol;
+pub mod report;
 pub mod resource;
+pub mod startup;
 pub mod state;
 pub mod tweak;
 

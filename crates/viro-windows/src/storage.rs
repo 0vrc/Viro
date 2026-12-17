@@ -131,7 +131,7 @@ fn is_trusted(folder: &Path) -> Result<bool> {
     })
 }
 
-fn known_folder(id: &GUID) -> Result<PathBuf> {
+pub(crate) fn known_folder(id: &GUID) -> Result<PathBuf> {
     // SAFETY: the returned string is copied and then freed once.
     unsafe {
         let path = SHGetKnownFolderPath(id, KF_FLAG_DEFAULT, None).context("find a folder")?;

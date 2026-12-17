@@ -1,6 +1,7 @@
 //! Thin handlers. Each one runs the backend off the interface thread.
 
 pub mod changes;
+pub mod machine;
 pub mod system;
 
 use std::sync::Arc;
