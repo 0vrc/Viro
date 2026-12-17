@@ -82,7 +82,7 @@ fn is_delayed(service: &Handle) -> Result<bool> {
 }
 
 pub fn write(name: &str, start: StartType) -> Result<()> {
-    let Some(service) = open(name, SERVICE_CHANGE_CONFIG, WRITE)? else {
+    let Some(service) = open(name, SERVICE_CHANGE_CONFIG | SERVICE_QUERY_CONFIG, WRITE)? else {
         return Err(viro_core::error::ViroError::Unsupported {
             reason: MISSING.into(),
         });
@@ -110,7 +110,8 @@ pub fn write(name: &str, start: StartType) -> Result<()> {
         )
     }
     .context(WRITE)?;
-    if kind == SERVICE_AUTO_START {
+    // Writing an unchanged flag would leave a registry value that undo cannot take away.
+    if kind == SERVICE_AUTO_START && is_delayed(&service)? != delayed {
         let info = SERVICE_DELAYED_AUTO_START_INFO {
             fDelayedAutostart: delayed.into(),
         };
