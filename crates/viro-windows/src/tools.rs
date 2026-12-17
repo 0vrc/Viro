@@ -25,7 +25,14 @@ pub fn run(tool: Tool) -> Result<ToolResult> {
         Tool::FlushDns => windows_tool("ipconfig.exe", &["/flushdns"]),
         Tool::CheckFiles => windows_tool("sfc.exe", &["/scannow"]),
         Tool::RepairImage => dism("/restorehealth"),
-        Tool::OptimizeDrives => windows_tool("defrag.exe", &["/c", "/o"]),
+        // Defrag exits with 0 even when it could not optimize a drive.
+        Tool::OptimizeDrives => windows_tool("defrag.exe", &["/c", "/o"]).map(|result| {
+            let succeeded = result.succeeded && !result.output.iter().any(|line| names_error(line));
+            ToolResult {
+                succeeded,
+                ..result
+            }
+        }),
         Tool::CleanComponents => dism("/startcomponentcleanup"),
         Tool::ScanDisk => windows_tool("chkdsk.exe", &["/scan"]),
         Tool::ResetNetwork => windows_tool("netsh.exe", &["winsock", "reset"]).map(|result| {
@@ -36,6 +43,14 @@ pub fn run(tool: Tool) -> Result<ToolResult> {
             }
         }),
     }
+}
+
+/// Windows ends a failure with its code, such as `(0x8900002A)`, in every language.
+fn names_error(line: &str) -> bool {
+    line.trim_end().ends_with(')')
+        && line
+            .rsplit_once("(0x")
+            .is_some_and(|(_, code)| code.starts_with(['8', 'C', 'c']))
 }
 
 fn dism(action: &str) -> Result<ToolResult> {
@@ -149,6 +164,17 @@ mod tests {
         assert_eq!(decode(&wide), "No errors.\r\n");
         assert_eq!(decode(b"No errors."), "No errors.");
         assert_eq!(decode(b""), "");
+    }
+
+    #[test]
+    fn an_error_code_at_the_end_of_a_line_is_a_failure() {
+        assert!(names_error(
+            "The operation requested is not supported by the hardware backing the volume. (0x8900002A)"
+        ));
+        assert!(!names_error("Invoking retrim on (C:)..."));
+        assert!(!names_error(
+            "The operation completed successfully. (0x00000000)"
+        ));
     }
 
     #[test]

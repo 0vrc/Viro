@@ -354,12 +354,14 @@ fn single_module(memory: &Memory) -> Option<Finding> {
 }
 
 fn low_space(drive: &Drive) -> Option<Finding> {
+    // One decimal below 10 GB, as the rest of the page shows it.
+    let decimals = usize::from(drive.free_bytes < 10 * GB);
     (drive.system && drive.free_bytes < 15 * GB).then(|| Finding {
         id: "low-space",
         title: format!(
-            "Drive {} has {} GB free",
+            "Drive {} has {:.decimals$} GB free",
             drive.letter,
-            drive.free_bytes / GB
+            drive.free_bytes as f64 / GB as f64
         ),
         detail: "Windows needs free space for updates and for memory it moves to disk.",
         normal: "Normal on PCs with very small drives.",

@@ -196,7 +196,7 @@ function Results({ results, places }: { results: readonly Cleaned[]; places: rea
       {results.map(({ place, files, kept }) => (
         <p key={place} className="text-secondary">
           {places.find((info) => info.place === place)?.title}: {count(files, "file")} deleted
-          {kept > 0 && `, ${String(kept)} kept because they are in use or changed`}.
+          {kept > 0 && `, ${String(kept)} kept because ${kept === 1 ? "it is" : "they are"} in use or changed`}.
         </p>
       ))}
     </div>
