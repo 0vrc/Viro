@@ -7,30 +7,46 @@ Windows 11 Pro build 26300, unless a line says otherwise.
 |---|---|---|---|
 | 0. Foundation | Yes | Build, pipe, title bar | CI has never run |
 | 1. Design and brand | Yes | Screenshots at 960, 1200 and 1920 pixels, keyboard, contrast | Approval of the logo |
-| 2. Engine | Yes | Interrupted at every step in tests | Real round trip in a virtual machine |
-| 3. Elevated worker | Yes | Refuses foreign processes | Real round trip, the Windows prompt, a second administrator account |
-| 4. First usable version | Yes | Whole flow in a dry run | Install, use and uninstall in a virtual machine |
-| 5. Full library | Yes, 158 tweaks | Catalog rules, every policy against the definitions of Windows, every service default against the files Windows installs from | Round trip on each Windows release |
+| 2. Engine | Yes | Interrupted at every step in tests, round trip on Windows 10 | Round trip on Windows 11 |
+| 3. Elevated worker | Yes | Refuses foreign processes, prompt declined and accepted | A second administrator account |
+| 4. First usable version | Yes | Install, use, update and uninstall on Windows 10 | The same on Windows 11 |
+| 5. Full library | Yes, 158 tweaks | Catalog rules, every policy against the definitions of Windows, every service default against the files Windows installs from | Round trip on Windows 11 |
 | 6. System | Yes | Values match Windows on this PC | Two more PCs |
-| 7. Apps and cleanup | Yes | Junction attack and changed files in tests | Real removal and cleaning |
+| 7. Apps and cleanup | Yes | Junction attack and changed files in tests, real removal and cleaning on Windows 10 | |
 | 8. Measure | Yes | Identical runs give no change, a halved frame rate is found | A real game |
-| 9. Release 1.0 | Partly | Licences, keyboard, high contrast | Signing, upgrade tests |
+| 9. Release 1.0 | Partly | Licences, keyboard, high contrast | Signing |
 
-## What has never happened for real
+## Tested for real
 
-VIRO has not written a single setting to a real Windows yet. The dry run and the
-tests replace the last step, the write itself. Before a release, a disposable
-machine must confirm these:
+On 18 December 2026 VIRO ran in a virtual machine with Windows 10 Home 22H2, build
+19045.3803. These wrote real settings:
 
-- Every tweak, startup item and game setting, applied and undone
-- Restore points, app removal, the repair tools, cleaning and the Explorer restart
-- Both installers, the uninstaller's restore question, and an upgrade
-- The elevation prompt, accepted and declined, also with another person's password
-- Anything on Windows 10
+| Test | Result |
+|---|---|
+| `round_trip` | 134 choices applied and undone. 33 tweaks skipped, most because they need Windows 11. |
+| Copies of the registry, services, power plan, tasks, DNS and adapter settings, before and after | Equal in every place VIRO writes |
+| Changes, undo and "Undo everything" in the window | The registry followed each one |
+| Windows permission prompt | Declined: nothing changed and the choice stayed. Accepted: one prompt lasted for the session. |
+| Restore point | Windows lists it. VIRO says so when System Protection is off. |
+| NSIS and MSI | Install, `restore --all` and uninstall pass. An update keeps the changes, also with VIRO open. |
+| Restore question when uninstalling | No keeps the settings, Yes puts them back |
+| Cleanup | Removed old files and caches. Cookies, new files and a file behind a junction stayed. |
+| App removal | Tips and 3D Viewer were removed |
+| Repair tools | Every tool ran except the Windows image repair. Windows refused to remove replaced updates, because an update was waiting. |
 
-`round_trip` and `tests/installer.ps1` cover the first and third line, and CI runs
-both once the repository is on GitHub. CI machines run Windows Server, so they do
-not replace a test on Windows 10 and 11.
+The tests found four faults, which are fixed. VIRO continued after the restore point
+was declined. An update failed while the administrator process ran. Undo left
+`DelayedAutostart = 0` on seven services. The drive tool reported success for a
+drive Windows could not optimize.
+
+## Still open
+
+- One time, the window stayed open and black after a script closed it. The cause is
+  unknown. In 56 further closes it did not come back, but one of those had not
+  finished after 4 seconds.
+- Windows 11 has not had a real round trip, and neither have the 33 skipped tweaks.
+- Not tried for real: game settings, the Windows image repair, a capture of a real
+  game, a second administrator's password, and changes after a restart of Windows.
 
 ## Measured
 

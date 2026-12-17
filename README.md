@@ -3,10 +3,10 @@
 VIRO is a free, open-source Windows optimizer for gaming and everyday use. It
 runs on Windows 10 22H2 and Windows 11, x64.
 
-**Status: not released yet.** Every feature below is built and runs on the
-development PC. Writing settings for real has not been tested on a separate
-machine, so do not use VIRO on a PC you rely on. [Progress](docs/progress.md)
-lists what is tested and what is not.
+**Status: not released yet.** VIRO applied and undid its tweaks on a real Windows 10
+in a virtual machine. Windows 11 has not had that test yet, so do not use VIRO on
+a PC you rely on. [Progress](docs/progress.md) lists what is tested and what is
+not.
 
 ## What it does
 
