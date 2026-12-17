@@ -30,7 +30,10 @@
   },
   "bundle": {
     "active": true,
-    "targets": ["nsis", "msi"],
+    "targets": [
+      "nsis",
+      "msi"
+    ],
     "publisher": "VIRO contributors",
     "copyright": "Copyright VIRO contributors. GPL-3.0-or-later.",
     "category": "Utility",
@@ -40,13 +43,19 @@
       "icons/32x32.png",
       "icons/128x128.png",
       "icons/128x128@2x.png",
-      "icons/icon.icns",
       "icons/icon.ico"
     ],
     "windows": {
       "nsis": {
         "installMode": "perMachine",
-        "installerHooks": "./windows/hooks.nsh"
+        "installerHooks": "./windows/hooks.nsh",
+        "installerIcon": "icons/icon.ico",
+        "headerImage": "./windows/nsis-header.bmp",
+        "sidebarImage": "./windows/nsis-sidebar.bmp"
+      },
+      "wix": {
+        "bannerPath": "./windows/msi-banner.bmp",
+        "dialogImagePath": "./windows/msi-dialog.bmp"
       }
     }
   }
