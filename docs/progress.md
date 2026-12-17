@@ -42,9 +42,10 @@ drive Windows could not optimize.
 
 ## Still open
 
-- One time, the window stayed open and black after a script closed it. The cause is
-  unknown. In 56 further closes it did not come back, but one of those had not
-  finished after 4 seconds.
+- One time, the window stayed open and black after a script closed it while a person
+  was also clicking in VIRO. The cause is unknown. In 56 further closes it did not
+  come back, but one of those had not finished after 4 seconds. Closing twice at
+  almost the same moment, 16 times on Windows 11, did not cause it either.
 - Windows 11 has not had a real round trip, and neither have the 33 skipped tweaks.
 - Not tried for real: game settings, the Windows image repair, a capture of a real
   game, a second administrator's password, and changes after a restart of Windows.
