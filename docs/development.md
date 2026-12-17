@@ -50,9 +50,13 @@ interrupted change is always repaired, or returned to the value before VIRO.
    A forum post allows only the Advanced or Experimental tier.
 2. Add an entry to the right file in `crates/viro-core/src/catalog`. The first
    choice must name every setting that any other choice writes.
+   `Evidence` also decides the page. Use `WindowsSetting` only when Windows has a
+   switch for it.
 3. Run `cargo test -p viro-core`. The tests reject a missing downside, weak
    evidence, a setting that another tweak owns, and anything that touches
    security. They also update `docs/tweaks.md`.
+   `cargo test -p viro-windows --test policies` checks a policy against the
+   definitions in your own Windows. CI skips it, because it runs Windows Server.
 4. Run the round trip on a virtual machine.
 
 You need new code only for a new kind of setting. Add it to `Resource` in

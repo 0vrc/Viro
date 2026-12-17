@@ -53,6 +53,7 @@ pub enum Tool {
     CheckFiles,
     RepairImage,
     ScanDisk,
+    OptimizeDrives,
     CleanComponents,
     ResetNetwork,
 }
@@ -121,6 +122,14 @@ pub const TOOLS: &[ToolInfo] = &[
         detail: "Looks for file system errors while Windows keeps running.",
         cost: "Takes a few minutes. Errors it cannot fix now are fixed at the next restart.",
         command: "chkdsk /scan",
+        administrator: true,
+    },
+    ToolInfo {
+        tool: Tool::OptimizeDrives,
+        title: "Optimize drives",
+        detail: "Trims SSDs and defragments hard disks. Windows does this every week by itself.",
+        cost: "Seconds on an SSD, hours on a full hard disk.",
+        command: "defrag /c /o",
         administrator: true,
     },
     ToolInfo {
@@ -305,6 +314,7 @@ mod tests {
             CheckFiles,
             RepairImage,
             ScanDisk,
+            OptimizeDrives,
             CleanComponents,
             ResetNetwork,
         ] {
@@ -321,7 +331,7 @@ mod tests {
         ] {
             assert_eq!(place.info().place, place);
         }
-        assert_eq!((TOOLS.len(), PLACES.len()), (7, 7));
+        assert_eq!((TOOLS.len(), PLACES.len()), (8, 7));
     }
 
     #[test]

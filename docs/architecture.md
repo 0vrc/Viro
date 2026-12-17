@@ -21,6 +21,18 @@ one file to sign.
 | `viro-worker` | The elevated loop and the client that starts it | Use `unsafe` |
 | `src-tauri` | The window, commands and shared state | Contain system logic |
 
+## Where a tweak appears
+
+Nobody picks the page of a tweak by hand. `Tweak::tab` in `viro-core` derives it
+from what the tweak writes.
+
+| Page | Rule |
+|---|---|
+| Services | It sets a service |
+| Group Policy | It writes to a key under `Policies` |
+| Registry | It writes only to the registry, and Windows has no switch for it |
+| Windows | Everything else |
+
 ## Two kinds of work
 
 **Changes** can be undone. A tweak, a startup item, a game setting, a profile and

@@ -3,4 +3,4 @@
 /**
  * Repair tools that are part of Windows. Each runs with fixed arguments.
  */
-export type Tool = "restartExplorer" | "flushDns" | "checkFiles" | "repairImage" | "scanDisk" | "cleanComponents" | "resetNetwork";
+export type Tool = "restartExplorer" | "flushDns" | "checkFiles" | "repairImage" | "scanDisk" | "optimizeDrives" | "cleanComponents" | "resetNetwork";

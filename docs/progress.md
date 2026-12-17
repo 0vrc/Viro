@@ -1,6 +1,6 @@
 # Progress
 
-Last updated on 17 December 2026. Everything here was run on one laptop with
+Last updated on 18 December 2026. Everything here was run on one laptop with
 Windows 11 Pro build 26300, unless a line says otherwise.
 
 | Phase | Built | Checked | Open |
@@ -10,7 +10,7 @@ Windows 11 Pro build 26300, unless a line says otherwise.
 | 2. Engine | Yes | Interrupted at every step in tests | Real round trip in a virtual machine |
 | 3. Elevated worker | Yes | Refuses foreign processes | Real round trip, the Windows prompt, a second administrator account |
 | 4. First usable version | Yes | Whole flow in a dry run | Install, use and uninstall in a virtual machine |
-| 5. Full library | Yes, 56 tweaks | Catalog rules, and every evidence link answers | Round trip on each Windows release |
+| 5. Full library | Yes, 155 tweaks | Catalog rules, every policy against the definitions of Windows, every service default against the files Windows installs from | Round trip on each Windows release |
 | 6. System | Yes | Values match Windows on this PC | Two more PCs |
 | 7. Apps and cleanup | Yes | Junction attack and changed files in tests | Real removal and cleaning |
 | 8. Measure | Yes | Identical runs give no change, a halved frame rate is found | A real game |
@@ -39,6 +39,9 @@ not replace a test on Windows 10 and 11.
 | Does Measure find the right frame rate? | A window drawing at 144 Hz gave 144.0 FPS in 5 of 6 runs of the test and 143.9 in the other. Drawing every second frame gave 72.0. |
 | Do identical runs give "No measurable change"? | Yes, for the average and the 1% low, with three runs on each side. |
 | Does memory per program match Windows? | `svchost.exe` gave 108 MB, and the Windows counter gave 110 MB moments later. |
+| Does undo return every tweak? | In a dry run, yes. 344 changes covered every choice of the 150 tweaks this PC supports. After undo, every reading matched the start. |
+| How fast does it start? | The window of the release build appeared after 79 ms, the median of 7 runs. The first of them took 372 ms. |
+| What does it use when idle? | 103 MB with the WebView2 processes, the median of 5 runs. VIRO itself uses 4 MB of it. In 15 seconds, all of them together used at most 78 ms of processor time. |
 | Is the pipe private? | Yes. A normal process gets access denied, and an unexpected elevated process is refused. |
 
 ## Decisions that differ from the plan
@@ -51,6 +54,12 @@ not replace a test on Windows 10 and 11.
 - **Left out of the catalog.** Encrypted DNS, page file size, memory compression
   and processor idle states. They need a new kind of setting, or have no shown
   benefit. NVIDIA driver profiles are planned for after 1.0.
+- **Four pages instead of one.** The plan had one list for every tweak. With 155
+  of them, the page follows from what a tweak writes.
+- **Left out after reading Hone, FPSTweaks, Adamx and HyperTune.** Overclocking,
+  driver debloating, switching off processor security, and a fixed priority for
+  games. Settings gives the reason for the ones VIRO refuses. AMD driver settings
+  are missing because no AMD card was available to test them.
 - **Security settings are shown and never changed.** Memory Integrity costs some
   performance on some PCs. VIRO opens the Windows page for it.
 

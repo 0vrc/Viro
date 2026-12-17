@@ -25,6 +25,7 @@ pub fn run(tool: Tool) -> Result<ToolResult> {
         Tool::FlushDns => windows_tool("ipconfig.exe", &["/flushdns"]),
         Tool::CheckFiles => windows_tool("sfc.exe", &["/scannow"]),
         Tool::RepairImage => dism("/restorehealth"),
+        Tool::OptimizeDrives => windows_tool("defrag.exe", &["/c", "/o"]),
         Tool::CleanComponents => dism("/startcomponentcleanup"),
         Tool::ScanDisk => windows_tool("chkdsk.exe", &["/scan"]),
         Tool::ResetNetwork => windows_tool("netsh.exe", &["winsock", "reset"]).map(|result| {

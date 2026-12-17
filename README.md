@@ -13,7 +13,10 @@ lists what is tested and what is not.
 | Page | Purpose |
 |---|---|
 | Overview | Your hardware, what is worth a look, and what VIRO has changed |
-| Tweaks | [56 settings](docs/tweaks.md), each with its effect, downside and evidence |
+| Windows | 72 settings that Windows, a power plan or a device has its own switch for |
+| Registry | 16 settings that only the registry holds |
+| Group Policy | 38 rules for the whole PC. Windows Home has no editor for these, so VIRO writes the same values itself. |
+| Services | 29 choices for when background services start |
 | Profiles | Balanced, Gaming, Competitive Gaming and Maximum Performance, or your own. Import and export as a file. |
 | Games | The graphics card and fullscreen optimizations for each game |
 | Startup | What starts with Windows, switched the way Task Manager does it |
@@ -22,6 +25,10 @@ lists what is tested and what is not.
 | System | Hardware, running programs, and the repair tools of Windows |
 | Measure | Records a game before and after a change, and says when there is no difference |
 | History | Every change, with undo for one or all |
+
+[Every tweak](docs/tweaks.md) lists its effect, downside, risk, evidence and the
+exact values it writes. VIRO hides a tweak that your Windows version, edition or
+hardware does not support, and can tell you why.
 
 ## What VIRO holds to
 
@@ -66,7 +73,6 @@ uninstaller offers this. The MSI cannot, so restore before you remove it.
 
 ## More
 
-- [Every tweak](docs/tweaks.md)
 - [Architecture](docs/architecture.md)
 - [Development](docs/development.md)
 - [Contributing](CONTRIBUTING.md)

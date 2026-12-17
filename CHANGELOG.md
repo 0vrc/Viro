@@ -7,8 +7,10 @@ versions follow [Semantic Versioning](https://semver.org).
 
 ### Added
 
-- 56 tweaks with their effect, downside, evidence and exact values, and a list of
-  popular tweaks VIRO refuses.
+- 155 tweaks with their effect, downside, risk, evidence and exact values, and a
+  list of 29 popular tweaks VIRO refuses.
+- Separate pages for Windows, Registry, Group Policy and Services tweaks, each with
+  a button for the matching Windows tool.
 - A review of every old and new value before a change, and a check after it.
 - A history that can undo one change or all of them, also after a crash.
 - Profiles: Balanced, Gaming, Competitive Gaming and Maximum Performance. Your own
