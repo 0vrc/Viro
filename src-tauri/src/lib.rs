@@ -30,6 +30,7 @@ pub fn run() -> Result<()> {
         .manage(backend)
         .invoke_handler(tauri::generate_handler![
             commands::system::app_info,
+            commands::system::open_source,
             commands::changes::get_catalog,
             commands::changes::get_states,
             commands::changes::review_changes,

@@ -12,7 +12,6 @@ use crate::resource::{Resource, Scope, Target};
 pub enum Category {
     Gaming,
     Power,
-    Memory,
     Input,
     Network,
     Interface,

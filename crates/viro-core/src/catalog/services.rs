@@ -100,7 +100,7 @@ pub static TWEAKS: &[Tweak] = &[
     },
     Tweak {
         id: "services.preloading",
-        category: Category::Memory,
+        category: Category::Services,
         title: "SysMain app preloading",
         effect: "Controls the service that loads apps you often use into spare memory.",
         detail: "Once called Superfetch. The memory it uses is released as soon as a game needs it.",

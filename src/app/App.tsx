@@ -1,0 +1,64 @@
+import { useEffect } from "react";
+import { useStore } from "../lib/store";
+import { HistoryPage } from "../pages/history/HistoryPage";
+import { ProfilesPage } from "../pages/profiles/ProfilesPage";
+import { SettingsPage } from "../pages/settings/SettingsPage";
+import { TweaksPage } from "../pages/tweaks/TweaksPage";
+import { ReviewDialog } from "../review/ReviewDialog";
+import { Alert } from "../ui/Notice";
+import { ChangeTray } from "./ChangeTray";
+import { Sidebar } from "./Sidebar";
+
+const PAGES = {
+  tweaks: TweaksPage,
+  profiles: ProfilesPage,
+  history: HistoryPage,
+  settings: SettingsPage,
+};
+
+export default function App() {
+  const load = useStore((store) => store.load);
+  const refresh = useStore((store) => store.refresh);
+  const failure = useStore((store) => store.failure);
+  const dryRun = useStore((store) => store.info?.dryRun === true);
+  const reviewing = useStore((store) => store.reviewing);
+  const Current = PAGES[useStore((store) => store.page)];
+
+  useEffect(() => {
+    void load();
+  }, [load]);
+
+  // Windows settings can change while VIRO is in the background.
+  useEffect(() => {
+    const onFocus = () => void refresh();
+    window.addEventListener("focus", onFocus);
+    return () => { window.removeEventListener("focus", onFocus); };
+  }, [refresh]);
+
+  return (
+    <div className="flex h-screen">
+      <Sidebar />
+      <div className="flex min-w-0 flex-1 flex-col">
+        {dryRun && (
+          <p className="shrink-0 border-b border-control bg-raised px-8 py-1.5 text-12 text-secondary">
+            Dry run for development. Every reading is real, and no change reaches Windows.
+          </p>
+        )}
+        {failure !== null && (
+          <Alert
+            action={
+              <button type="button" className="underline outline-canvas" onClick={() => void load()}>
+                Try again
+              </button>
+            }
+          >
+            {failure}
+          </Alert>
+        )}
+        <main className="flex min-h-0 flex-1 flex-col"><Current /></main>
+        <ChangeTray />
+      </div>
+      {reviewing !== null && <ReviewDialog intents={reviewing} />}
+    </div>
+  );
+}

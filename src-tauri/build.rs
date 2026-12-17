@@ -3,6 +3,7 @@ fn main() {
     // grant. Without this list, every command is callable from every window.
     let commands = tauri_build::AppManifest::new().commands(&[
         "app_info",
+        "open_source",
         "get_catalog",
         "get_states",
         "review_changes",

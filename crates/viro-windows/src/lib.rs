@@ -9,6 +9,7 @@ pub mod process;
 pub mod restore_point;
 mod security;
 pub mod settings;
+pub mod shell;
 pub mod storage;
 pub mod title_bar;
 pub mod version;

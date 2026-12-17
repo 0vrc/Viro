@@ -6,6 +6,7 @@
   "permissions": [
     "core:default",
     "allow-app-info",
+    "allow-open-source",
     "allow-get-catalog",
     "allow-get-states",
     "allow-review-changes",

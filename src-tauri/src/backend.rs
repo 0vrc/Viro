@@ -287,7 +287,9 @@ impl Backend {
                 let journal = Journal::open(&self.machine_history)?;
                 let engine = Engine::open(self.on.system(), journal)?;
                 let service = Service::new(engine, self.facts().clone(), || {
-                    Ok(RestorePoint::AlreadyRecent)
+                    Err(ViroError::Unsupported {
+                        reason: "A dry run makes no restore point".into(),
+                    })
                 });
                 Ok(Machine::Here(Box::new(service)))
             }

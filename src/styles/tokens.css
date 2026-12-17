@@ -23,6 +23,9 @@
   --text-20: 1.25rem;
   --text-32: 2rem;
 
+  --font-sans: "Archivo Variable", "Segoe UI Variable Text", "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono Variable", Consolas, monospace;
+
   --radius-*: initial;
   --radius-control: 2px;
 }
@@ -35,11 +38,51 @@
   body {
     background: var(--color-canvas);
     color: var(--color-primary);
-    font-family: "Segoe UI Variable Text", "Segoe UI", sans-serif;
+    font-family: var(--font-sans);
     font-size: var(--text-13);
     line-height: 1.5;
     user-select: none;
     cursor: default;
+  }
+
+  button,
+  select,
+  label {
+    transition:
+      background-color 120ms,
+      color 120ms;
+  }
+
+  button,
+  select,
+  input[type="checkbox"] {
+    cursor: default;
+  }
+
+  summary {
+    list-style: none;
+  }
+
+  ::-webkit-scrollbar {
+    width: 12px;
+    height: 12px;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    border: 4px solid transparent;
+    background: var(--color-rule-strong);
+    background-clip: padding-box;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: var(--color-control);
+    background-clip: padding-box;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    * {
+      transition: none !important;
+    }
   }
 
   :focus-visible {

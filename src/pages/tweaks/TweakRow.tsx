@@ -1,0 +1,87 @@
+import { memo } from "react";
+import type { Tweak } from "../../lib/generated/Tweak";
+import type { TweakState } from "../../lib/generated/TweakState";
+import { useStore } from "../../lib/store";
+import { currentChoice, wantedChoice } from "../../lib/tweaks";
+import { Scale } from "../../ui/Scale";
+import { TierMark } from "../../ui/TierMark";
+
+export const TweakRow = memo(function TweakRow({ tweak }: { tweak: Tweak }) {
+  const state = useStore((store) => store.states?.[tweak.id]);
+  const isSelected = useStore((store) => store.selected === tweak.id);
+  const isStaged = useStore((store) => tweak.id in store.staged);
+  const select = useStore((store) => store.select);
+
+  return (
+    <div
+      className={`relative grid min-h-15 grid-cols-[minmax(0,1fr)_min(304px,44%)] items-center gap-6 border-b border-rule px-8 ${
+        isSelected ? "bg-raised" : "hover:bg-panel"
+      }`}
+    >
+      {isStaged && <span aria-hidden className="absolute inset-y-0 left-0 w-[3px] bg-active" />}
+      <button
+        type="button"
+        aria-expanded={isSelected}
+        onClick={() => { select(isSelected ? null : tweak.id); }}
+        // The whole row opens the details. The scale sits above this layer.
+        className="flex min-w-0 items-center gap-3 py-2 text-left after:absolute after:inset-0"
+      >
+        <TierMark tier={tweak.tier} />
+        <span className="min-w-0">
+          <span className="block truncate text-15 font-medium">{tweak.title}</span>
+          <span className="block truncate text-secondary">{note(state) ?? tweak.effect}</span>
+        </span>
+      </button>
+      <div className="relative z-[1] min-w-0"><TweakScale tweak={tweak} place="row" /></div>
+    </div>
+  );
+});
+
+function note(state: TweakState | undefined): string | undefined {
+  if (state?.restartPending === true) {
+    return "Changed. Waiting for a restart.";
+  }
+  return state?.changed?.drifted === true
+    ? "Something else changed this after VIRO did."
+    : undefined;
+}
+
+export function TweakScale({ tweak, place }: { tweak: Tweak; place: "row" | "details" }) {
+  const state = useStore((store) => store.states?.[tweak.id]);
+  const wanted = useStore((store) => wantedChoice(store.staged, tweak.id, state));
+  const pick = useStore((store) => store.pick);
+
+  if (state === undefined) {
+    return <p className="text-tertiary">Reading</p>;
+  }
+  if (state.current.kind === "unavailable") {
+    return (
+      <p className="line-clamp-2 text-12 wrap-break-word text-tertiary">{state.current.reason}</p>
+    );
+  }
+  return (
+    <div className="flex items-start gap-3">
+      {state.current.kind === "custom" && (
+        <div className="flex w-14 shrink-0 flex-col items-center text-12">
+          <span className={`leading-[18px] ${wanted === null ? "text-active" : "text-tertiary"}`}>
+            Custom
+          </span>
+          <span
+            aria-hidden
+            className={`mt-0.5 h-3.5 w-2.5 ${wanted === null ? "bg-active" : "bg-control"}`}
+          />
+        </div>
+      )}
+      <Scale
+        label={tweak.title}
+        name={`${place}-${tweak.id}`}
+        choices={tweak.choices}
+        current={currentChoice(state)}
+        wanted={wanted}
+        windowsDefault={tweak.windowsDefault}
+        before={state.changed?.before ?? null}
+        onPick={(choice) => { pick(tweak.id, choice); }}
+      />
+    </div>
+  );
+}

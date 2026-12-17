@@ -1,5 +1,9 @@
 use serde::Serialize;
 
+use viro_core::catalog;
+use viro_core::error::{Result, ViroError};
+use viro_core::tweak::Evidence;
+
 use super::SharedBackend;
 
 #[derive(Serialize)]
@@ -19,5 +23,16 @@ pub fn app_info(backend: SharedBackend<'_>) -> AppInfo {
         version: env!("CARGO_PKG_VERSION"),
         windows_build: viro_windows::version::windows_build(),
         dry_run: backend.is_dry_run(),
+    }
+}
+
+/// The interface names the tweak, and the address comes from the catalog.
+#[tauri::command]
+pub async fn open_source(tweak: String) -> Result<()> {
+    match catalog::find(&tweak).map(|tweak| tweak.evidence) {
+        Some(Evidence::Documented(address) | Evidence::Community(address)) => {
+            viro_windows::shell::open(address)
+        }
+        _ => Err(ViroError::Unknown { id: tweak }),
     }
 }
