@@ -1,6 +1,40 @@
 //! Every tweak VIRO offers, as data. Adding a tweak means adding an entry here.
 //! The tests at the bottom are the rules an entry must meet.
 
+/// The short form of an entry. The order is the one a reader needs: what it is,
+/// what it does and costs, why to believe it, and what each choice writes.
+macro_rules! tweaks {
+    ($($id:literal, $category:ident, $title:literal, $effect:literal, $detail:literal,
+       $benefit:literal, $downside:literal,
+       $impact:ident $tier:ident $risk:ident, $evidence:expr, $requires:expr, $restart:ident,
+       default $default:literal, $recommended:expr,
+       [$($choice:literal $label:literal $targets:expr),+ $(,)?];)+) => {
+        &[$($crate::tweak::Tweak {
+            id: $id,
+            category: $crate::tweak::Category::$category,
+            title: $title,
+            effect: $effect,
+            detail: $detail,
+            benefit: $benefit,
+            downside: $downside,
+            impact: $crate::tweak::Impact::$impact,
+            tier: $crate::tweak::Tier::$tier,
+            risk: $crate::tweak::Risk::$risk,
+            evidence: $evidence,
+            requires: $requires,
+            policy: &[],
+            restart: $crate::tweak::Restart::$restart,
+            choices: &[$($crate::tweak::Choice {
+                id: $choice,
+                label: $label,
+                targets: &$targets,
+            }),+],
+            windows_default: $default,
+            recommended: $recommended,
+        }),+]
+    };
+}
+
 #[cfg(test)]
 mod docs;
 mod gaming;
@@ -12,6 +46,7 @@ mod privacy;
 mod profiles;
 mod rejected;
 mod services;
+mod system;
 
 use crate::resource::{Hive, Resource, StartType, Target, Text, Value};
 use crate::tweak::Tweak;
@@ -19,7 +54,7 @@ use crate::tweak::Tweak;
 pub use profiles::{PROFILES, Profile};
 pub use rejected::{REJECTED, Rejected};
 
-static GROUPS: [&[Tweak]; 7] = [
+static GROUPS: [&[Tweak]; 12] = [
     gaming::TWEAKS,
     power::TWEAKS,
     input::TWEAKS,
@@ -27,6 +62,11 @@ static GROUPS: [&[Tweak]; 7] = [
     interface::TWEAKS,
     privacy::TWEAKS,
     services::TWEAKS,
+    gaming::MORE,
+    power::MORE,
+    network::MORE,
+    services::MORE,
+    system::TWEAKS,
 ];
 
 pub fn tweaks() -> impl Iterator<Item = &'static Tweak> {
@@ -36,6 +76,9 @@ pub fn tweaks() -> impl Iterator<Item = &'static Tweak> {
 pub fn find(id: &str) -> Option<&'static Tweak> {
     tweaks().find(|tweak| tweak.id == id)
 }
+
+/// The published settings of WinUtil, the widely used open source tool.
+const WINUTIL: &str = "https://github.com/ChrisTitusTech/winutil/blob/main/config/tweaks.json";
 
 const ABSENT: &[Value] = &[Value::Absent];
 
@@ -88,6 +131,19 @@ const fn machine(key: &'static str, name: &'static str, value: u32) -> Target {
 /// No machine value, which leaves the decision to Windows.
 const fn machine_unset(key: &'static str, name: &'static str) -> Target {
     target(registry(Hive::LocalMachine, key, name), Value::Absent, &[])
+}
+
+const fn user_unset(key: &'static str, name: &'static str) -> Target {
+    target(registry(Hive::CurrentUser, key, name), Value::Absent, &[])
+}
+
+/// A number that Windows also assumes when the value is missing.
+const fn machine_default(key: &'static str, name: &'static str, value: u32) -> Target {
+    target(
+        registry(Hive::LocalMachine, key, name),
+        Value::Number(value),
+        ABSENT,
+    )
 }
 
 const fn service(name: &'static str, start: StartType) -> Target {

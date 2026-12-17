@@ -5,17 +5,13 @@ use std::fmt::Write;
 
 use super::{PROFILES, REJECTED, find, tweaks};
 use crate::resource::Scope;
-use crate::tweak::{Category, Evidence, Restart, Tweak};
+use crate::tweak::{Evidence, Place, Restart, Tweak};
 
-const CATEGORIES: [(Category, &str); 8] = [
-    (Category::Gaming, "Gaming"),
-    (Category::Power, "Power"),
-    (Category::Input, "Input"),
-    (Category::Network, "Network"),
-    (Category::Interface, "Interface"),
-    (Category::Privacy, "Privacy"),
-    (Category::Services, "Services"),
-    (Category::Updates, "Updates"),
+const PLACES: [(Place, &str); 4] = [
+    (Place::Windows, "Windows"),
+    (Place::Registry, "Registry"),
+    (Place::Policy, "Group Policy"),
+    (Place::Services, "Services"),
 ];
 
 fn describe(tweak: &Tweak) -> String {
@@ -69,9 +65,9 @@ fn document() -> String {
          exact value\nthat was there before VIRO.\n",
         tweaks().count()
     );
-    for (category, name) in CATEGORIES {
+    for (place, name) in PLACES {
         let _ = write!(text, "\n## {name}\n");
-        for tweak in tweaks().filter(|tweak| tweak.category == category) {
+        for tweak in tweaks().filter(|tweak| tweak.place() == place) {
             let _ = write!(text, "\n{}", describe(tweak));
         }
     }

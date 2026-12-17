@@ -357,3 +357,59 @@ pub static TWEAKS: &[Tweak] = &[
         recommended: None,
     },
 ];
+
+const DISK: u128 = 0x0012ee47_9041_4b5d_9b77_535fba8b1442;
+const DISK_TIMEOUT: u128 = 0x6738e2c4_e8a5_4a42_b16a_e040e769756e;
+const SATA_LINK: u128 = 0x0b2d69d7_a2a1_449c_9680_f91c70521c60;
+const SLEEP: u128 = 0x238c9fa8_0aad_41ed_83f4_97be242c8f20;
+const WAKE_TIMERS: u128 = 0xbd3b718a_0680_4d9d_8ab2_e1d2b4ac806d;
+
+const fn hibernation(on: bool) -> Target {
+    target(Resource::Hibernation, Value::Flag(on), &[])
+}
+
+pub static MORE: &[Tweak] = tweaks![
+    "power.disk-timeout", Power,
+        "Hard disk sleep",
+        "Stops hard disks from switching off while the PC is in use and plugged in.",
+        "Solid state drives have no motor, so nothing changes for them.",
+        "No pause of several seconds when a game reads from a sleeping hard disk.",
+        "A hard disk uses more power and makes noise all the time.",
+        Latency Optional Low, Evidence::WindowsSetting("Control Panel, Power Options, Advanced settings, Hard disk"),
+        &[], None, default "default", None,
+        ["never" "Never sleep" [power(DISK, DISK_TIMEOUT, Value::Number(0))],
+         "default" "Plan default" [power(DISK, DISK_TIMEOUT, Value::SystemDefault)]];
+
+    "power.sata-link", Power,
+        "SATA link power saving",
+        "Keeps the link to SATA drives at full power while plugged in.",
+        "Windows hides this setting. NVMe drives do not use it.",
+        "SATA drives answer without waking the link first.",
+        "Slightly more power use.",
+        Latency Advanced Low, Evidence::Documented("https://learn.microsoft.com/en-us/windows-hardware/customize/power-settings/disk-settings"),
+        &[], None, default "default", None,
+        ["off" "Off" [power(DISK, SATA_LINK, Value::Number(0))],
+         "default" "Plan default" [power(DISK, SATA_LINK, Value::SystemDefault)]];
+
+    "power.wake-timers", Power,
+        "Wake timers",
+        "Stops scheduled tasks from waking the PC while plugged in.",
+        "Windows Update uses wake timers to install updates at night.",
+        "The PC stays asleep until you wake it.",
+        "Updates and backups wait until you use the PC again.",
+        None Optional Low, Evidence::WindowsSetting("Control Panel, Power Options, Advanced settings, Sleep, Allow wake timers"),
+        &[], None, default "default", None,
+        ["off" "Off" [power(SLEEP, WAKE_TIMERS, Value::Number(0))],
+         "default" "Plan default" [power(SLEEP, WAKE_TIMERS, Value::SystemDefault)]];
+
+    "power.hibernation", Power,
+        "Hibernation",
+        "Turns hibernation and its file on drive C on or off.",
+        "The file hiberfil.sys takes a large share of your memory size in disk space. Fast startup needs it too.",
+        "Frees several gigabytes on drive C.",
+        "No hibernate and no fast startup. A laptop that runs empty while asleep loses unsaved work.",
+        None Advanced Moderate, Evidence::Documented("https://learn.microsoft.com/en-us/troubleshoot/windows-client/setup-upgrade-and-drivers/disable-and-re-enable-hibernation"),
+        &[], None, default "on", None,
+        ["off" "Off" [hibernation(false)],
+         "on" "On" [hibernation(true)]];
+];

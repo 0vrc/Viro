@@ -17,7 +17,23 @@ pub enum Category {
     Interface,
     Privacy,
     Services,
+    System,
     Updates,
+}
+
+/// Where in Windows a person would look for the setting.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize)]
+#[cfg_attr(feature = "typescript", derive(ts_rs::TS))]
+#[cfg_attr(feature = "typescript", ts(export))]
+#[serde(rename_all = "camelCase")]
+pub enum Place {
+    /// Windows has its own switch, or it belongs to a device or a power plan.
+    Windows,
+    /// Only the registry holds it.
+    Registry,
+    /// Windows or a browser reads it as a policy.
+    Policy,
+    Services,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
@@ -87,6 +103,8 @@ pub enum Requirement {
     PowerPlan(u128),
     /// Excludes AMD processors that steer games by parking cores.
     NoParkingDependentCpu,
+    /// Windows Home ignores some update policies.
+    NotHome,
 }
 
 #[derive(Debug, Serialize)]
@@ -140,6 +158,39 @@ impl Tweak {
         self.choices[0].targets[0].resource.scope()
     }
 
+    /// Follows from what the tweak writes, so an entry cannot be filed wrongly.
+    pub fn place(&self) -> Place {
+        let mut registry_only = true;
+        for target in self.choices[0].targets {
+            match &target.resource {
+                Resource::Service { .. } => return Place::Services,
+                Resource::Registry { key, .. } if key.contains(r"\Policies\") => {
+                    return Place::Policy;
+                }
+                Resource::Registry { .. }
+                | Resource::RegistryField { .. }
+                | Resource::Connection { .. } => {}
+                _ => registry_only = false,
+            }
+        }
+        match self.evidence {
+            Evidence::Documented(_) | Evidence::Community(_) if registry_only => Place::Registry,
+            _ => Place::Windows,
+        }
+    }
+
+    /// The technical name people know the setting by, such as a service name.
+    pub fn technical_name(&self) -> String {
+        match &self.choices[0].targets[0].resource {
+            Resource::Service { name }
+            | Resource::Registry { name, .. }
+            | Resource::Connection { name, .. } => name.to_string(),
+            Resource::RegistryField { field, .. } => field.to_string(),
+            Resource::Adapter { property, .. } => property.to_string(),
+            _ => String::new(),
+        }
+    }
+
     /// Why this PC cannot use the tweak, if it cannot.
     pub fn unmet(&self, facts: &Facts) -> Option<String> {
         self.requires
@@ -174,6 +225,10 @@ impl Requirement {
             Self::NoParkingDependentCpu => (
                 !facts.cpu_needs_parking,
                 "This processor relies on core parking to run games on its faster cores".into(),
+            ),
+            Self::NotHome => (
+                !facts.home_edition,
+                "Windows Home ignores this policy".into(),
             ),
         };
         (!met).then_some(reason)

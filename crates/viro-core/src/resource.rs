@@ -66,6 +66,8 @@ pub enum Resource {
     /// The plugged-in power mode of Windows 11.
     PowerMode,
     Parameter(Parameter),
+    /// The hibernation file on the system drive.
+    Hibernation,
     /// An advanced property of the network adapter in use. `key` is filled in
     /// with that adapter's registry key before use.
     Adapter {
@@ -159,6 +161,7 @@ impl Resource {
             | Self::Power { .. }
             | Self::PowerPlan
             | Self::PowerMode
+            | Self::Hibernation
             | Self::Adapter { .. }
             | Self::Connection { .. }
             | Self::Dns { .. } => Scope::Machine,
@@ -227,6 +230,7 @@ impl fmt::Display for Resource {
             Self::PowerPlan => f.write_str("Active power plan"),
             Self::PowerMode => f.write_str("Power mode while plugged in"),
             Self::Parameter(parameter) => parameter.fmt(f),
+            Self::Hibernation => f.write_str("Hibernation file"),
             Self::Adapter { property, .. } => write!(f, "Network adapter property {property}"),
             Self::Connection { name, .. } => write!(f, "Network connection setting {name}"),
             Self::Dns { .. } => f.write_str("DNS servers"),

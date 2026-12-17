@@ -31,6 +31,11 @@ pub static PROFILES: &[Profile] = &[
             ("privacy.suggested-content", "off"),
             ("privacy.tips", "off"),
             ("privacy.start-recommendations", "off"),
+            ("privacy.explorer-offers", "off"),
+            ("privacy.setup-suggestions", "off"),
+            ("privacy.welcome-pages", "off"),
+            ("privacy.lock-screen-tips", "off"),
+            ("privacy.search-highlights", "off"),
         ],
     },
     Profile {

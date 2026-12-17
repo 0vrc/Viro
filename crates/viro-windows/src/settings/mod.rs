@@ -57,6 +57,7 @@ impl System for Windows {
             | Resource::ScheduledTask { .. }
             | Resource::PowerPlan
             | Resource::PowerMode
+            | Resource::Hibernation
             | Resource::Parameter(_) => {}
         }
         Ok(target)
@@ -82,6 +83,7 @@ impl System for Windows {
                 power::active_plan().map(|plan| Reading::Value(Value::Plan(plan)))
             }
             Resource::PowerMode => power::read_mode(),
+            Resource::Hibernation => power::read_hibernation(),
             Resource::Parameter(parameter) => parameter::read(*parameter).map(Reading::Value),
             Resource::Adapter {
                 key: Some(key),
@@ -124,6 +126,7 @@ impl System for Windows {
             ) => power::write(*plan, *group, *setting, *number),
             (Resource::PowerPlan, Value::Plan(plan)) => power::activate(*plan),
             (Resource::PowerMode, Value::Plan(mode)) => power::write_mode(*mode),
+            (Resource::Hibernation, Value::Flag(on)) => power::write_hibernation(*on),
             (Resource::Parameter(parameter), _) => parameter::write(*parameter, value),
             (
                 Resource::Adapter {

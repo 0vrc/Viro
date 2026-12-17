@@ -25,6 +25,7 @@ pub fn facts() -> Facts {
         has_battery: has_battery(),
         gpu_scheduling: gpu_scheduling(),
         cpu_needs_parking: cpu_name().is_some_and(|name| cpu_needs_parking(&name)),
+        home_edition: home_edition(),
         power_plans: plans().unwrap_or_default(),
     }
 }
@@ -34,6 +35,15 @@ pub fn cpu_name() -> Option<String> {
     registry::text(Hive::LocalMachine, key, "ProcessorNameString")
         .ok()?
         .map(|name| name.trim().to_owned())
+}
+
+/// The editions of Windows Home are all called Core in the registry.
+fn home_edition() -> bool {
+    let key = r"SOFTWARE\Microsoft\Windows NT\CurrentVersion";
+    registry::text(Hive::LocalMachine, key, "EditionID")
+        .ok()
+        .flatten()
+        .is_some_and(|edition| edition.starts_with("Core"))
 }
 
 fn has_battery() -> bool {

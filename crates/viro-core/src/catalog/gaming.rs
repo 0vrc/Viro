@@ -1,4 +1,6 @@
-use super::{ABSENT, machine, machine_unset, target, text, user, user_default};
+use super::{
+    ABSENT, WINUTIL, machine, machine_default, machine_unset, target, text, user, user_default,
+};
 use crate::resource::{Hive, Resource, Target, Value};
 use crate::tweak::{Category, Choice, Evidence, Impact, Requirement, Restart, Risk, Tier, Tweak};
 
@@ -66,9 +68,7 @@ pub static TWEAKS: &[Tweak] = &[
         impact: Impact::Fps,
         tier: Tier::Recommended,
         risk: Risk::Low,
-        evidence: Evidence::Documented(
-            "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-applicationmanagement",
-        ),
+        evidence: Evidence::WindowsSetting("Settings, Gaming, Captures, Record what happened"),
         requires: &[],
         policy: &[Resource::Registry {
             hive: Hive::LocalMachine,
@@ -108,8 +108,8 @@ pub static TWEAKS: &[Tweak] = &[
         impact: Impact::Latency,
         tier: Tier::Recommended,
         risk: Risk::Low,
-        evidence: Evidence::Documented(
-            "https://support.microsoft.com/en-us/windows/optimizations-for-windowed-games-in-windows-11-3f006843-2c7e-4ed0-9a5e-f9389e535952",
+        evidence: Evidence::WindowsSetting(
+            "Settings, System, Display, Graphics, Optimizations for windowed games",
         ),
         requires: &[Requirement::MinBuild(22000)],
         policy: &[],
@@ -207,8 +207,8 @@ pub static TWEAKS: &[Tweak] = &[
         impact: Impact::Latency,
         tier: Tier::Optional,
         risk: Risk::Moderate,
-        evidence: Evidence::Documented(
-            "https://devblogs.microsoft.com/directx/hardware-accelerated-gpu-scheduling/",
+        evidence: Evidence::WindowsSetting(
+            "Settings, System, Display, Graphics, Hardware-accelerated GPU scheduling",
         ),
         requires: &[Requirement::GpuScheduling],
         policy: &[],
@@ -263,4 +263,30 @@ pub static TWEAKS: &[Tweak] = &[
         windows_default: "on",
         recommended: None,
     },
+];
+
+const DWM: &str = r"SOFTWARE\Microsoft\Windows\Dwm";
+
+pub static MORE: &[Tweak] = tweaks![
+    "gaming.overlays", Gaming,
+        "Multiplane overlay",
+        "Stops Windows from handing windows directly to the graphics card as layers.",
+        "Changes OverlayTestMode. Try this only if the screen flickers or stutters with a video or a chat beside your game.",
+        "Can stop flicker and black flashes with some drivers.",
+        "Games in a window can gain latency, because Windows must combine every picture itself.",
+        Latency Advanced Moderate, Evidence::Community(WINUTIL),
+        &[], Reboot, default "on", None,
+        ["off" "Off" [machine(DWM, "OverlayTestMode", 5)],
+         "on" "On" [machine_unset(DWM, "OverlayTestMode")]];
+
+    "gaming.driver-timeout", Gaming,
+        "Graphics driver timeout",
+        "Gives the graphics card more time before Windows restarts its driver.",
+        "Changes TdrDelay from 2 to 8 seconds. Microsoft documents it for testing, so use it only against this one error.",
+        "Can stop the error that the display driver stopped responding during heavy work.",
+        "A graphics card that really hangs freezes the screen for longer.",
+        None Advanced Moderate, Evidence::Documented("https://learn.microsoft.com/en-us/windows-hardware/drivers/display/tdr-registry-keys"),
+        &[], Reboot, default "windows", None,
+        ["windows" "2 seconds" [machine_default(GRAPHICS, "TdrDelay", 2)],
+         "longer" "8 seconds" [machine(GRAPHICS, "TdrDelay", 8)]];
 ];

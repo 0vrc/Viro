@@ -1,5 +1,6 @@
 use viro_core::error::{Result, ViroError};
 use viro_core::resource::{Reading, Value};
+use windows::Win32::Foundation::RtlNtStatusToDosError;
 use windows::Win32::Foundation::{
     ERROR_FILE_NOT_FOUND, ERROR_NO_MORE_ITEMS, HLOCAL, LocalFree, WIN32_ERROR,
 };
@@ -7,12 +8,13 @@ use windows::Win32::System::LibraryLoader::{
     GetProcAddress, LOAD_LIBRARY_SEARCH_SYSTEM32, LoadLibraryExW,
 };
 use windows::Win32::System::Power::{
-    ACCESS_SCHEME, PowerEnumerate, PowerGetActiveScheme, PowerReadACDefaultIndex,
-    PowerReadACValueIndex, PowerSetActiveScheme, PowerWriteACValueIndex,
+    ACCESS_SCHEME, CallNtPowerInformation, GetPwrCapabilities, PowerEnumerate,
+    PowerGetActiveScheme, PowerReadACDefaultIndex, PowerReadACValueIndex, PowerSetActiveScheme,
+    PowerWriteACValueIndex, SYSTEM_POWER_CAPABILITIES, SystemReserveHiberFile,
 };
 use windows::core::{GUID, PCSTR, s, w};
 
-use crate::check;
+use crate::{Context, check};
 
 pub fn active_plan() -> Result<u128> {
     let mut plan = std::ptr::null_mut();
@@ -146,6 +148,39 @@ pub fn write_mode(mode: u128) -> Result<()> {
     // SAFETY: the GUID outlives the call.
     let error = unsafe { set(&GUID::from_u128(mode)) };
     check(WIN32_ERROR(error), "change the power mode")
+}
+
+pub fn read_hibernation() -> Result<Reading> {
+    let mut capabilities = SYSTEM_POWER_CAPABILITIES::default();
+    // SAFETY: `capabilities` receives the result.
+    if !unsafe { GetPwrCapabilities(&mut capabilities) } {
+        return Err(windows::core::Error::from_thread()).context("read the sleep states");
+    }
+    Ok(if capabilities.SystemS4 {
+        Reading::Value(Value::Flag(capabilities.HiberFilePresent))
+    } else {
+        Reading::Unavailable("This PC cannot hibernate".into())
+    })
+}
+
+/// Does what `powercfg /hibernate` does.
+pub fn write_hibernation(on: bool) -> Result<()> {
+    let reserve = u8::from(on);
+    // SAFETY: this request takes one BOOLEAN and returns nothing.
+    let status = unsafe {
+        CallNtPowerInformation(
+            SystemReserveHiberFile,
+            Some((&raw const reserve).cast()),
+            size_of::<u8>() as u32,
+            None,
+            0,
+        )
+    };
+    // SAFETY: converts a number and touches no memory.
+    check(
+        WIN32_ERROR(unsafe { RtlNtStatusToDosError(status) }),
+        "change hibernation",
+    )
 }
 
 /// Windows 10 lacks the power mode functions, so a normal import would stop

@@ -6,17 +6,29 @@ use viro_core::plan::{Approved, Intent, Review};
 use viro_core::protocol::RestorePoint;
 use viro_core::resource::Scope;
 use viro_core::state::TweakState;
-use viro_core::tweak::Tweak;
+use viro_core::tweak::{Place, Tweak};
 
 use super::{SharedBackend, run};
 use crate::backend::{Applied, Entry};
+
+/// A tweak with what follows from its entry.
+#[derive(Serialize)]
+#[cfg_attr(test, derive(ts_rs::TS))]
+#[cfg_attr(test, ts(export))]
+#[serde(rename_all = "camelCase")]
+pub struct ListedTweak {
+    #[serde(flatten)]
+    tweak: &'static Tweak,
+    place: Place,
+    technical_name: String,
+}
 
 /// Everything that is the same on every PC.
 #[derive(Serialize)]
 #[cfg_attr(test, derive(ts_rs::TS))]
 #[cfg_attr(test, ts(export))]
 pub struct Catalog {
-    tweaks: Vec<&'static Tweak>,
+    tweaks: Vec<ListedTweak>,
     profiles: &'static [Profile],
     rejected: &'static [Rejected],
 }
@@ -41,7 +53,13 @@ pub struct Progress {
 #[tauri::command]
 pub fn get_catalog() -> Catalog {
     Catalog {
-        tweaks: catalog::tweaks().collect(),
+        tweaks: catalog::tweaks()
+            .map(|tweak| ListedTweak {
+                tweak,
+                place: tweak.place(),
+                technical_name: tweak.technical_name(),
+            })
+            .collect(),
         profiles: PROFILES,
         rejected: REJECTED,
     }

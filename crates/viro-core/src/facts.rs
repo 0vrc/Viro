@@ -5,6 +5,7 @@ pub struct Facts {
     pub has_battery: bool,
     pub gpu_scheduling: bool,
     pub cpu_needs_parking: bool,
+    pub home_edition: bool,
     pub power_plans: Vec<u128>,
 }
 

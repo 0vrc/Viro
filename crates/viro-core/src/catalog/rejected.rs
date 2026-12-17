@@ -60,7 +60,67 @@ pub static REJECTED: &[Rejected] = &[
     rejected(
         "Win32PrioritySeparation",
         Verdict::Unproven,
-        "It changes how long programs run before taking turns. We found no current documentation of the values other tools recommend.",
+        "It changes how long programs run before taking turns. The value most tools set, 26 in hexadecimal, spells out what desktop Windows already does. We found no measurement that favours another one.",
+    ),
+    rejected(
+        "Games task priorities in the registry",
+        Verdict::Placebo,
+        "Microsoft documents that GPU Priority is not used yet, and Windows already ships with the value 8 that other tools set. The task only affects programs that register for it.",
+    ),
+    rejected(
+        "Policies that remove Windows tips and suggested apps",
+        Verdict::Placebo,
+        "Windows applies DisableWindowsConsumerFeatures and DisableSoftLanding on Enterprise and Education only. VIRO uses the switches that work on Home and Pro.",
+    ),
+    rejected(
+        "ConnectedSearchUseWeb and DisableWebSearch",
+        Verdict::Placebo,
+        "Windows' own policy file marks these for Windows 8.1 and older.",
+    ),
+    rejected(
+        "Forcing message signaled interrupts",
+        Verdict::Harmful,
+        "Current graphics and network drivers turn this on themselves. Forcing it on a device that cannot do it can stop Windows from starting.",
+    ),
+    rejected(
+        "A fixed high priority for every game",
+        Verdict::Unproven,
+        "Windows already favours the program in front. A fixed priority needs a registry key that security software watches because malware uses it.",
+    ),
+    rejected(
+        "Pinning devices to processor cores",
+        Verdict::Unproven,
+        "The best core differs on every PC and changes with drivers. We found no measurement that holds across PCs.",
+    ),
+    rejected(
+        "Dynamic tick, HPET and platform clock switches",
+        Verdict::Harmful,
+        "Microsoft documents these boot options for debugging. Forcing the platform clock makes every time check slower.",
+    ),
+    rejected(
+        "Priority tags on game traffic (DSCP)",
+        Verdict::Unproven,
+        "Internet providers and most home routers ignore the tags, so nothing changes beyond your own PC.",
+    ),
+    rejected(
+        "Stopping Windows from splitting service hosts",
+        Verdict::Harmful,
+        "It saves some memory, but then one failing service takes others down with it.",
+    ),
+    rejected(
+        "Closing frozen apps at once when you shut down",
+        Verdict::Harmful,
+        "Programs that are still saving look frozen too, so this loses work.",
+    ),
+    rejected(
+        "Turning off automatic maintenance",
+        Verdict::Harmful,
+        "It also stops drive optimization, which solid state drives need to stay fast.",
+    ),
+    rejected(
+        "Turning off SmartScreen or the Mark of the Web",
+        Verdict::Harmful,
+        "Windows would no longer warn you about a downloaded program that is known to be bad.",
     ),
     rejected(
         "Clearing standby memory",
