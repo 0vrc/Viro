@@ -31,8 +31,9 @@ On 18 December 2026 VIRO ran in a virtual machine with Windows 10 Home 22H2, bui
 | NSIS and MSI | Install, `restore --all` and uninstall pass. An update keeps the changes, also with VIRO open. |
 | Restore question when uninstalling | No keeps the settings, Yes puts them back |
 | Cleanup | Removed old files and caches. Cookies, new files and a file behind a junction stayed. |
+| Startup items | One entry switched off as Task Manager does it, then returned to no value |
 | App removal | Tips and 3D Viewer were removed |
-| Repair tools | Every tool ran except the Windows image repair. Windows refused to remove replaced updates, because an update was waiting. |
+| Repair tools | Every tool ran, with the Explorer restart, except the Windows image repair. Windows refused to remove replaced updates, because an update was waiting. |
 
 The tests found four faults, which are fixed. VIRO continued after the restore point
 was declined. An update failed while the administrator process ran. Undo left
