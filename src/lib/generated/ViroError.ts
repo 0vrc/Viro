@@ -4,4 +4,4 @@
  * Every failure the interface can show. Each variant maps to one sentence and
  * one next step in `src/lib/errors.ts`.
  */
-export type ViroError = { "kind": "elevationDeclined" } | { "kind": "workerUnavailable", reason: string, } | { "kind": "windows", action: string, code: number, message: string, };
+export type ViroError = { "kind": "elevationDeclined" } | { "kind": "workerUnavailable", reason: string, } | { "kind": "windows", action: string, code: number, message: string, } | { "kind": "unknown", id: string, } | { "kind": "unsupported", reason: string, } | { "kind": "changedSinceReview" } | { "kind": "verifyFailed", location: string, } | { "kind": "history", reason: string, };

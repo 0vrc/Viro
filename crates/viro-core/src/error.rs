@@ -17,6 +17,16 @@ pub enum ViroError {
         code: i32,
         message: String,
     },
+    #[error("{id} is not something VIRO knows")]
+    Unknown { id: String },
+    #[error("{reason}")]
+    Unsupported { reason: String },
+    #[error("the settings changed after the review")]
+    ChangedSinceReview,
+    #[error("{location} did not keep the new value")]
+    VerifyFailed { location: String },
+    #[error("VIRO's history file could not be used: {reason}")]
+    History { reason: String },
 }
 
 pub type Result<T> = std::result::Result<T, ViroError>;

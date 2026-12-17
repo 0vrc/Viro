@@ -15,7 +15,8 @@ viro-worker = { path = "crates/viro-worker" }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 thiserror = "2"
-ts-rs = "12"
+# serde attributes that do not affect the generated types are fine to skip.
+ts-rs = { version = "12", features = ["no-serde-warnings"] }
 # Kept on the version Tauri uses, so window handles share one type.
 windows = "0.62"
 
