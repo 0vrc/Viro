@@ -19,6 +19,7 @@ use viro_core::protocol::{Request, Response, RestorePoint};
 use viro_core::resource::{Scope, System};
 use viro_core::startup::StartupEntry;
 use viro_core::state::{TweakState, states};
+use viro_core::usage::{Snapshot, Usage, usage};
 use viro_windows::facts::{facts, started};
 use viro_windows::jobs::WindowsJobs;
 use viro_windows::settings::{Windows, announce};
@@ -28,7 +29,6 @@ use viro_worker::{Service, WorkerClient};
 use crate::commands::machine::RecordingStage;
 #[cfg(debug_assertions)]
 use crate::sandbox::{self, DryJobs, Sandbox};
-use crate::usage::{Meter, Usage};
 
 type AnySystem = Box<dyn System + Send + Sync>;
 type AnyJobs = Box<dyn Jobs + Send>;
@@ -43,7 +43,8 @@ pub struct Backend {
     machine: Mutex<Option<Machine>>,
     /// Work for the current user that needs no administrator access.
     jobs: Mutex<AnyJobs>,
-    meter: Mutex<Meter>,
+    /// The last reading of the running programs.
+    snapshot: Mutex<Option<Snapshot>>,
     user_history: PathBuf,
     machine_history: PathBuf,
 }
@@ -149,7 +150,7 @@ impl Backend {
         Self {
             system: on.system(),
             jobs: Mutex::new(on.jobs()),
-            meter: Mutex::default(),
+            snapshot: Mutex::default(),
             on,
             facts: OnceLock::new(),
             user: Mutex::new(None),
@@ -222,10 +223,11 @@ impl Backend {
     }
 
     pub fn usage(&self) -> Result<Usage> {
-        self.meter
-            .lock()
-            .unwrap_or_else(PoisonError::into_inner)
-            .read()
+        let now = viro_windows::usage::snapshot()?;
+        let mut before = self.snapshot.lock().unwrap_or_else(PoisonError::into_inner);
+        let usage = usage(before.as_ref(), &now);
+        *before = Some(now);
+        Ok(usage)
     }
 
     pub fn run_tool(&self, tool: Tool) -> Result<ToolResult> {

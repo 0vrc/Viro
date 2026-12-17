@@ -46,7 +46,9 @@ pub struct DryJobs(WindowsJobs);
 
 impl Jobs for DryJobs {
     fn create_restore_point(&self) -> Result<RestorePoint> {
-        refuse()
+        Err(ViroError::Unsupported {
+            reason: "A dry run makes no restore point".into(),
+        })
     }
 
     fn run_tool(&self, _: Tool) -> Result<ToolResult> {

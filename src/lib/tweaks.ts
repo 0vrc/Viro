@@ -4,8 +4,8 @@ import type { Tier } from "./generated/Tier";
 import type { Tweak } from "./generated/Tweak";
 import type { TweakState } from "./generated/TweakState";
 
-/** What the user picked but has not applied. `null` means the value before VIRO. */
-export type Staged = Readonly<Record<string, string | null>>;
+/** What the user picked but has not applied, by the subject it changes. */
+export type Staged = Readonly<Record<string, Intent>>;
 
 export type States = Readonly<Record<string, TweakState>>;
 
@@ -30,10 +30,14 @@ export function wantedChoice(
   state: TweakState | undefined,
 ): string | null {
   const pick = staged[id];
-  if (pick === undefined) {
-    return currentChoice(state);
+  switch (pick?.kind) {
+    case "set":
+      return pick.choice;
+    case "undo":
+      return state?.changed?.before ?? null;
+    default:
+      return currentChoice(state);
   }
-  return pick ?? state?.changed?.before ?? null;
 }
 
 /**
@@ -44,8 +48,12 @@ export function stage(staged: Staged, state: TweakState, choice: string): Staged
   if (choice === currentChoice(state)) {
     return unstage(staged, state.id);
   }
-  const undo = state.changed !== null && state.changed.before === choice;
-  return { ...staged, [state.id]: undo ? null : choice };
+  const { id, changed } = state;
+  const intent: Intent =
+    changed?.before === choice
+      ? { kind: "undo", subject: id }
+      : { kind: "set", tweak: id, choice };
+  return { ...staged, [id]: intent };
 }
 
 export function unstage(staged: Staged, id: string): Staged {
@@ -64,14 +72,6 @@ export function stageAll(
       ? result
       : stage(result, state, choice);
   }, staged);
-}
-
-export function toIntents(staged: Staged): Intent[] {
-  return Object.entries(staged).map(([id, choice]) =>
-    choice === null
-      ? { kind: "undo", subject: id }
-      : { kind: "set", tweak: id, choice },
-  );
 }
 
 /** True when VIRO recommends a choice that is not set. */

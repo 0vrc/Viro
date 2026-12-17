@@ -3,12 +3,14 @@ import { describeError } from "../lib/errors";
 import type { Applied } from "../lib/generated/Applied";
 import type { Intent } from "../lib/generated/Intent";
 import type { RestorePoint } from "../lib/generated/RestorePoint";
+import type { Restart } from "../lib/generated/Restart";
 import type { Review } from "../lib/generated/Review";
 import { ipc } from "../lib/ipc";
 import { usePreferences, useStore } from "../lib/store";
 import { unstage } from "../lib/tweaks";
 import { count, RESTART } from "../lib/words";
 import { Button } from "../ui/Button";
+import { Check } from "../ui/Check";
 import { Dialog } from "../ui/Dialog";
 
 type Step =
@@ -73,8 +75,7 @@ export function ReviewDialog({ intents }: { intents: Intent[] }) {
         setResults((results) => ({ ...results, [index]: applied }));
         const review = ready[index];
         if (review !== undefined && isVerified(applied)) {
-          const id = subject(review.intent);
-          useStore.setState(({ staged }) => ({ staged: unstage(staged, id) }));
+          useStore.setState(({ staged }) => ({ staged: unstage(staged, review.subject) }));
         }
       });
       setStep({ kind: "done" });
@@ -86,9 +87,9 @@ export function ReviewDialog({ intents }: { intents: Intent[] }) {
 
   const busy = step.kind === "applying";
   const done = Object.values(results).filter(isVerified).length;
-  const restarts = ready.filter(
-    (review, index) => review.restart !== "none" && isVerified(results[index]),
-  ).length;
+  const waitingFor = (restart: Restart) =>
+    ready.filter((review, index) => review.restart === restart && isVerified(results[index])).length;
+  const restarts = waitingFor("reboot") + waitingFor("signOut");
   return (
     <Dialog
       title={titleOf(step, done, ready.length)}
@@ -98,12 +99,7 @@ export function ReviewDialog({ intents }: { intents: Intent[] }) {
           <>
             {administrator > 0 && (
               <label className="flex flex-1 items-center gap-2 text-secondary">
-                <input
-                  type="checkbox"
-                  checked={restorePoint}
-                  onChange={(event) => { setRestorePoint(event.target.checked); }}
-                  className="size-4 accent-active"
-                />
+                <Check checked={restorePoint} onChange={setRestorePoint} />
                 Create a restore point first
               </label>
             )}
@@ -119,6 +115,7 @@ export function ReviewDialog({ intents }: { intents: Intent[] }) {
               {step.kind === "done" && restarts > 0 &&
                 `${count(restarts, "change takes", "changes take")} effect after a restart.`}
             </p>
+            {step.kind === "done" && waitingFor("explorer") > 0 && <RestartExplorer />}
             <Button disabled={busy} onClick={() => { close(null); }}>Close</Button>
           </>
         )
@@ -144,7 +141,7 @@ export function ReviewDialog({ intents }: { intents: Intent[] }) {
           const index = ready.indexOf(review);
           return (
             <Change
-              key={subject(review.intent)}
+              key={review.subject}
               review={review}
               result={results[index]}
               waiting={busy && index >= 0}
@@ -153,6 +150,27 @@ export function ReviewDialog({ intents }: { intents: Intent[] }) {
         })}
       </ol>
     </Dialog>
+  );
+}
+
+/** Folder windows close, so this is never done without asking. */
+function RestartExplorer() {
+  const refresh = useStore((store) => store.refresh);
+  const [label, setLabel] = useState("Restart Explorer to finish");
+  const restart = async () => {
+    setLabel("Restarting Explorer");
+    try {
+      await ipc.runTool("restartExplorer");
+      setLabel("Explorer restarted");
+      await refresh();
+    } catch (error) {
+      setLabel(describeError(error));
+    }
+  };
+  return (
+    <Button disabled={label !== "Restart Explorer to finish"} onClick={() => void restart()}>
+      {label}
+    </Button>
   );
 }
 
@@ -237,8 +255,4 @@ function problem(applied: Applied): string {
     case "incomplete":
       return `This change stopped, because ${applied.detail.reason}. These settings could not be put back: ${applied.detail.left.join(", ")}.`;
   }
-}
-
-function subject(intent: Intent): string {
-  return intent.kind === "set" ? intent.tweak : intent.subject;
 }

@@ -9,7 +9,18 @@ import type { Tweak } from "./generated/Tweak";
 import { ipc } from "./ipc";
 import { type Filter, type Staged, type States, stage, unstage } from "./tweaks";
 
-export type Page = "tweaks" | "profiles" | "history" | "settings";
+export type Page =
+  | "overview"
+  | "tweaks"
+  | "profiles"
+  | "games"
+  | "startup"
+  | "apps"
+  | "cleanup"
+  | "system"
+  | "measure"
+  | "history"
+  | "settings";
 
 interface Store {
   page: Page;
@@ -24,6 +35,8 @@ interface Store {
   filter: Omit<Filter, "advanced">;
   /** The changes being reviewed, or `null` when no review is open. */
   reviewing: Intent[] | null;
+  /** Counts every refresh, so pages with their own readings read again. */
+  revision: number;
 
   load: () => Promise<void>;
   refresh: () => Promise<void>;
@@ -33,11 +46,13 @@ interface Store {
   pick: (id: string, choice: string) => void;
   unpick: (id: string) => void;
   setStaged: (staged: Staged) => void;
+  /** Stages a change that is not a tweak, or clears it with `null`. */
+  stageOther: (subject: string, intent: Intent | null) => void;
   review: (intents: Intent[] | null) => void;
 }
 
 export const useStore = create<Store>((set, get) => ({
-  page: "tweaks",
+  page: "overview",
   info: null,
   catalog: null,
   states: null,
@@ -47,6 +62,7 @@ export const useStore = create<Store>((set, get) => ({
   selected: null,
   filter: { category: null, show: "all", query: "" },
   reviewing: null,
+  revision: 0,
 
   load: async () => {
     try {
@@ -60,11 +76,12 @@ export const useStore = create<Store>((set, get) => ({
   refresh: async () => {
     try {
       const [states, history] = await Promise.all([ipc.states(), ipc.history()]);
-      set({
+      set(({ revision }) => ({
+        revision: revision + 1,
         states: Object.fromEntries(states.map((state) => [state.id, state])),
         history,
         failure: null,
-      });
+      }));
     } catch (error) {
       set({ failure: describeError(error) });
     }
@@ -80,12 +97,29 @@ export const useStore = create<Store>((set, get) => ({
   },
   unpick: (id) => { set(({ staged }) => ({ staged: unstage(staged, id) })); },
   setStaged: (staged) => { set({ staged }); },
+  stageOther: (subject, intent) => {
+    set(({ staged }) => ({
+      staged: intent === null ? unstage(staged, subject) : { ...staged, [subject]: intent },
+    }));
+  },
   review: (reviewing) => { set({ reviewing }); },
 }));
+
+/** A profile the user made or imported. */
+export interface OwnProfile {
+  name: string;
+  choices: [string, string][];
+}
 
 interface Preferences {
   advanced: boolean;
   restorePoint: boolean;
+  profiles: OwnProfile[];
+  /** Programs added to Games by hand. */
+  programs: string[];
+  saveProfile: (profile: OwnProfile) => void;
+  deleteProfile: (name: string) => void;
+  addProgram: (program: string) => void;
   setAdvanced: (advanced: boolean) => void;
   setRestorePoint: (restorePoint: boolean) => void;
 }
@@ -96,6 +130,19 @@ export const usePreferences = create<Preferences>()(
     (set) => ({
       advanced: false,
       restorePoint: true,
+      profiles: [],
+      programs: [],
+      saveProfile: (profile) => {
+        set(({ profiles }) => ({
+          profiles: [...profiles.filter(({ name }) => name !== profile.name), profile],
+        }));
+      },
+      deleteProfile: (name) => {
+        set(({ profiles }) => ({ profiles: profiles.filter((one) => one.name !== name) }));
+      },
+      addProgram: (program) => {
+        set(({ programs }) => ({ programs: [...new Set([...programs, program])] }));
+      },
       setAdvanced: (advanced) => { set({ advanced }); },
       setRestorePoint: (restorePoint) => { set({ restorePoint }); },
     }),

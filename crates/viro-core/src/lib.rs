@@ -21,3 +21,4 @@ pub mod tweak;
 
 #[cfg(test)]
 mod fake;
+pub mod usage;

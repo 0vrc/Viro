@@ -4,7 +4,6 @@ mod backend;
 mod commands;
 #[cfg(debug_assertions)]
 mod sandbox;
-mod usage;
 
 use std::sync::Arc;
 

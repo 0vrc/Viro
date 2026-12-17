@@ -89,7 +89,18 @@ pub fn board(tables: &[u8]) -> Board {
     for entry in entries(tables) {
         match entry.kind {
             0 => board.firmware = join(&[entry.text(0x05), entry.text(0x08)]),
-            1 => board.computer = join(&[entry.text(0x04), entry.text(0x05)]),
+            1 => {
+                // Lenovo puts an order code where others put the name.
+                let maker = entry.text(0x04);
+                let (product, version) = (entry.text(0x05), entry.text(0x06));
+                let is_lenovo = maker.eq_ignore_ascii_case("lenovo");
+                let name = if is_lenovo && !version.is_empty() {
+                    version
+                } else {
+                    product
+                };
+                board.computer = join(&[maker, name]);
+            }
             // A PC can list several boards. The first is the main one.
             2 if board.board.is_empty() => {
                 board.board = join(&[entry.text(0x04), entry.text(0x05)]);
@@ -204,6 +215,13 @@ mod tests {
         let board = board(&tables);
         assert_eq!(board.computer, "Lenovo LOQ");
         assert_eq!(board.board, "B650");
+    }
+
+    #[test]
+    fn lenovo_computers_get_their_shop_name() {
+        let mut tables = vec![1, 7, 0, 0, 1, 2, 3];
+        tables.extend(b"LENOVO\083DV\0LOQ 15IRX9\0\0");
+        assert_eq!(board(&tables).computer, "LENOVO LOQ 15IRX9");
     }
 
     #[test]

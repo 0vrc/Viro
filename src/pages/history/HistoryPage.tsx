@@ -34,7 +34,7 @@ export function HistoryPage() {
           ? `VIRO holds ${count(subjects.length, "change")}. Undo returns each one to the exact value it had before VIRO.`
           : "Every change VIRO makes is listed here, with the value it replaced."}
       </p>
-      <div className="min-h-0 flex-1 overflow-y-auto pb-10">
+      <div className="relative min-h-0 flex-1 overflow-y-auto pb-10">
         {history === null && <p className="px-8 py-6 text-secondary">Reading</p>}
         {history?.length === 0 && (
           <Empty action={<Button onClick={() => { open("tweaks"); }}>Look at the tweaks</Button>}>

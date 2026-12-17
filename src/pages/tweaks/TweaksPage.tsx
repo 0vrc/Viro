@@ -41,7 +41,7 @@ export function TweaksPage() {
         <PageHeader title="Tweaks"><Search /></PageHeader>
         <Categories />
         <Toolbar />
-        <div className="min-h-0 flex-1 overflow-y-auto pb-10">
+        <div className="relative min-h-0 flex-1 overflow-y-auto pb-10">
           {groups.map(([category, tweaks]) => (
             <Group key={category} category={category} tweaks={tweaks} />
           ))}

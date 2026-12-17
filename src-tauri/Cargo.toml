@@ -21,7 +21,6 @@ viro-windows.workspace = true
 viro-worker.workspace = true
 serde.workspace = true
 tauri = { version = "2", features = [] }
-sysinfo = { version = "0.40", default-features = false, features = ["system"] }
 tauri-plugin-dialog = "2"
 tauri-plugin-single-instance = "2"
 tauri-plugin-window-state = "2"

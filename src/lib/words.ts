@@ -44,6 +44,15 @@ export const RESTART: Record<Restart, string> = {
   reboot: "Needs a Windows restart",
 };
 
+/** Windows counts in steps of 1,024, so VIRO shows the same numbers. */
+export function bytes(number: number): string {
+  const units = ["bytes", "KB", "MB", "GB", "TB"];
+  const step = number < 1 ? 0 : Math.min(4, Math.floor(Math.log2(number) / 10));
+  const value = number / 1024 ** step;
+  const digits = step < 2 || value >= 10 ? 0 : 1;
+  return `${value.toFixed(digits)} ${units[step] ?? "bytes"}`;
+}
+
 export function count(number: number, one: string, many = `${one}s`): string {
   return `${String(number)} ${number === 1 ? one : many}`;
 }

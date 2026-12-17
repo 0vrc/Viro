@@ -9,7 +9,8 @@ interface Props {
   current: string | null;
   /** What will be set once changes are applied. */
   wanted: string | null;
-  windowsDefault: string;
+  /** Left out where Windows has no default of its own. */
+  windowsDefault?: string;
   /** The choice before VIRO, when VIRO changed it and the choice is known. */
   before?: string | null;
   onPick: (choice: string) => void;

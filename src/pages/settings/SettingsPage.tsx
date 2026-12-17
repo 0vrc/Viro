@@ -16,7 +16,7 @@ export function SettingsPage() {
   return (
     <>
       <PageHeader title="Settings" />
-      <div className="min-h-0 flex-1 overflow-y-auto px-8 pb-10">
+      <div className="relative min-h-0 flex-1 overflow-y-auto px-8 pb-10">
         <div className="max-w-3xl border-t border-rule">
           <Switch
             title="Show advanced tweaks"

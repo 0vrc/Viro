@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
+import type { Intent } from "./generated/Intent";
 import type { Tweak } from "./generated/Tweak";
 import type { TweakState } from "./generated/TweakState";
-import { type Filter, isSuggested, isVisible, stage, stageAll, toIntents, wantedChoice } from "./tweaks";
+import { type Filter, isSuggested, isVisible, stage, stageAll, wantedChoice } from "./tweaks";
 
 const gameMode: Tweak = {
   id: "gaming.game-mode",
@@ -35,25 +36,27 @@ const off: TweakState = {
 const changedByViro: TweakState = { ...off, changed: { before: "on", drifted: false } };
 const unavailable: TweakState = { ...off, current: { kind: "unavailable", reason: "No" } };
 
+const on: Intent = { kind: "set", tweak: "gaming.game-mode", choice: "on" };
+
 const everything: Filter = { category: null, show: "all", query: "", advanced: false };
 
 describe("staging", () => {
   it("keeps a new choice and drops it when the current one is picked again", () => {
     const staged = stage({}, off, "on");
-    expect(staged).toEqual({ "gaming.game-mode": "on" });
+    expect(staged).toEqual({ "gaming.game-mode": on });
     expect(stage(staged, off, "off")).toEqual({});
   });
 
   it("turns a return to the earlier choice into an undo", () => {
     const staged = stage({}, changedByViro, "on");
-    expect(toIntents(staged)).toEqual([{ kind: "undo", subject: "gaming.game-mode" }]);
+    expect(Object.values(staged)).toEqual([{ kind: "undo", subject: "gaming.game-mode" }]);
     expect(wantedChoice(staged, "gaming.game-mode", changedByViro)).toBe("on");
   });
 
   it("skips what this PC cannot use when staging a profile", () => {
     const states = { "gaming.game-mode": off, other: { ...unavailable, id: "other" } };
     const profile = [["gaming.game-mode", "on"], ["other", "on"], ["missing", "on"]] as const;
-    expect(stageAll({}, states, profile)).toEqual({ "gaming.game-mode": "on" });
+    expect(stageAll({}, states, profile)).toEqual({ "gaming.game-mode": on });
   });
 });
 

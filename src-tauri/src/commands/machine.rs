@@ -16,9 +16,9 @@ use viro_core::measure::Capture;
 use viro_core::profile_file::{self, Imported};
 use viro_core::report::{Finding, Page, Report, findings};
 use viro_core::startup::StartupEntry;
+use viro_core::usage::Usage;
 
 use super::{SharedBackend, run};
-use crate::usage::Usage;
 
 #[derive(Serialize)]
 #[cfg_attr(test, derive(ts_rs::TS))]

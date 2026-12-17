@@ -1,8 +1,15 @@
 import { useEffect } from "react";
 import { useStore } from "../lib/store";
+import { AppsPage } from "../pages/apps/AppsPage";
+import { CleanupPage } from "../pages/cleanup/CleanupPage";
+import { GamesPage } from "../pages/games/GamesPage";
 import { HistoryPage } from "../pages/history/HistoryPage";
+import { MeasurePage } from "../pages/measure/MeasurePage";
+import { OverviewPage } from "../pages/overview/OverviewPage";
 import { ProfilesPage } from "../pages/profiles/ProfilesPage";
 import { SettingsPage } from "../pages/settings/SettingsPage";
+import { StartupPage } from "../pages/startup/StartupPage";
+import { SystemPage } from "../pages/system/SystemPage";
 import { TweaksPage } from "../pages/tweaks/TweaksPage";
 import { ReviewDialog } from "../review/ReviewDialog";
 import { Alert } from "../ui/Notice";
@@ -10,8 +17,15 @@ import { ChangeTray } from "./ChangeTray";
 import { Sidebar } from "./Sidebar";
 
 const PAGES = {
+  overview: OverviewPage,
   tweaks: TweaksPage,
   profiles: ProfilesPage,
+  games: GamesPage,
+  startup: StartupPage,
+  apps: AppsPage,
+  cleanup: CleanupPage,
+  system: SystemPage,
+  measure: MeasurePage,
   history: HistoryPage,
   settings: SettingsPage,
 };

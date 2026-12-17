@@ -3,4 +3,12 @@
 /**
  * Every process of one program together.
  */
-export type ProgramUsage = { name: string, processes: number, processorPercent: number, memory: number, };
+export type ProgramUsage = { name: string, processes: number, 
+/**
+ * Of all processor threads together, as Task Manager counts.
+ */
+processorPercent: number, 
+/**
+ * Memory that no other program shares.
+ */
+memory: number, };

@@ -1,6 +1,5 @@
 import { useEffect } from "react";
 import { useStore } from "../lib/store";
-import { toIntents } from "../lib/tweaks";
 import { count } from "../lib/words";
 import { Button } from "../ui/Button";
 
@@ -18,7 +17,7 @@ export function ChangeTray() {
     }
     const open = (event: KeyboardEvent) => {
       if (event.ctrlKey && event.key === "Enter") {
-        review(toIntents(staged));
+        review(Object.values(staged));
       }
     };
     window.addEventListener("keydown", open);
@@ -35,7 +34,7 @@ export function ChangeTray() {
         <span className="font-normal text-secondary">Nothing happens until you review and apply.</span>
       </p>
       <Button kind="quiet" onClick={() => { setStaged({}); }}>Discard</Button>
-      <Button kind="primary" title="Ctrl+Enter" onClick={() => { review(toIntents(staged)); }}>
+      <Button kind="primary" title="Ctrl+Enter" onClick={() => { review(Object.values(staged)); }}>
         Review
       </Button>
     </div>
