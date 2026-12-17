@@ -3,9 +3,16 @@ use std::sync::{Arc, Mutex, PoisonError};
 use std::thread;
 use std::time::{Duration, Instant};
 
+use viro_core::engine::Engine;
 use viro_core::error::{Result, ViroError};
-use viro_core::protocol::{Request, Response, WorkerStatus, receive, send};
-use viro_windows::{elevation::is_elevated, pipe};
+use viro_core::journal::Journal;
+use viro_core::protocol::{Request, receive, send};
+use viro_core::resource::System;
+use viro_windows::{
+    elevation::is_elevated, facts::facts, pipe, restore_point, settings::Windows, storage,
+};
+
+use crate::Service;
 
 const IDLE_LIMIT: Duration = Duration::from_secs(10 * 60);
 const IDLE_CHECK: Duration = Duration::from_secs(15);
@@ -16,6 +23,7 @@ pub fn run(pipe_id: &str) -> Result<()> {
         return Err(ViroError::ElevationDeclined);
     }
     let mut pipe = pipe::connect(pipe_id)?;
+    let mut service = service(Windows)?;
     let activity = Activity::default();
     activity.exit_when_idle();
 
@@ -29,18 +37,17 @@ pub fn run(pipe_id: &str) -> Result<()> {
             Err(error) => return Err(failed(error)),
         };
         activity.working();
-        send(&mut pipe, &answer(&request)).map_err(failed)?;
+        send(&mut pipe, &service.answer(&request)).map_err(failed)?;
     }
 }
 
-fn answer(request: &Request) -> Response {
-    match request {
-        Request::Status => Response::Status(WorkerStatus {
-            process_id: std::process::id(),
-            elevated: true,
-            version: env!("CARGO_PKG_VERSION").to_owned(),
-        }),
-    }
+/// Opens the machine history, which also repairs an interrupted change.
+pub fn service<S: System>(system: S) -> Result<Service<S>> {
+    let history = Journal::open(&storage::protect_machine_folder()?)?;
+    let engine = Engine::open(system, history)?;
+    Ok(Service::new(engine, facts(), || {
+        restore_point::create("Before VIRO changes")
+    }))
 }
 
 /// When the worker last became idle, or `None` while it handles a request.

@@ -57,7 +57,7 @@ impl Process {
         Ok(String::from_utf16_lossy(&buffer[..length as usize]).into())
     }
 
-    fn raw(&self) -> HANDLE {
+    pub(crate) fn raw(&self) -> HANDLE {
         HANDLE(self.0.as_raw_handle())
     }
 }

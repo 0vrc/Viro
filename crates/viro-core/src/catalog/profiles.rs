@@ -1,6 +1,10 @@
+use serde::Serialize;
+
 /// A named set of choices. Applying one opens the normal review, so nothing in
 /// it is hidden and any line can be left out.
-#[derive(Debug)]
+#[derive(Debug, Serialize)]
+#[cfg_attr(feature = "typescript", derive(ts_rs::TS))]
+#[cfg_attr(feature = "typescript", ts(export))]
 pub struct Profile {
     pub id: &'static str,
     pub title: &'static str,
@@ -33,7 +37,7 @@ pub static PROFILES: &[Profile] = &[
         id: "gaming",
         title: "Gaming",
         summary: "Smoother play with no real loss on the desktop.",
-        cost: "Slightly more power while plugged in.",
+        cost: "More power and fan noise while plugged in.",
         choices: &[
             ("gaming.game-mode", "on"),
             ("gaming.game-recording", "off"),
@@ -43,6 +47,7 @@ pub static PROFILES: &[Profile] = &[
             ("gaming.controller-button", "off"),
             ("input.accessibility-shortcuts", "off"),
             ("network.delivery-optimization", "off"),
+            ("power.mode", "performance"),
             ("power.pci-express", "off"),
             ("updates.restart", "ask"),
         ],
@@ -62,6 +67,7 @@ pub static PROFILES: &[Profile] = &[
             ("input.pointer-acceleration", "off"),
             ("network.delivery-optimization", "off"),
             ("network.energy-efficient-ethernet", "off"),
+            ("power.mode", "performance"),
             ("power.pci-express", "off"),
             ("power.usb-suspend", "off"),
             ("power.energy-preference", "speed"),
@@ -89,6 +95,7 @@ pub static PROFILES: &[Profile] = &[
             ("power.core-parking", "off"),
             ("power.energy-preference", "speed"),
             ("power.minimum-state", "full"),
+            ("power.mode", "performance"),
             ("power.pci-express", "off"),
             ("power.usb-suspend", "off"),
             ("services.diagnostics", "disabled"),

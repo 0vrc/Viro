@@ -5,9 +5,6 @@ use std::path::Path;
 use viro_core::error::{Result, ViroError};
 use windows::Win32::Foundation::{ERROR_CANCELLED, HANDLE};
 use windows::Win32::Security::{GetTokenInformation, TOKEN_ELEVATION, TOKEN_QUERY, TokenElevation};
-use windows::Win32::System::Com::{
-    COINIT_APARTMENTTHREADED, COINIT_DISABLE_OLE1DDE, CoInitializeEx, CoUninitialize,
-};
 use windows::Win32::System::Threading::{GetCurrentProcess, OpenProcessToken};
 use windows::Win32::UI::Shell::{
     SEE_MASK_NOASYNC, SEE_MASK_NOCLOSEPROCESS, SHELLEXECUTEINFOW, ShellExecuteExW,
@@ -15,7 +12,7 @@ use windows::Win32::UI::Shell::{
 use windows::Win32::UI::WindowsAndMessaging::SW_HIDE;
 use windows::core::{HSTRING, PCWSTR, w};
 
-use crate::{Context, process::Process};
+use crate::{Context, com::Apartment, process::Process};
 
 pub fn is_elevated() -> Result<bool> {
     let mut token = HANDLE::default();
@@ -44,7 +41,7 @@ pub fn is_elevated() -> Result<bool> {
 /// Starts a program as administrator. Windows shows the UAC prompt, and this
 /// blocks until the user answers it.
 pub fn launch_elevated(program: &Path, arguments: &str) -> Result<Process> {
-    let _com = ComApartment::enter();
+    let _com = Apartment::single();
     let program = HSTRING::from(program);
     let arguments = HSTRING::from(arguments);
     let mut info = SHELLEXECUTEINFOW {
@@ -75,26 +72,4 @@ pub fn launch_elevated(program: &Path, arguments: &str) -> Result<Process> {
     }
     // SAFETY: SEE_MASK_NOCLOSEPROCESS gives this call ownership of the handle.
     Ok(unsafe { Process::from_handle(info.hProcess) })
-}
-
-/// The shell requires COM on the calling thread.
-struct ComApartment(bool);
-
-impl ComApartment {
-    fn enter() -> Self {
-        // SAFETY: balanced by CoUninitialize on drop, only when this succeeded.
-        Self(
-            unsafe { CoInitializeEx(None, COINIT_APARTMENTTHREADED | COINIT_DISABLE_OLE1DDE) }
-                .is_ok(),
-        )
-    }
-}
-
-impl Drop for ComApartment {
-    fn drop(&mut self) {
-        if self.0 {
-            // SAFETY: matches the successful CoInitializeEx on this same thread.
-            unsafe { CoUninitialize() };
-        }
-    }
 }

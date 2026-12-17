@@ -2,7 +2,7 @@ use std::fs::File;
 use std::time::Duration;
 
 use viro_core::error::{Result, ViroError};
-use viro_core::protocol::{Request, Response, WorkerStatus, receive, send};
+use viro_core::protocol::{Request, Response, receive, send};
 use viro_windows::{elevation::launch_elevated, pipe::PipeServer};
 
 const CONNECT_TIMEOUT: Duration = Duration::from_secs(15);
@@ -25,13 +25,7 @@ impl WorkerClient {
         Ok(Self { pipe })
     }
 
-    pub fn status(&mut self) -> Result<WorkerStatus> {
-        match self.call(&Request::Status)? {
-            Response::Status(status) => Ok(status),
-        }
-    }
-
-    fn call(&mut self, request: &Request) -> Result<Response> {
+    pub fn call(&mut self, request: &Request) -> Result<Response> {
         send(&mut self.pipe, request).map_err(lost)?;
         receive(&mut self.pipe).map_err(lost)
     }

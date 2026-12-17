@@ -10,13 +10,8 @@ use std::time::{Duration, Instant};
 
 use viro_core::error::{Result, ViroError};
 use windows::Win32::Foundation::{
-    ERROR_PIPE_CONNECTED, ERROR_PIPE_LISTENING, GENERIC_READ, GENERIC_WRITE, HANDLE, HLOCAL,
-    LocalFree,
+    ERROR_PIPE_CONNECTED, ERROR_PIPE_LISTENING, GENERIC_READ, GENERIC_WRITE, HANDLE,
 };
-use windows::Win32::Security::Authorization::{
-    ConvertStringSecurityDescriptorToSecurityDescriptorW, SDDL_REVISION_1,
-};
-use windows::Win32::Security::{PSECURITY_DESCRIPTOR, SECURITY_ATTRIBUTES};
 use windows::Win32::Storage::FileSystem::{
     CreateFileW, FILE_FLAG_FIRST_PIPE_INSTANCE, FILE_SHARE_NONE, OPEN_EXISTING, PIPE_ACCESS_DUPLEX,
     SECURITY_ANONYMOUS, SECURITY_SQOS_PRESENT,
@@ -29,7 +24,7 @@ use windows::Win32::System::Pipes::{
 };
 use windows::core::{HSTRING, w};
 
-use crate::{Context, process::Process};
+use crate::{Context, process::Process, security::Descriptor};
 
 const BUFFER_BYTES: u32 = 64 * 1024;
 const POLL_INTERVAL: Duration = Duration::from_millis(20);
@@ -45,12 +40,14 @@ impl PipeServer {
         let guid = unsafe { CoCreateGuid() }.context("create a private channel")?;
         let id = format!("{:032x}", guid.to_u128());
 
-        let descriptor = AdministratorsOnly::new()?;
-        let attributes = SECURITY_ATTRIBUTES {
-            nLength: size_of::<SECURITY_ATTRIBUTES>() as u32,
-            lpSecurityDescriptor: descriptor.0.0,
-            bInheritHandle: false.into(),
-        };
+        // SAFETY: the literal is null-terminated.
+        let descriptor = unsafe {
+            Descriptor::parse(
+                w!("D:P(A;;GA;;;SY)(A;;GA;;;BA)"),
+                "create a private channel",
+            )
+        }?;
+        let attributes = descriptor.attributes();
         // SAFETY: the name and attributes outlive the call.
         let handle = unsafe {
             CreateNamedPipeW(
@@ -156,32 +153,5 @@ fn pipe_path(id: &str) -> String {
 fn unavailable(reason: &str) -> ViroError {
     ViroError::WorkerUnavailable {
         reason: reason.to_owned(),
-    }
-}
-
-struct AdministratorsOnly(PSECURITY_DESCRIPTOR);
-
-impl AdministratorsOnly {
-    fn new() -> Result<Self> {
-        let mut descriptor = PSECURITY_DESCRIPTOR::default();
-        // SAFETY: the literal is valid and `descriptor` receives an allocation
-        // that Drop releases.
-        unsafe {
-            ConvertStringSecurityDescriptorToSecurityDescriptorW(
-                w!("D:P(A;;GA;;;SY)(A;;GA;;;BA)"),
-                SDDL_REVISION_1,
-                &mut descriptor,
-                None,
-            )
-        }
-        .context("create a private channel")?;
-        Ok(Self(descriptor))
-    }
-}
-
-impl Drop for AdministratorsOnly {
-    fn drop(&mut self) {
-        // SAFETY: Windows allocated this with LocalAlloc, and it is freed once.
-        unsafe { LocalFree(Some(HLOCAL(self.0.0))) };
     }
 }

@@ -5,17 +5,17 @@ use std::hash::{DefaultHasher, Hash, Hasher};
 use serde::{Deserialize, Serialize};
 
 use crate::catalog;
-use crate::engine::{Work, steps_to, steps_to_undo};
+use crate::engine::{Engine, Work, steps_to, steps_to_undo};
 use crate::error::{Result, ViroError};
 use crate::facts::Facts;
-use crate::journal::{Action, Change, held};
+use crate::journal::{Action, Change, Outcome, Step, held};
 use crate::resource::{Reading, Resource, Scope, System, Target, Value};
 use crate::tweak::{Restart, Tweak};
 
 /// What the interface may ask for. Only names, never a place or a value.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-#[cfg_attr(test, derive(ts_rs::TS))]
-#[cfg_attr(test, ts(export, export_to = "../../../src/lib/generated/"))]
+#[cfg_attr(feature = "typescript", derive(ts_rs::TS))]
+#[cfg_attr(feature = "typescript", ts(export))]
 #[serde(tag = "kind", rename_all = "camelCase", deny_unknown_fields)]
 pub enum Intent {
     Set {
@@ -26,6 +26,15 @@ pub enum Intent {
     Undo {
         subject: String,
     },
+}
+
+/// A change the user reviewed and agreed to.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(feature = "typescript", derive(ts_rs::TS))]
+#[cfg_attr(feature = "typescript", ts(export))]
+pub struct Approved {
+    pub intent: Intent,
+    pub fingerprint: String,
 }
 
 /// Both history files. Each process writes only its own.
@@ -62,8 +71,8 @@ pub struct Plan {
 
 /// One change as the review shows it.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
-#[cfg_attr(test, derive(ts_rs::TS))]
-#[cfg_attr(test, ts(export, export_to = "../../../src/lib/generated/"))]
+#[cfg_attr(feature = "typescript", derive(ts_rs::TS))]
+#[cfg_attr(feature = "typescript", ts(export))]
 #[serde(rename_all = "camelCase")]
 pub struct Review {
     pub intent: Intent,
@@ -80,12 +89,22 @@ pub struct Review {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
-#[cfg_attr(test, derive(ts_rs::TS))]
-#[cfg_attr(test, ts(export, export_to = "../../../src/lib/generated/"))]
+#[cfg_attr(feature = "typescript", derive(ts_rs::TS))]
+#[cfg_attr(feature = "typescript", ts(export))]
 pub struct Line {
     pub location: String,
     pub before: String,
     pub after: String,
+}
+
+impl From<&Step> for Line {
+    fn from(step: &Step) -> Self {
+        Self {
+            location: step.resource.to_string(),
+            before: step.before.to_string(),
+            after: step.after.to_string(),
+        }
+    }
 }
 
 impl Plan {
@@ -151,6 +170,31 @@ pub fn plan(
     }
 }
 
+/// Works the plan out again and runs it only if it is still what was reviewed.
+/// `scope` is the kind of setting this process may write.
+pub fn apply<S: System>(
+    engine: &mut Engine<S>,
+    scope: Scope,
+    facts: &Facts,
+    approved: &Approved,
+) -> Result<Outcome> {
+    let mut histories = Histories::default();
+    match scope {
+        Scope::User => histories.user = engine.changes(),
+        Scope::Machine => histories.machine = engine.changes(),
+    }
+    let plan = plan(&approved.intent, engine.system(), facts, histories)?;
+    if plan.scope != scope {
+        return Err(ViroError::Unsupported {
+            reason: "Another VIRO process handles this setting".into(),
+        });
+    }
+    if plan.fingerprint() != approved.fingerprint {
+        return Err(ViroError::ChangedSinceReview);
+    }
+    engine.run(plan.work)
+}
+
 /// Why a tweak cannot be used here: an unmet requirement, or a setting that an
 /// organisation manages.
 pub fn blocked(tweak: &Tweak, system: &impl System, facts: &Facts) -> Result<Option<String>> {
@@ -159,7 +203,7 @@ pub fn blocked(tweak: &Tweak, system: &impl System, facts: &Facts) -> Result<Opt
     }
     for policy in tweak.policy {
         if matches!(system.read(policy)?, Reading::Value(value) if !value.is_absent()) {
-            return Ok(Some("A policy on this PC controls this setting".into()));
+            return Ok(Some(format!("Controlled by the policy {policy}")));
         }
     }
     Ok(None)
@@ -187,16 +231,7 @@ pub fn review(
                     administrator: plan.scope == Scope::Machine,
                     restart: plan.restart,
                     fingerprint: plan.fingerprint(),
-                    lines: plan
-                        .work
-                        .steps
-                        .iter()
-                        .map(|step| Line {
-                            location: step.resource.to_string(),
-                            before: step.before.to_string(),
-                            after: step.after.to_string(),
-                        })
-                        .collect(),
+                    lines: plan.work.steps.iter().map(Line::from).collect(),
                     title: plan.work.title,
                     choice: plan.work.choice,
                     problem: None,
@@ -250,8 +285,12 @@ fn chosen_plan(intents: &[Intent]) -> Option<u128> {
             .choice(choice)?
             .targets
             .iter()
-            .find_map(|target| match target.value {
-                Value::Plan(plan) => Some(plan),
+            .find_map(|target| match target {
+                Target {
+                    resource: Resource::PowerPlan,
+                    value: Value::Plan(plan),
+                    ..
+                } => Some(*plan),
                 _ => None,
             }),
         Intent::Undo { .. } => None,
@@ -287,7 +326,6 @@ impl<S: System> System for AfterPlanChange<'_, S> {
 mod tests {
     use super::*;
     use crate::fake::Fake;
-    use crate::journal::{Outcome, Step};
     use crate::resource::Hive;
 
     const HIGH_PERFORMANCE: u128 = 0x8c5e7fda_e8bf_4a96_9a85_a6e23a8c635c;
@@ -374,7 +412,9 @@ mod tests {
         let managed = one(set("gaming.game-recording", "off"), &fake);
         assert_eq!(
             managed.problem.as_deref(),
-            Some("A policy on this PC controls this setting")
+            Some(
+                r"Controlled by the policy HKLM\SOFTWARE\Policies\Microsoft\Windows\GameDVR\AllowGameDVR"
+            )
         );
 
         assert!(one(set("no.such-tweak", "on"), &fake).problem.is_some());

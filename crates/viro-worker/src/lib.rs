@@ -3,6 +3,8 @@
 
 mod client;
 mod server;
+mod service;
 
 pub use client::WorkerClient;
-pub use server::run;
+pub use server::{run, service};
+pub use service::Service;

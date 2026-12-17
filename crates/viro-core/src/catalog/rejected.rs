@@ -1,8 +1,8 @@
 use serde::Serialize;
 
 #[derive(Debug, Clone, Copy, Serialize)]
-#[cfg_attr(test, derive(ts_rs::TS))]
-#[cfg_attr(test, ts(export, export_to = "../../../src/lib/generated/"))]
+#[cfg_attr(feature = "typescript", derive(ts_rs::TS))]
+#[cfg_attr(feature = "typescript", ts(export))]
 #[serde(rename_all = "camelCase")]
 pub enum Verdict {
     /// Windows ignores it.
@@ -15,8 +15,8 @@ pub enum Verdict {
 
 /// A popular tweak VIRO refuses, shown in the app with the reason.
 #[derive(Debug, Clone, Copy, Serialize)]
-#[cfg_attr(test, derive(ts_rs::TS))]
-#[cfg_attr(test, ts(export, export_to = "../../../src/lib/generated/"))]
+#[cfg_attr(feature = "typescript", derive(ts_rs::TS))]
+#[cfg_attr(feature = "typescript", ts(export))]
 pub struct Rejected {
     pub title: &'static str,
     pub verdict: Verdict,

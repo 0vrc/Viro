@@ -4,14 +4,14 @@ use crate::tweak::{Category, Choice, Evidence, Impact, Restart, Risk, Tier, Twea
 
 const DELIVERY: &str = r"SOFTWARE\Policies\Microsoft\Windows\DeliveryOptimization";
 
-const fn adapter(property: &'static str, value: Value) -> Target {
+const fn adapter(property: &'static str, value: Value, also: &'static [Value]) -> Target {
     target(
         Resource::Adapter {
             key: None,
             property: text(property),
         },
         value,
-        &[],
+        also,
     )
 }
 
@@ -126,12 +126,12 @@ pub static TWEAKS: &[Tweak] = &[
             Choice {
                 id: "off",
                 label: "Off",
-                targets: &[adapter("*EEE", Value::Text(text("0")))],
+                targets: &[adapter("*EEE", Value::Text(text("0")), &[])],
             },
             Choice {
                 id: "default",
                 label: "Driver default",
-                targets: &[adapter("*EEE", Value::SystemDefault)],
+                targets: &[adapter("*EEE", Value::SystemDefault, ABSENT)],
             },
         ],
         windows_default: "default",
@@ -158,12 +158,16 @@ pub static TWEAKS: &[Tweak] = &[
             Choice {
                 id: "off",
                 label: "Off",
-                targets: &[adapter("*InterruptModeration", Value::Text(text("0")))],
+                targets: &[adapter("*InterruptModeration", Value::Text(text("0")), &[])],
             },
             Choice {
                 id: "default",
                 label: "Driver default",
-                targets: &[adapter("*InterruptModeration", Value::SystemDefault)],
+                targets: &[adapter(
+                    "*InterruptModeration",
+                    Value::SystemDefault,
+                    ABSENT,
+                )],
             },
         ],
         windows_default: "default",

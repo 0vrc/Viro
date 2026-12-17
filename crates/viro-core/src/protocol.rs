@@ -8,27 +8,49 @@ use std::io::{self, Read, Write};
 
 use serde::{Deserialize, Serialize, de::DeserializeOwned};
 
+use crate::error::ViroError;
+use crate::journal::Outcome;
+use crate::plan::Approved;
+
 const MAX_MESSAGE_BYTES: u32 = 1024 * 1024;
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(tag = "kind", rename_all = "camelCase", deny_unknown_fields)]
+#[serde(rename_all = "camelCase")]
 pub enum Request {
     Status,
+    Apply(Approved),
+    CreateRestorePoint,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(tag = "kind", rename_all = "camelCase")]
+#[serde(rename_all = "camelCase")]
 pub enum Response {
     Status(WorkerStatus),
+    Applied(Outcome),
+    RestorePoint(RestorePoint),
+    Failed(ViroError),
+}
+
+/// What a request to protect this PC led to. Windows makes at most one restore
+/// point a day on request and reports success either way, so VIRO checks.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(feature = "typescript", derive(ts_rs::TS))]
+#[cfg_attr(feature = "typescript", ts(export))]
+#[serde(rename_all = "camelCase")]
+pub enum RestorePoint {
+    Created,
+    /// Windows kept one it made in the last day.
+    AlreadyRecent,
+    /// System Protection is turned off.
+    TurnedOff,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-#[cfg_attr(test, derive(ts_rs::TS))]
-#[cfg_attr(test, ts(export, export_to = "../../../src/lib/generated/"))]
+#[cfg_attr(feature = "typescript", derive(ts_rs::TS))]
+#[cfg_attr(feature = "typescript", ts(export))]
 #[serde(rename_all = "camelCase")]
 pub struct WorkerStatus {
     pub process_id: u32,
-    pub elevated: bool,
     pub version: String,
 }
 
@@ -69,7 +91,6 @@ mod tests {
         let mut wire = Vec::new();
         let status = Response::Status(WorkerStatus {
             process_id: 42,
-            elevated: true,
             version: "1.2.3".into(),
         });
         send(&mut wire, &Request::Status).unwrap();
@@ -94,7 +115,7 @@ mod tests {
         assert!(receive::<Request>(&mut wire.as_slice()).is_err());
 
         let mut unknown = Vec::new();
-        send(&mut unknown, &serde_json::json!({ "kind": "runCommand" })).unwrap();
+        send(&mut unknown, &serde_json::json!({ "runCommand": "calc" })).unwrap();
         assert!(receive::<Request>(&mut unknown.as_slice()).is_err());
     }
 }

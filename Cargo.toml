@@ -19,6 +19,7 @@ thiserror = "2"
 ts-rs = { version = "12", features = ["no-serde-warnings"] }
 # Kept on the version Tauri uses, so window handles share one type.
 windows = "0.62"
+wmi = { version = "0.18", default-features = false }
 
 [workspace.lints.rust]
 unsafe_op_in_unsafe_fn = "deny"

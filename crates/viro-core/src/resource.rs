@@ -63,6 +63,8 @@ pub enum Resource {
         setting: u128,
     },
     PowerPlan,
+    /// The plugged-in power mode of Windows 11.
+    PowerMode,
     Parameter(Parameter),
     /// An advanced property of the network adapter in use. `key` is filled in
     /// with that adapter's registry key before use.
@@ -101,6 +103,7 @@ pub enum Value {
     Binary(Cow<'static, [u8]>),
     Flag(bool),
     Start(StartType),
+    /// A power plan or power mode.
     Plan(u128),
     /// Whatever this PC's own default is. Resolved to a real value before use.
     SystemDefault,
@@ -129,6 +132,20 @@ pub trait System {
     fn write(&self, resource: &Resource, value: &Value) -> Result<()>;
 }
 
+impl<T: System + ?Sized> System for Box<T> {
+    fn resolve(&self, target: &Target) -> Result<Target> {
+        (**self).resolve(target)
+    }
+
+    fn read(&self, resource: &Resource) -> Result<Reading> {
+        (**self).read(resource)
+    }
+
+    fn write(&self, resource: &Resource, value: &Value) -> Result<()> {
+        (**self).write(resource, value)
+    }
+}
+
 impl Resource {
     pub fn scope(&self) -> Scope {
         match self {
@@ -141,6 +158,7 @@ impl Resource {
             | Self::ScheduledTask { .. }
             | Self::Power { .. }
             | Self::PowerPlan
+            | Self::PowerMode
             | Self::Adapter { .. }
             | Self::Connection { .. }
             | Self::Dns { .. } => Scope::Machine,
@@ -207,6 +225,7 @@ impl fmt::Display for Resource {
                 write!(f, "Power setting {} {}", guid(*group), guid(*setting))
             }
             Self::PowerPlan => f.write_str("Active power plan"),
+            Self::PowerMode => f.write_str("Power mode while plugged in"),
             Self::Parameter(parameter) => parameter.fmt(f),
             Self::Adapter { property, .. } => write!(f, "Network adapter property {property}"),
             Self::Connection { name, .. } => write!(f, "Network connection setting {name}"),
@@ -245,10 +264,12 @@ impl fmt::Display for Value {
 
 fn plan_name(plan: u128) -> Option<&'static str> {
     match plan {
-        0x381b4222_f694_41f0_9685_ff5bb260df2e => Some("Balanced"),
+        0 | 0x381b4222_f694_41f0_9685_ff5bb260df2e => Some("Balanced"),
         0x8c5e7fda_e8bf_4a96_9a85_a6e23a8c635c => Some("High performance"),
         0xa1841308_3541_4fab_bc81_f71556f20b4a => Some("Power saver"),
         0xe9a42b02_d5df_448d_aa00_03f14749eb61 => Some("Ultimate Performance"),
+        0xded574b5_45a0_4f42_8737_46345c09c238 => Some("Best performance"),
+        0x961cc777_2547_4f9d_8174_7d86181b8a7a => Some("Best power efficiency"),
         _ => None,
     }
 }

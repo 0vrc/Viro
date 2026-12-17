@@ -1,13 +1,20 @@
 #![cfg(windows)]
 
+mod com;
 pub mod console;
 pub mod elevation;
+pub mod facts;
 pub mod pipe;
 pub mod process;
+pub mod restore_point;
+mod security;
+pub mod settings;
+pub mod storage;
 pub mod title_bar;
 pub mod version;
 
 use viro_core::error::ViroError;
+use windows::Win32::Foundation::{ERROR_SUCCESS, WIN32_ERROR};
 
 /// Attaches what VIRO was doing to a Windows error.
 pub(crate) trait Context<T> {
@@ -21,5 +28,14 @@ impl<T> Context<T> for windows::core::Result<T> {
             code: error.code().0,
             message: error.message(),
         })
+    }
+}
+
+/// Power, network and registry functions return a plain error number.
+pub(crate) fn check(error: WIN32_ERROR, action: &str) -> viro_core::error::Result<()> {
+    if error == ERROR_SUCCESS {
+        Ok(())
+    } else {
+        Err(windows::core::Error::from(error.to_hresult())).context(action)
     }
 }

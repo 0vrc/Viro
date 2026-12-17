@@ -1,4 +1,4 @@
-use super::target;
+use super::{target, text};
 use crate::resource::{Parameter, Resource, Target, Value};
 use crate::tweak::{Category, Choice, Evidence, Impact, Restart, Risk, Tier, Tweak};
 
@@ -7,6 +7,18 @@ const PARAMETERS: &str =
 
 const fn flag(parameter: Parameter, on: bool) -> Target {
     target(Resource::Parameter(parameter), Value::Flag(on), &[])
+}
+
+const LEVEL_ZERO: &[Value] = &[Value::Text(text("6 10 0"))];
+
+/// Two thresholds and the acceleration level, as Windows stores them. Level 0
+/// turns acceleration off whatever the thresholds are.
+const fn pointer(values: &'static str, also: &'static [Value]) -> Target {
+    target(
+        Resource::Parameter(Parameter::PointerAcceleration),
+        Value::Text(text(values)),
+        also,
+    )
 }
 
 const fn number(parameter: Parameter, value: u32) -> Target {
@@ -33,12 +45,12 @@ pub static TWEAKS: &[Tweak] = &[
             Choice {
                 id: "off",
                 label: "Off",
-                targets: &[flag(Parameter::PointerAcceleration, false)],
+                targets: &[pointer("0 0 0", LEVEL_ZERO)],
             },
             Choice {
                 id: "on",
                 label: "On",
-                targets: &[flag(Parameter::PointerAcceleration, true)],
+                targets: &[pointer("6 10 1", &[])],
             },
         ],
         windows_default: "on",
@@ -127,7 +139,7 @@ pub static TWEAKS: &[Tweak] = &[
         category: Category::Interface,
         title: "Animation effects",
         effect: "Controls the fades and slides when windows, menus and lists open.",
-        detail: "The same switch as Accessibility, Visual effects. Many apps follow it too, VIRO included.",
+        detail: "Windows and many apps check this switch before they animate, VIRO included.",
         benefit: "Windows feels quicker because nothing waits for an animation.",
         downside: "Windows looks more abrupt.",
         impact: Impact::None,

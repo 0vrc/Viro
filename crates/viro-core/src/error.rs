@@ -3,8 +3,8 @@ use serde::{Deserialize, Serialize};
 /// Every failure the interface can show. Each variant maps to one sentence and
 /// one next step in `src/lib/errors.ts`.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, thiserror::Error)]
-#[cfg_attr(test, derive(ts_rs::TS))]
-#[cfg_attr(test, ts(export, export_to = "../../../src/lib/generated/"))]
+#[cfg_attr(feature = "typescript", derive(ts_rs::TS))]
+#[cfg_attr(feature = "typescript", ts(export))]
 #[serde(tag = "kind", rename_all = "camelCase")]
 pub enum ViroError {
     #[error("administrator access was declined")]

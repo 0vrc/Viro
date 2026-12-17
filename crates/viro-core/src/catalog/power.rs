@@ -18,6 +18,13 @@ const USB_SUSPEND: u128 = 0x48e6b7a6_50f5_4782_a5d4_53bb8f07e226;
 const THROTTLING: &str = r"SYSTEM\CurrentControlSet\Control\Power\PowerThrottling";
 const SESSION_POWER: &str = r"SYSTEM\CurrentControlSet\Control\Session Manager\Power";
 
+const BEST_PERFORMANCE: u128 = 0xded574b5_45a0_4f42_8737_46345c09c238;
+const BEST_EFFICIENCY: u128 = 0x961cc777_2547_4f9d_8174_7d86181b8a7a;
+
+const fn mode(mode: u128) -> Target {
+    target(Resource::PowerMode, Value::Plan(mode), &[])
+}
+
 const fn plan(plan: u128) -> Target {
     target(Resource::PowerPlan, Value::Plan(plan), &[])
 }
@@ -51,6 +58,43 @@ pub static TWEAKS: &[Tweak] = &[
                 id: "high",
                 label: "High performance",
                 targets: &[plan(HIGH_PERFORMANCE)],
+            },
+        ],
+        windows_default: "balanced",
+        recommended: None,
+    },
+    Tweak {
+        id: "power.mode",
+        category: Category::Power,
+        title: "Power mode while plugged in",
+        effect: "Chooses how strongly Windows favours speed over saving energy.",
+        detail: "The same choice as Settings, System, Power. It works on top of the power plan and does not change battery use.",
+        benefit: "Higher sustained clocks, mostly on laptops.",
+        downside: "More heat and fan noise while plugged in.",
+        impact: Impact::Fps,
+        tier: Tier::Optional,
+        risk: Risk::Low,
+        evidence: Evidence::Documented(
+            "https://learn.microsoft.com/en-us/windows/win32/api/powrprof/nf-powrprof-powersetuserconfiguredacpowermode",
+        ),
+        requires: &[Requirement::MinBuild(22000)],
+        policy: &[],
+        restart: Restart::None,
+        choices: &[
+            Choice {
+                id: "efficiency",
+                label: "Efficiency",
+                targets: &[mode(BEST_EFFICIENCY)],
+            },
+            Choice {
+                id: "balanced",
+                label: "Balanced",
+                targets: &[mode(0)],
+            },
+            Choice {
+                id: "performance",
+                label: "Performance",
+                targets: &[mode(BEST_PERFORMANCE)],
             },
         ],
         windows_default: "balanced",

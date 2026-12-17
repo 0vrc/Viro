@@ -1,11 +1,20 @@
 #![forbid(unsafe_code)]
 
+mod backend;
 mod commands;
-mod state;
+#[cfg(debug_assertions)]
+mod sandbox;
+
+use std::sync::Arc;
 
 use tauri::Manager;
+use tauri_plugin_window_state::StateFlags;
+use viro_core::error::{Result, ViroError};
 
-pub fn run() {
+use crate::backend::Backend;
+
+pub fn run() -> Result<()> {
+    let backend = Arc::new(Backend::new()?);
     tauri::Builder::default()
         .plugin(tauri_plugin_single_instance::init(|app, _, _| {
             if let Some(window) = app.get_webview_window("main") {
@@ -13,10 +22,21 @@ pub fn run() {
                 let _ = window.set_focus();
             }
         }))
-        .manage(state::AppState::default())
+        .plugin(
+            tauri_plugin_window_state::Builder::default()
+                .with_state_flags(StateFlags::SIZE | StateFlags::POSITION | StateFlags::MAXIMIZED)
+                .build(),
+        )
+        .manage(backend)
         .invoke_handler(tauri::generate_handler![
             commands::system::app_info,
-            commands::worker::start_worker,
+            commands::changes::get_catalog,
+            commands::changes::get_states,
+            commands::changes::review_changes,
+            commands::changes::apply_changes,
+            commands::changes::get_history,
+            commands::changes::create_restore_point,
+            commands::changes::repair_changes,
         ])
         .setup(|app| {
             let window = app
@@ -28,14 +48,22 @@ pub fn run() {
             Ok(())
         })
         .run(tauri::generate_context!())
-        .expect("VIRO could not start its window");
+        .map_err(|error| ViroError::Unsupported {
+            reason: format!("VIRO could not open its window: {error}"),
+        })
 }
 
-/// Undoes every change VIRO made. The uninstaller runs this too. The journal
-/// arrives in phase 2, and until then VIRO changes no Windows settings.
-pub fn restore_all() {
-    println!(
-        "VIRO {} changes no Windows settings, so there is nothing to restore.",
-        env!("CARGO_PKG_VERSION")
-    );
+/// Undoes every change VIRO made. The uninstaller runs this too.
+pub fn restore_all() -> Result<()> {
+    let (total, left) = Backend::new()?.restore_all()?;
+    if !left.is_empty() {
+        return Err(ViroError::Unsupported {
+            reason: format!("these changes could not be undone: {}", left.join(", ")),
+        });
+    }
+    match total {
+        0 => println!("VIRO holds no changes, so there is nothing to restore."),
+        total => println!("VIRO restored {total} changes."),
+    }
+    Ok(())
 }
