@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef } from "react";
+import { useMemo } from "react";
 import type { Category } from "../../lib/generated/Category";
 import type { Tweak } from "../../lib/generated/Tweak";
 import { findTweak, usePreferences, useStore } from "../../lib/store";
@@ -65,26 +65,17 @@ function Group({ category, tweaks }: { category: Category; tweaks: readonly Twea
   );
 }
 
+/** Ctrl+K finds the field by this name, from any page. */
+export const SEARCH = "search";
+
 function Search() {
   const query = useStore((store) => store.filter.query);
   const setFilter = useStore((store) => store.setFilter);
-  const input = useRef<HTMLInputElement>(null);
-
-  useEffect(() => {
-    const focus = (event: KeyboardEvent) => {
-      if (event.ctrlKey && event.key.toLowerCase() === "k") {
-        event.preventDefault();
-        input.current?.select();
-      }
-    };
-    window.addEventListener("keydown", focus);
-    return () => { window.removeEventListener("keydown", focus); };
-  }, []);
 
   return (
     <div className="relative w-72">
       <input
-        ref={input}
+        id={SEARCH}
         type="search"
         aria-label="Search tweaks"
         placeholder="Search names or registry paths"

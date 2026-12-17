@@ -138,7 +138,7 @@ function Save({ catalog, onClose }: { catalog: Catalog; onClose: () => void }) {
         <label className="mt-4 block">
           Name
           <input
-            autoFocus
+            type="text"
             value={name}
             maxLength={60}
             onChange={(event) => { setName(event.target.value); }}

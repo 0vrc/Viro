@@ -103,8 +103,8 @@ export function ReviewDialog({ intents }: { intents: Intent[] }) {
                 Create a restore point first
               </label>
             )}
-            <Button className="ml-auto" onClick={() => { close(null); }}>Cancel</Button>
-            <Button kind="primary" disabled={ready.length === 0} onClick={() => void apply()}>
+            <Button key="cancel" className="ml-auto" onClick={() => { close(null); }}>Cancel</Button>
+            <Button key="apply" kind="primary" disabled={ready.length === 0} onClick={() => void apply()}>
               Apply {count(ready.length, "change")}
             </Button>
           </>
@@ -116,7 +116,7 @@ export function ReviewDialog({ intents }: { intents: Intent[] }) {
                 `${count(restarts, "change takes", "changes take")} effect after a restart.`}
             </p>
             {step.kind === "done" && waitingFor("explorer") > 0 && <RestartExplorer />}
-            <Button disabled={busy} onClick={() => { close(null); }}>Close</Button>
+            <Button key="close" disabled={busy} onClick={() => { close(null); }}>Close</Button>
           </>
         )
       }

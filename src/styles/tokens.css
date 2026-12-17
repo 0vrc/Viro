@@ -85,6 +85,30 @@
     }
   }
 
+  /* A Windows contrast theme replaces every colour, which would erase the marks
+     on the scales. They keep their shape, in the theme's own colours. */
+  @media (forced-colors: active) {
+    :root {
+      --color-canvas: Canvas;
+      --color-panel: Canvas;
+      --color-control: GrayText;
+      --color-rule: GrayText;
+      --color-rule-strong: GrayText;
+      --color-tertiary: CanvasText;
+      --color-secondary: CanvasText;
+      --color-primary: CanvasText;
+      --color-active: Highlight;
+    }
+
+    [aria-hidden] {
+      forced-color-adjust: none;
+    }
+
+    [aria-pressed="false"] {
+      border-color: Canvas !important;
+    }
+  }
+
   :focus-visible {
     outline: 2px solid var(--color-active);
     outline-offset: 2px;

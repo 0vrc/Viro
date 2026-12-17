@@ -17,6 +17,7 @@ export function ChangeTray() {
     }
     const open = (event: KeyboardEvent) => {
       if (event.ctrlKey && event.key === "Enter") {
+        event.preventDefault();
         review(Object.values(staged));
       }
     };

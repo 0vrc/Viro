@@ -1,5 +1,8 @@
+import { useState } from "react";
 import type { Verdict } from "../../lib/generated/Verdict";
 import { usePreferences, useStore } from "../../lib/store";
+import { Button } from "../../ui/Button";
+import { Dialog } from "../../ui/Dialog";
 import { PageHeader } from "../../ui/Page";
 import { Switch } from "../../ui/Switch";
 
@@ -54,7 +57,39 @@ export function SettingsPage() {
           VIRO {info?.version}. Windows build {info?.windowsBuild}. Free software under GPL-3.0 or
           later. VIRO sends nothing over the internet.
         </p>
+        <Licences />
       </div>
     </>
+  );
+}
+
+const LICENCES = {
+  "GNU General Public License": () => import("../../../LICENSE?raw"),
+  "Work by other people": () => import("../../../THIRD-PARTY.txt?raw"),
+};
+
+/** Loaded on request, because the texts are longer than the program. */
+function Licences() {
+  const [shown, setShown] = useState<{ title: string; text: string } | null>(null);
+  return (
+    <div className="mt-3 flex gap-2">
+      {Object.entries(LICENCES).map(([title, load]) => (
+        <Button
+          key={title}
+          onClick={() => void load().then((file) => { setShown({ title, text: file.default }); })}
+        >
+          {title}
+        </Button>
+      ))}
+      {shown !== null && (
+        <Dialog
+          title={shown.title}
+          onClose={() => { setShown(null); }}
+          footer={<Button className="ml-auto" onClick={() => { setShown(null); }}>Close</Button>}
+        >
+          <pre className="py-4 font-mono text-12 whitespace-pre-wrap text-secondary select-text">{shown.text}</pre>
+        </Dialog>
+      )}
+    </div>
   );
 }

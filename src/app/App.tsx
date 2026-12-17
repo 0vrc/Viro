@@ -1,4 +1,5 @@
 import { useEffect } from "react";
+import { flushSync } from "react-dom";
 import { useStore } from "../lib/store";
 import { AppsPage } from "../pages/apps/AppsPage";
 import { CleanupPage } from "../pages/cleanup/CleanupPage";
@@ -10,7 +11,7 @@ import { ProfilesPage } from "../pages/profiles/ProfilesPage";
 import { SettingsPage } from "../pages/settings/SettingsPage";
 import { StartupPage } from "../pages/startup/StartupPage";
 import { SystemPage } from "../pages/system/SystemPage";
-import { TweaksPage } from "../pages/tweaks/TweaksPage";
+import { SEARCH, TweaksPage } from "../pages/tweaks/TweaksPage";
 import { ReviewDialog } from "../review/ReviewDialog";
 import { Alert } from "../ui/Notice";
 import { ChangeTray } from "./ChangeTray";
@@ -33,6 +34,7 @@ const PAGES = {
 export default function App() {
   const load = useStore((store) => store.load);
   const refresh = useStore((store) => store.refresh);
+  const open = useStore((store) => store.open);
   const failure = useStore((store) => store.failure);
   const dryRun = useStore((store) => store.info?.dryRun === true);
   const reviewing = useStore((store) => store.reviewing);
@@ -49,10 +51,22 @@ export default function App() {
     return () => { window.removeEventListener("focus", onFocus); };
   }, [refresh]);
 
+  useEffect(() => {
+    const search = (event: KeyboardEvent) => {
+      if (event.ctrlKey && event.key.toLowerCase() === "k" && document.querySelector("dialog") === null) {
+        event.preventDefault();
+        flushSync(() => { open("tweaks"); });
+        document.querySelector<HTMLInputElement>(`#${SEARCH}`)?.select();
+      }
+    };
+    window.addEventListener("keydown", search);
+    return () => { window.removeEventListener("keydown", search); };
+  }, [open]);
+
   return (
     <div className="flex h-screen">
       <Sidebar />
-      <div className="flex min-w-0 flex-1 flex-col">
+      <main className="flex min-w-0 flex-1 flex-col">
         {dryRun && (
           <p className="shrink-0 border-b border-control bg-raised px-8 py-1.5 text-12 text-secondary">
             Dry run for development. Every reading is real, and no change reaches Windows.
@@ -69,9 +83,9 @@ export default function App() {
             {failure}
           </Alert>
         )}
-        <main className="flex min-h-0 flex-1 flex-col"><Current /></main>
+        <div className="flex min-h-0 flex-1 flex-col"><Current /></div>
         <ChangeTray />
-      </div>
+      </main>
       {reviewing !== null && <ReviewDialog intents={reviewing} />}
     </div>
   );

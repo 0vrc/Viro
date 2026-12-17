@@ -9,6 +9,7 @@
     "lint": "eslint .",
     "tauri": "tauri",
     "brand": "node brand/export.mjs",
+    "notices": "node scripts/notices.mjs",
     "test": "vitest run"
   },
   "dependencies": {

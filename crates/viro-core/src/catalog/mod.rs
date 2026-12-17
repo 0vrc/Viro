@@ -1,6 +1,8 @@
 //! Every tweak VIRO offers, as data. Adding a tweak means adding an entry here.
 //! The tests at the bottom are the rules an entry must meet.
 
+#[cfg(test)]
+mod docs;
 mod gaming;
 mod input;
 mod interface;
