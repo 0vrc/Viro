@@ -10,7 +10,7 @@ Windows 11 Pro build 26300, unless a line says otherwise.
 | 2. Engine | Yes | Interrupted at every step in tests | Real round trip in a virtual machine |
 | 3. Elevated worker | Yes | Refuses foreign processes | Real round trip, the Windows prompt, a second administrator account |
 | 4. First usable version | Yes | Whole flow in a dry run | Install, use and uninstall in a virtual machine |
-| 5. Full library | Yes, 155 tweaks | Catalog rules, every policy against the definitions of Windows, every service default against the files Windows installs from | Round trip on each Windows release |
+| 5. Full library | Yes, 158 tweaks | Catalog rules, every policy against the definitions of Windows, every service default against the files Windows installs from | Round trip on each Windows release |
 | 6. System | Yes | Values match Windows on this PC | Two more PCs |
 | 7. Apps and cleanup | Yes | Junction attack and changed files in tests | Real removal and cleaning |
 | 8. Measure | Yes | Identical runs give no change, a halved frame rate is found | A real game |
@@ -54,12 +54,18 @@ not replace a test on Windows 10 and 11.
 - **Left out of the catalog.** Encrypted DNS, page file size, memory compression
   and processor idle states. They need a new kind of setting, or have no shown
   benefit. NVIDIA driver profiles are planned for after 1.0.
-- **Four pages instead of one.** The plan had one list for every tweak. With 155
+- **Four pages instead of one.** The plan had one list for every tweak. With 158
   of them, the page follows from what a tweak writes.
 - **Left out after reading Hone, FPSTweaks, Adamx and HyperTune.** Overclocking,
   driver debloating, switching off processor security, and a fixed priority for
   games. Settings gives the reason for the ones VIRO refuses. AMD driver settings
   are missing because no AMD card was available to test them.
+- **Second review of Hone 1.4 and FpsTweak, December 2026.** Added the Edge,
+  Firefox and Visual Studio diagnostic data policies and the Discord and Steam
+  caches. Refused 18 more, each with its reason in Settings. Office diagnostic
+  data is left out because Office reads it only from a policy of the account,
+  which the interface process cannot write. A thumbnail cache cleaner is left out
+  because Explorer holds those files open.
 - **Security settings are shown and never changed.** Memory Integrity costs some
   performance on some PCs. VIRO opens the Windows page for it.
 

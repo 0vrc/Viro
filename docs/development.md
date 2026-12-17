@@ -74,6 +74,19 @@ A command takes names, never a path, a command or a value to write. The one
 exception is a game's program path, which must be an existing kind of path and is
 used only as the name of a setting.
 
+## Build a release
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts/release.ps1
+```
+
+This builds both installers and puts them in `target/release/github`, with the
+standalone program, the hashes and the release notes. It uploads nothing. The script
+also removes the path of your account from the program, which a plain
+`npm run tauri build` leaves in.
+
+Update `docs/release-notes.md` and the version in `Cargo.toml` first.
+
 ## Change a dependency
 
 Run `cargo deny check` and `npm run notices`, then commit `THIRD-PARTY.txt`.

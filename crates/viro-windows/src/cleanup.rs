@@ -22,7 +22,8 @@ use windows::Win32::Storage::FileSystem::{
     SetFileInformationByHandle,
 };
 use windows::Win32::UI::Shell::{
-    FOLDERID_LocalAppData, FOLDERID_LocalAppDataLow, FOLDERID_ProgramData, FOLDERID_Windows,
+    FOLDERID_LocalAppData, FOLDERID_LocalAppDataLow, FOLDERID_ProgramData, FOLDERID_RoamingAppData,
+    FOLDERID_Windows,
 };
 use windows::core::{HSTRING, Owned};
 
@@ -164,6 +165,7 @@ fn search(place: Place) -> Result<Search> {
             ])
         }
         Place::BrowserCaches => browsers()?,
+        Place::AppCaches => app_caches()?,
         Place::CrashReports => {
             let local = known_folder(&FOLDERID_LocalAppData)?;
             folders(vec![
@@ -225,6 +227,49 @@ fn browsers() -> Result<Search> {
     }
     let firefox = local.join(r"Mozilla\Firefox\Profiles");
     add("Firefox", "firefox.exe", &firefox, &["cache2"]);
+    Ok(search)
+}
+
+/// The cache folders of Chromium-based apps. Newer versions keep them one
+/// folder lower, under `Default`. Cookies and local storage are left alone.
+fn chromium_caches(root: &Path) -> Vec<PathBuf> {
+    const CACHES: [&str; 3] = [r"Cache\Cache_Data", "Code Cache", "GPUCache"];
+    [root.to_owned(), root.join("Default")]
+        .iter()
+        .flat_map(|base| CACHES.iter().map(move |cache| base.join(cache)))
+        .filter(|path| path.is_dir())
+        .collect()
+}
+
+/// Discord and Steam draw their windows with Chromium and rebuild these caches.
+fn app_caches() -> Result<Search> {
+    let roaming = known_folder(&FOLDERID_RoamingAppData)?;
+    let local = known_folder(&FOLDERID_LocalAppData)?;
+    let apps = [
+        ("Discord", "discord.exe", roaming.join("discord")),
+        ("Discord PTB", "discordptb.exe", roaming.join("discordptb")),
+        (
+            "Discord Canary",
+            "discordcanary.exe",
+            roaming.join("discordcanary"),
+        ),
+        ("Steam", "steam.exe", local.join(r"Steam\htmlcache")),
+    ];
+    let running = running()?;
+    let mut search = Search::default();
+    for (name, program, root) in apps {
+        let caches = chromium_caches(&root);
+        if caches.is_empty() {
+            continue;
+        }
+        if running.iter().any(|one| one.eq_ignore_ascii_case(program)) {
+            search
+                .notes
+                .push(format!("{name} is open, so its cache is left out."));
+            continue;
+        }
+        search.folders.extend(caches);
+    }
     Ok(search)
 }
 
@@ -459,6 +504,20 @@ mod tests {
         assert_eq!(
             Cleaner::default().clean(&[Place::UserTemp]),
             Err(ViroError::ChangedSinceReview)
+        );
+    }
+
+    #[test]
+    fn app_caches_leave_cookies_and_find_both_layouts() {
+        let scratch = Scratch::new("apps");
+        scratch.file(r"app\Cache\Cache_Data\one", "one");
+        scratch.file(r"app\Default\GPUCache\two", "two");
+        scratch.file(r"app\Cookies", "keep");
+        scratch.file(r"app\Local Storage\three", "keep");
+        let app = scratch.0.join("app");
+        assert_eq!(
+            chromium_caches(&app),
+            [app.join(r"Cache\Cache_Data"), app.join(r"Default\GPUCache")]
         );
     }
 }

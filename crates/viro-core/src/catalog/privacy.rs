@@ -38,6 +38,9 @@ const SETTING_SYNC: &str = r"SOFTWARE\Policies\Microsoft\Windows\SettingSync";
 const APP_PRIVACY: &str = r"SOFTWARE\Policies\Microsoft\Windows\AppPrivacy";
 const APP_COMPAT: &str = r"SOFTWARE\Policies\Microsoft\Windows\AppCompat";
 const ERROR_REPORTING: &str = r"SOFTWARE\Policies\Microsoft\Windows\Windows Error Reporting";
+const EDGE: &str = r"SOFTWARE\Policies\Microsoft\Edge";
+const FIREFOX: &str = r"SOFTWARE\Policies\Mozilla\Firefox";
+const VISUAL_STUDIO: &str = r"SOFTWARE\Policies\Microsoft\VisualStudio\SQM";
 const POLICY_EXPLORER: &str = r"SOFTWARE\Policies\Microsoft\Windows\Explorer";
 
 pub static TWEAKS: &[Tweak] = tweaks![
@@ -451,4 +454,38 @@ pub static TWEAKS: &[Tweak] = tweaks![
         &[Requirement::MinBuild(22621)], None, default "windows", None,
         ["removed" "Removed" [machine(PAINT, "DisableImageCreator", 1), machine(PAINT, "DisableCocreator", 1), machine(PAINT, "DisableGenerativeFill", 1)],
          "windows" "Windows default" [machine_unset(PAINT, "DisableImageCreator"), machine_unset(PAINT, "DisableCocreator"), machine_unset(PAINT, "DisableGenerativeFill")]];
+
+    "privacy.edge-diagnostics", Privacy,
+        "Edge diagnostic data",
+        "Stops Microsoft Edge from sending data about how you use the browser.",
+        "Uses the DiagnosticData policy. Edge then says that your organisation manages it, and applies it after Edge restarts.",
+        "Edge sends no usage or crash data of its own.",
+        "Microsoft cannot use your crashes to fix Edge.",
+        None Optional Low, Evidence::Documented("https://learn.microsoft.com/en-us/deployedge/microsoft-edge-browser-policies/diagnosticdata"),
+        &[], None, default "windows", None,
+        ["off" "Off" [machine(EDGE, "DiagnosticData", 0)],
+         "required" "Required data only" [machine(EDGE, "DiagnosticData", 1)],
+         "windows" "Your setting" [machine_unset(EDGE, "DiagnosticData")]];
+
+    "privacy.firefox-telemetry", Privacy,
+        "Firefox telemetry",
+        "Stops Firefox from sending usage data and studies to Mozilla.",
+        "Uses the DisableTelemetry policy. Only matters if you use Firefox, which then says that your organisation manages it.",
+        "Firefox sends no usage data and runs no studies.",
+        "Mozilla cannot use your data to fix Firefox, and you cannot join studies.",
+        None Optional Low, Evidence::Documented("https://mozilla.github.io/policy-templates/#disabletelemetry"),
+        &[], None, default "windows", None,
+        ["off" "Off" [machine(FIREFOX, "DisableTelemetry", 1)],
+         "windows" "Your setting" [machine_unset(FIREFOX, "DisableTelemetry")]];
+
+    "privacy.visual-studio", Privacy,
+        "Visual Studio Customer Experience Improvement Program",
+        "Stops Visual Studio from sending optional usage data to Microsoft.",
+        "Uses the policy that Microsoft documents for the program. Only matters if Visual Studio or its build tools are installed.",
+        "Visual Studio sends no optional usage data.",
+        "You can no longer change the choice inside Visual Studio while the policy is set.",
+        None Optional Low, Evidence::Documented("https://learn.microsoft.com/en-us/visualstudio/ide/diagnostic-data-collection"),
+        &[], None, default "windows", None,
+        ["off" "Off" [machine(VISUAL_STUDIO, "OptIn", 0)],
+         "windows" "Your setting" [machine_unset(VISUAL_STUDIO, "OptIn")]];
 ];

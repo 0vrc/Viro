@@ -7,8 +7,10 @@ versions follow [Semantic Versioning](https://semver.org).
 
 ### Added
 
-- 155 tweaks with their effect, downside, risk, evidence and exact values, and a
-  list of 29 popular tweaks VIRO refuses.
+- 158 tweaks with their effect, downside, risk, evidence and exact values, and a
+  list of 46 popular tweaks VIRO refuses.
+- Diagnostic data switches for Microsoft Edge, Firefox and Visual Studio.
+- Cleanup of the Discord and Steam caches.
 - Separate pages for Windows, Registry, Group Policy and Services tweaks, each with
   a button for the matching Windows tool.
 - A review of every old and new value before a change, and a check after it.

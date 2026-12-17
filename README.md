@@ -15,13 +15,13 @@ lists what is tested and what is not.
 | Overview | Your hardware, what is worth a look, and what VIRO has changed |
 | Windows | 72 settings that Windows, a power plan or a device has its own switch for |
 | Registry | 16 settings that only the registry holds |
-| Group Policy | 38 rules for the whole PC. Windows Home has no editor for these, so VIRO writes the same values itself. |
+| Group Policy | 41 rules for the whole PC. Windows Home has no editor for these, so VIRO writes the same values itself. |
 | Services | 29 choices for when background services start |
 | Profiles | Balanced, Gaming, Competitive Gaming and Maximum Performance, or your own. Import and export as a file. |
 | Games | The graphics card and fullscreen optimizations for each game |
 | Startup | What starts with Windows, switched the way Task Manager does it |
 | Apps | Removes apps that came with Windows, from a list of safe ones |
-| Cleanup | Scans first, shows the files, then deletes only what you select |
+| Cleanup | Scans first, shows the files, then deletes only what you select. Covers temporary files, shader, browser, Discord and Steam caches, crash reports and old update downloads. |
 | System | Hardware, running programs, and the repair tools of Windows |
 | Measure | Records a game before and after a change, and says when there is no difference |
 | History | Every change, with undo for one or all |

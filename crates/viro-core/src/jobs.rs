@@ -168,6 +168,7 @@ pub enum Place {
     UserTemp,
     ShaderCaches,
     BrowserCaches,
+    AppCaches,
     CrashReports,
     WindowsTemp,
     SystemCrashReports,
@@ -209,6 +210,14 @@ pub const PLACES: &[PlaceInfo] = &[
         title: "Browser caches",
         detail: "Saved copies of pages and pictures. Passwords, cookies and history are kept.",
         cost: "Websites load slower once. Close your browsers first, because VIRO skips open ones.",
+        administrator: false,
+        suggested: false,
+    },
+    PlaceInfo {
+        place: Place::AppCaches,
+        title: "Discord and Steam caches",
+        detail: "Saved web pages, pictures and compiled code of Discord and of Steam's store and overlay. Messages, settings and games are kept.",
+        cost: "Both load slower once. Close them first, because VIRO skips open ones.",
         administrator: false,
         suggested: false,
     },
@@ -324,6 +333,7 @@ mod tests {
             UserTemp,
             ShaderCaches,
             BrowserCaches,
+            AppCaches,
             CrashReports,
             WindowsTemp,
             SystemCrashReports,
@@ -331,7 +341,7 @@ mod tests {
         ] {
             assert_eq!(place.info().place, place);
         }
-        assert_eq!((TOOLS.len(), PLACES.len()), (8, 7));
+        assert_eq!((TOOLS.len(), PLACES.len()), (8, 8));
     }
 
     #[test]

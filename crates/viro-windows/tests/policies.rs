@@ -8,10 +8,13 @@ use viro_core::catalog;
 use viro_core::resource::{Resource, Scope};
 use viro_core::tweak::{Tab, Tweak};
 
-/// Browsers read these themselves, and their makers publish the definitions.
-const BROWSERS: [&str; 2] = [
+/// Browsers and Visual Studio read these themselves, and their makers publish
+/// the definitions.
+const BROWSERS: [&str; 4] = [
     r"software\policies\microsoft\edge",
     r"software\policies\google\chrome",
+    r"software\policies\mozilla\firefox",
+    r"software\policies\microsoft\visualstudio\sqm",
 ];
 
 /// Windows versions older than the ones VIRO supports.

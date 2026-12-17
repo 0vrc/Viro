@@ -3,4 +3,4 @@
 /**
  * Places that hold files Windows and programs can make again.
  */
-export type Place = "userTemp" | "shaderCaches" | "browserCaches" | "crashReports" | "windowsTemp" | "systemCrashReports" | "updateDownloads";
+export type Place = "userTemp" | "shaderCaches" | "browserCaches" | "appCaches" | "crashReports" | "windowsTemp" | "systemCrashReports" | "updateDownloads";

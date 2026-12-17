@@ -172,4 +172,94 @@ pub static REJECTED: &[Rejected] = &[
         Verdict::Harmful,
         "Most of those services do not run until something needs them, so little is saved and features break later.",
     ),
+    rejected(
+        "Turning off dynamic interrupt steering",
+        Verdict::Unproven,
+        "Windows 11 version 24H2 moves interrupts between cores. Microsoft documents no switch for it, and the tools that turn it off do not even agree on the registry value.",
+    ),
+    rejected(
+        "Turning off Virtualization-based Security and Hyper-V",
+        Verdict::Harmful,
+        "It removes the protection against drivers and malware that attack Windows itself, and some anti-cheat, WSL and Android apps need it. VIRO shows Memory Integrity and opens its Windows page instead.",
+    ),
+    rejected(
+        "Timing, DPC and latency presets",
+        Verdict::Unproven,
+        "They bundle timer, interrupt and priority changes that this list covers one by one. None of the bundles has a source or a measurement of its own.",
+    ),
+    rejected(
+        "Presentation latency and flip model registry values",
+        Verdict::Unproven,
+        "We found no documentation for these values. The switch Windows has is Optimizations for windowed games, which VIRO offers.",
+    ),
+    rejected(
+        "Turning off checksum and UDP offloads",
+        Verdict::Unproven,
+        "The network adapter does this work so that the processor does not have to. Turning it off moves the work back, and we found no measurement of a gain in games.",
+    ),
+    rejected(
+        "Changing the TCP congestion provider",
+        Verdict::Unproven,
+        "It shapes long downloads and uploads, not the small packets of a game, and Windows already uses a modern provider.",
+    ),
+    rejected(
+        "Memory management values such as LargeSystemCache and DisablePagingExecutive",
+        Verdict::Harmful,
+        "LargeSystemCache favours the file cache over programs, which is the opposite of what games need. Windows rarely moves drivers out of memory anyway.",
+    ),
+    rejected(
+        "Forcing the native NVMe driver",
+        Verdict::Harmful,
+        "It swaps the driver of the drive Windows starts from through feature flags that Microsoft does not support on Windows 11, and newer builds block it.",
+    ),
+    rejected(
+        "Turning off NVIDIA HDCP or holding the card at full clock",
+        Verdict::Harmful,
+        "Without HDCP, protected video and some streaming apps stop playing. A fixed full clock adds heat and power use, and a card under load already runs at full clock.",
+    ),
+    rejected(
+        "Turning off NVIDIA telemetry",
+        Verdict::Unproven,
+        "The telemetry service that older guides switch off is no longer part of current drivers, and NVIDIA documents no other switch.",
+    ),
+    rejected(
+        "The Chrome policy for usage statistics",
+        Verdict::Placebo,
+        "Chrome reads it on Windows only when the PC belongs to an organisation's domain. Turn it off in Chrome's own settings instead.",
+    ),
+    rejected(
+        "USB polling rate overrides",
+        Verdict::Harmful,
+        "Raising the rate of a mouse that does not offer it needs a modified, unsigned USB driver. Mice that support a higher rate set it in their own software.",
+    ),
+    rejected(
+        "Changing firmware settings from Windows",
+        Verdict::Harmful,
+        "Each motherboard stores them differently, and a wrong value can leave the PC unable to start. Change them in the firmware setup, where the maker supports it.",
+    ),
+    rejected(
+        "Suspending programs while a game runs",
+        Verdict::Harmful,
+        "A suspended program misses messages and can drop its network connections or lose data. Game Mode already holds back background work.",
+    ),
+    rejected(
+        "Turning off Sleep Study",
+        Verdict::Unproven,
+        "It records how the PC sleeps and uses its battery. We found no measurement of a cost while the PC is awake.",
+    ),
+    rejected(
+        "Turning off disk quotas",
+        Verdict::Placebo,
+        "Quotas are off on every drive unless an administrator turned them on.",
+    ),
+    rejected(
+        "Bypassing the Windows 11 hardware check",
+        Verdict::Harmful,
+        "Microsoft does not support Windows 11 on those PCs, and they are not promised updates.",
+    ),
+    rejected(
+        "Changing the region to unlock European privacy choices",
+        Verdict::Unproven,
+        "Windows decides this from the region chosen during setup, so a later change does not reliably unlock anything, and it changes the Store and apps for your account.",
+    ),
 ];

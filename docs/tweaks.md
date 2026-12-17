@@ -2,7 +2,7 @@
 
 <!-- Written by `cargo test -p viro-core` from crates/viro-core/src/catalog. Do not edit. -->
 
-VIRO offers 155 tweaks. Each one can be undone, and undo returns the exact value
+VIRO offers 158 tweaks. Each one can be undone, and undo returns the exact value
 that was there before VIRO.
 
 ## Windows
@@ -1568,6 +1568,48 @@ Removes Image Creator, Cocreator and generative fill from Paint. Uses the three 
   - `HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\Paint\DisableCocreator`
   - `HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\Paint\DisableGenerativeFill`
 
+### Edge diagnostic data
+
+`privacy.edge-diagnostics`, Optional, Low risk
+
+Stops Microsoft Edge from sending data about how you use the browser. Uses the DiagnosticData policy. Edge then says that your organisation manages it, and applies it after Edge restarts.
+
+- **Benefit.** Edge sends no usage or crash data of its own.
+- **Downside.** Microsoft cannot use your crashes to fix Edge.
+- **Choices.** Off, Required data only, Your setting. The Windows default is Your setting.
+- **Applies to.** Every account on the PC, and needs administrator access. Takes effect at once.
+- **Evidence.** [Documentation](https://learn.microsoft.com/en-us/deployedge/microsoft-edge-browser-policies/diagnosticdata).
+- **Writes.**
+  - `HKLM\SOFTWARE\Policies\Microsoft\Edge\DiagnosticData`
+
+### Firefox telemetry
+
+`privacy.firefox-telemetry`, Optional, Low risk
+
+Stops Firefox from sending usage data and studies to Mozilla. Uses the DisableTelemetry policy. Only matters if you use Firefox, which then says that your organisation manages it.
+
+- **Benefit.** Firefox sends no usage data and runs no studies.
+- **Downside.** Mozilla cannot use your data to fix Firefox, and you cannot join studies.
+- **Choices.** Off, Your setting. The Windows default is Your setting.
+- **Applies to.** Every account on the PC, and needs administrator access. Takes effect at once.
+- **Evidence.** [Documentation](https://mozilla.github.io/policy-templates/#disabletelemetry).
+- **Writes.**
+  - `HKLM\SOFTWARE\Policies\Mozilla\Firefox\DisableTelemetry`
+
+### Visual Studio Customer Experience Improvement Program
+
+`privacy.visual-studio`, Optional, Low risk
+
+Stops Visual Studio from sending optional usage data to Microsoft. Uses the policy that Microsoft documents for the program. Only matters if Visual Studio or its build tools are installed.
+
+- **Benefit.** Visual Studio sends no optional usage data.
+- **Downside.** You can no longer change the choice inside Visual Studio while the policy is set.
+- **Choices.** Off, Your setting. The Windows default is Your setting.
+- **Applies to.** Every account on the PC, and needs administrator access. Takes effect at once.
+- **Evidence.** [Documentation](https://learn.microsoft.com/en-us/visualstudio/ide/diagnostic-data-collection).
+- **Writes.**
+  - `HKLM\SOFTWARE\Policies\Microsoft\VisualStudio\SQM\OptIn`
+
 ### Drivers from Windows Update
 
 `updates.drivers`, Optional, Moderate risk
@@ -2326,3 +2368,21 @@ Competitive Gaming, plus power settings made for desktop PCs. Clearly more power
 | Registry cleaners | Harmful | Unused entries cost nothing. Removing the wrong one breaks programs. |
 | Removing Microsoft Edge by force | Harmful | Many apps use the same engine to draw their windows, VIRO included. |
 | Scripts that disable dozens of services | Harmful | Most of those services do not run until something needs them, so little is saved and features break later. |
+| Turning off dynamic interrupt steering | Unproven | Windows 11 version 24H2 moves interrupts between cores. Microsoft documents no switch for it, and the tools that turn it off do not even agree on the registry value. |
+| Turning off Virtualization-based Security and Hyper-V | Harmful | It removes the protection against drivers and malware that attack Windows itself, and some anti-cheat, WSL and Android apps need it. VIRO shows Memory Integrity and opens its Windows page instead. |
+| Timing, DPC and latency presets | Unproven | They bundle timer, interrupt and priority changes that this list covers one by one. None of the bundles has a source or a measurement of its own. |
+| Presentation latency and flip model registry values | Unproven | We found no documentation for these values. The switch Windows has is Optimizations for windowed games, which VIRO offers. |
+| Turning off checksum and UDP offloads | Unproven | The network adapter does this work so that the processor does not have to. Turning it off moves the work back, and we found no measurement of a gain in games. |
+| Changing the TCP congestion provider | Unproven | It shapes long downloads and uploads, not the small packets of a game, and Windows already uses a modern provider. |
+| Memory management values such as LargeSystemCache and DisablePagingExecutive | Harmful | LargeSystemCache favours the file cache over programs, which is the opposite of what games need. Windows rarely moves drivers out of memory anyway. |
+| Forcing the native NVMe driver | Harmful | It swaps the driver of the drive Windows starts from through feature flags that Microsoft does not support on Windows 11, and newer builds block it. |
+| Turning off NVIDIA HDCP or holding the card at full clock | Harmful | Without HDCP, protected video and some streaming apps stop playing. A fixed full clock adds heat and power use, and a card under load already runs at full clock. |
+| Turning off NVIDIA telemetry | Unproven | The telemetry service that older guides switch off is no longer part of current drivers, and NVIDIA documents no other switch. |
+| The Chrome policy for usage statistics | Placebo | Chrome reads it on Windows only when the PC belongs to an organisation's domain. Turn it off in Chrome's own settings instead. |
+| USB polling rate overrides | Harmful | Raising the rate of a mouse that does not offer it needs a modified, unsigned USB driver. Mice that support a higher rate set it in their own software. |
+| Changing firmware settings from Windows | Harmful | Each motherboard stores them differently, and a wrong value can leave the PC unable to start. Change them in the firmware setup, where the maker supports it. |
+| Suspending programs while a game runs | Harmful | A suspended program misses messages and can drop its network connections or lose data. Game Mode already holds back background work. |
+| Turning off Sleep Study | Unproven | It records how the PC sleeps and uses its battery. We found no measurement of a cost while the PC is awake. |
+| Turning off disk quotas | Placebo | Quotas are off on every drive unless an administrator turned them on. |
+| Bypassing the Windows 11 hardware check | Harmful | Microsoft does not support Windows 11 on those PCs, and they are not promised updates. |
+| Changing the region to unlock European privacy choices | Unproven | Windows decides this from the region chosen during setup, so a later change does not reliably unlock anything, and it changes the Store and apps for your account. |
