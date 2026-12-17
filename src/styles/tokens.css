@@ -1,0 +1,49 @@
+@import "tailwindcss";
+
+/* VIRO is grayscale and dark only. Clearing Tailwind's palette makes any other
+   colour class a missing style instead of a design decision. */
+@theme {
+  --color-*: initial;
+  --color-canvas: #000000;
+  --color-panel: #0a0a0a;
+  --color-raised: #121212;
+  --color-hover: #1a1a1a;
+  --color-rule: #242424;
+  --color-rule-strong: #3a3a3a;
+  --color-control: #6e6e6e;
+  --color-tertiary: #8c8c8c;
+  --color-secondary: #b0b0b0;
+  --color-primary: #ededed;
+  --color-active: #ffffff;
+
+  --text-*: initial;
+  --text-12: 0.75rem;
+  --text-13: 0.8125rem;
+  --text-15: 0.9375rem;
+  --text-20: 1.25rem;
+  --text-32: 2rem;
+
+  --radius-*: initial;
+  --radius-control: 2px;
+}
+
+@layer base {
+  :root {
+    color-scheme: dark;
+  }
+
+  body {
+    background: var(--color-canvas);
+    color: var(--color-primary);
+    font-family: "Segoe UI Variable Text", "Segoe UI", sans-serif;
+    font-size: var(--text-13);
+    line-height: 1.5;
+    user-select: none;
+    cursor: default;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-active);
+    outline-offset: 2px;
+  }
+}

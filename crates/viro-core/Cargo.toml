@@ -1,0 +1,18 @@
+[package]
+name = "viro-core"
+description = "VIRO's domain model. Contains no Windows calls."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+
+[dev-dependencies]
+ts-rs.workspace = true
+
+[lints]
+workspace = true
