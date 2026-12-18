@@ -108,8 +108,8 @@ fn put_back(system: &impl System, steps: &[Step], reason: String) -> Outcome {
             system.write(&step.resource, &step.before)?;
             verify(system, &step.resource, &step.before)
         });
-        if restored.is_err() {
-            left.push(step.resource.to_string());
+        if let Err(error) = restored {
+            left.push(format!("{} ({error})", step.resource));
         }
     }
     if left.is_empty() {
@@ -300,6 +300,25 @@ mod tests {
             assert_eq!(fake.snapshot(), original);
             assert!(held(engine.changes()).is_empty());
         }
+    }
+
+    #[test]
+    fn a_setting_that_cannot_be_put_back_is_reported_with_the_reason() {
+        let fake = Fake::default();
+        fake.set(setting("a"), Value::Number(1));
+        fake.refuse(setting("a"));
+        let step = Step {
+            resource: setting("a"),
+            before: Value::Number(5),
+            after: Value::Number(1),
+        };
+        assert_eq!(
+            put_back(&fake, &[step], "it stopped".into()),
+            Outcome::Incomplete {
+                reason: "it stopped".into(),
+                left: vec![r"HKCU\Software\a (access denied)".into()],
+            }
+        );
     }
 
     #[test]

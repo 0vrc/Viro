@@ -138,7 +138,7 @@ fn prune(hive: Hive, path: &str, kept: &str) -> Result<()> {
             // SAFETY: the root key is always open and the path outlives the call.
             let removed =
                 unsafe { RegDeleteKeyExW(root, &HSTRING::from(path), KEY_WOW64_64KEY.0, None) };
-            check(removed, WRITE)?;
+            check(removed, &format!("remove the empty key {hive}\\{path}"))?;
         }
         path = path.rsplit_once('\\').map_or("", |(parent, _)| parent);
     }
