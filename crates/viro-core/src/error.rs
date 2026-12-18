@@ -11,7 +11,8 @@ pub enum ViroError {
     ElevationDeclined,
     #[error("the administrator process is unavailable: {reason}")]
     WorkerUnavailable { reason: String },
-    #[error("Windows error {code:#010x} while trying to {action}: {message}")]
+    // Windows ends its messages with a period, and the sentences around this add their own.
+    #[error("Windows error {code:#010x} while trying to {action}: {}", .message.trim_end_matches(['.', ' ', '\r', '\n']))]
     Windows {
         action: String,
         code: i32,
@@ -30,3 +31,21 @@ pub enum ViroError {
 }
 
 pub type Result<T> = std::result::Result<T, ViroError>;
+
+#[cfg(test)]
+mod tests {
+    use super::ViroError;
+
+    #[test]
+    fn a_windows_message_loses_its_own_period() {
+        let error = ViroError::Windows {
+            action: "write to the registry".into(),
+            code: 0x8007_0005_u32 as i32,
+            message: "Access is denied.\r\n".into(),
+        };
+        assert_eq!(
+            error.to_string(),
+            "Windows error 0x80070005 while trying to write to the registry: Access is denied"
+        );
+    }
+}
