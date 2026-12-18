@@ -70,11 +70,31 @@ The program needs the WebView2 runtime. Windows 11 includes it, and the
 installers download it when it is missing. To measure games with the standalone
 program, put `src-tauri/resources/PresentMon.exe` in the same folder.
 
-The files are not signed, so Windows SmartScreen warns about them.
+The files are not signed, so Windows SmartScreen warns about them. See
+[Code signing policy](#code-signing-policy).
 
 If VIRO itself does not start, `viro.exe restore --all` undoes its changes.
 Windows asks for permission when some of them affect the whole PC. The NSIS
 uninstaller offers this. The MSI cannot, so restore before you remove it.
+
+## Code signing policy
+
+Releases are not signed yet. VIRO is applying to SignPath Foundation for a free
+code signing certificate. Until it is signed, compare each download with
+`SHA256SUMS.txt` from the same release.
+
+From 0.0.2 on, only files that GitHub Actions builds from a version tag in this
+repository are released and, once approved, signed. No file built on a personal
+PC is signed. Release 0.0.1 was built on the maintainer's PC.
+
+| Role | Members |
+|---|---|
+| Committers and reviewers | Van Rave B. ([@0vrc](https://github.com/0vrc)) |
+| Approvers | Van Rave B. ([@0vrc](https://github.com/0vrc)) |
+
+Each signing request is approved by hand. Every member uses two-factor sign-in on
+GitHub and SignPath. See [Privacy](PRIVACY.md) for what VIRO does with your data,
+which is nothing.
 
 ## More
 
