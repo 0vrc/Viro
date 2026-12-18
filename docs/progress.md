@@ -49,7 +49,7 @@ setting, and then undone with "Undo everything".
 | Install | The setup put VIRO in Program Files. Installed apps lists Van Rave B. as the publisher. |
 | Six of seven tweaks | Applied, checked and undone: transparency, fast startup, PCI Express power saving, the classic right-click menu, the Recall policy and the Maps service |
 | Copies of the policies, services, power plan and the account's classes, before and after | Equal, apart from one empty key |
-| Widgets policy | Windows refused the write with "Access is denied", although the administrator process has full control of the key. Undo was refused the same way. VIRO had created `HKLM\SOFTWARE\Policies\Microsoft\Dsh` and could not remove it. The likely cause is Windows' UserChoice Protection Driver, which runs here. This is not confirmed. |
+| Widgets policy | Windows refused the write with "Access is denied", although the administrator process has full control of the key. Undo was refused the same way. VIRO had created `HKLM\SOFTWARE\Policies\Microsoft\Dsh` and could not remove it. Windows' own `reg.exe`, run as administrator, could not delete the empty key either. The likely cause is Windows' UserChoice Protection Driver, which runs here. This is not confirmed. |
 | Restore point | Windows kept the one made minutes before, and VIRO said so |
 | GitHub Actions on Windows Server | 162 choices applied and undone, and both installers pass |
 
