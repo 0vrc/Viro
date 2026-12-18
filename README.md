@@ -20,7 +20,7 @@ nothing and makes no network connection.
 | Overview | Your hardware, what is worth a look, and what VIRO has changed |
 | Windows | 72 settings that Windows, a power plan or a device has its own switch for |
 | Registry | 16 settings that only the registry holds |
-| Group Policy | 41 rules for the whole PC. Windows Home has no editor for these, so VIRO writes the same values itself. |
+| Group Policy | 40 rules for the whole PC. Windows Home has no editor for these, so VIRO writes the same values itself. |
 | Services | 29 choices for when background services start |
 | Profiles | Balanced, Gaming, Competitive Gaming and Maximum Performance, or your own. Import and export as a file. |
 | Games | The graphics card and fullscreen optimizations for each game |

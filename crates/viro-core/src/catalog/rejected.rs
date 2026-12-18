@@ -11,6 +11,8 @@ pub enum Verdict {
     Unproven,
     /// It makes the PC slower, less stable or less safe.
     Harmful,
+    /// Windows refuses the change, even from an administrator.
+    Blocked,
 }
 
 /// A popular tweak VIRO refuses, shown in the app with the reason.
@@ -261,5 +263,10 @@ pub static REJECTED: &[Rejected] = &[
         "Changing the region to unlock European privacy choices",
         Verdict::Unproven,
         "Windows decides this from the region chosen during setup, so a later change does not reliably unlock anything, and it changes the Store and apps for your account.",
+    ),
+    rejected(
+        "Turning off Widgets with its policy",
+        Verdict::Blocked,
+        "Windows 11 refused this policy on a test PC, even from an administrator, and then refused to remove its empty key. Turn Widgets off in Settings, Personalization, Taskbar.",
     ),
 ];

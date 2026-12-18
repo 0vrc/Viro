@@ -3,6 +3,21 @@
 This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 versions follow [Semantic Versioning](https://semver.org).
 
+## Unreleased
+
+### Removed
+
+- The Widgets policy. Windows 11 refused it, even from an administrator, and then
+  refused to remove its empty key. It is now listed among the refused tweaks, with
+  a new verdict for changes Windows blocks. Settings in Windows can still turn
+  Widgets off. A Widgets change made with 0.0.1 or 0.0.2 can still be undone.
+
+### Fixed
+
+- Windows error messages no longer end in two periods.
+- When VIRO cannot put a setting back, History says why, for example a key that
+  Windows will not let it remove.
+
 ## 0.0.2 - 2026-12-18
 
 ### Changed

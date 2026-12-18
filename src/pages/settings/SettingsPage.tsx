@@ -10,6 +10,7 @@ const VERDICT: Record<Verdict, string> = {
   placebo: "Does nothing",
   unproven: "Not proven",
   harmful: "Harmful",
+  blocked: "Windows refuses it",
 };
 
 export function SettingsPage() {

@@ -9,7 +9,6 @@ const END_TASK: &str =
     r"Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced\TaskbarDeveloperSettings";
 const SEARCH: &str = r"Software\Microsoft\Windows\CurrentVersion\Search";
 const THEME: &str = r"Software\Microsoft\Windows\CurrentVersion\Themes\Personalize";
-const WIDGETS: &str = r"SOFTWARE\Policies\Microsoft\Dsh";
 const CLASSIC_MENU: &str =
     r"Software\Classes\CLSID\{86ca1aa0-34aa-4e8b-a509-50c905bae2a2}\InprocServer32";
 
@@ -106,17 +105,6 @@ pub static TWEAKS: &[Tweak] = tweaks![
         &[], None, default "show", None,
         ["hide" "Hide" [user(ADVANCED, "ShowTaskViewButton", 0)],
          "show" "Show" [user_default(ADVANCED, "ShowTaskViewButton", 1)]];
-
-    "interface.widgets", Interface,
-        "Widgets",
-        "Turns the Widgets board and its taskbar button on or off for this PC.",
-        "Uses the Widgets policy, so Windows Settings shows it as managed.",
-        "Widgets and its background web processes no longer run.",
-        "No weather or news on the taskbar, for every account on this PC.",
-        None Optional Low, Evidence::Documented("https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-newsandinterests"),
-        WINDOWS_11, Explorer, default "on", None,
-        ["off" "Off" [machine(WIDGETS, "AllowNewsAndInterests", 0)],
-         "on" "On" [machine_unset(WIDGETS, "AllowNewsAndInterests")]];
 
     "interface.transparency", Interface,
         "Transparency effects",

@@ -2,7 +2,7 @@
 
 <!-- Written by `cargo test -p viro-core` from crates/viro-core/src/catalog. Do not edit. -->
 
-VIRO offers 158 tweaks. Each one can be undone, and undo returns the exact value
+VIRO offers 157 tweaks. Each one can be undone, and undo returns the exact value
 that was there before VIRO.
 
 ## Windows
@@ -1270,20 +1270,6 @@ Controls whether Windows uploads updates to other PCs over your connection. Off 
 - **Writes.**
   - `HKLM\SOFTWARE\Policies\Microsoft\Windows\DeliveryOptimization\DODownloadMode`
 
-### Widgets
-
-`interface.widgets`, Optional, Low risk
-
-Turns the Widgets board and its taskbar button on or off for this PC. Uses the Widgets policy, so Windows Settings shows it as managed.
-
-- **Benefit.** Widgets and its background web processes no longer run.
-- **Downside.** No weather or news on the taskbar, for every account on this PC.
-- **Choices.** Off, On. The Windows default is On.
-- **Applies to.** Every account on the PC, and needs administrator access. Takes effect after Explorer restarts.
-- **Evidence.** [Documentation](https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-newsandinterests).
-- **Writes.**
-  - `HKLM\SOFTWARE\Policies\Microsoft\Dsh\AllowNewsAndInterests`
-
 ### Blur on the sign-in screen
 
 `interface.sign-in-blur`, Optional, Low risk
@@ -2386,3 +2372,4 @@ Competitive Gaming, plus power settings made for desktop PCs. Clearly more power
 | Turning off disk quotas | Placebo | Quotas are off on every drive unless an administrator turned them on. |
 | Bypassing the Windows 11 hardware check | Harmful | Microsoft does not support Windows 11 on those PCs, and they are not promised updates. |
 | Changing the region to unlock European privacy choices | Unproven | Windows decides this from the region chosen during setup, so a later change does not reliably unlock anything, and it changes the Store and apps for your account. |
+| Turning off Widgets with its policy | Blocked | Windows 11 refused this policy on a test PC, even from an administrator, and then refused to remove its empty key. Turn Widgets off in Settings, Personalization, Taskbar. |

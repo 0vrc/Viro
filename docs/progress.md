@@ -10,7 +10,7 @@ Windows 11 Pro build 26300, unless a line says otherwise.
 | 2. Engine | Yes | Interrupted at every step in tests, round trip on Windows 10 | Round trip on Windows 11 |
 | 3. Elevated worker | Yes | Refuses foreign processes, prompt declined and accepted | A second administrator account |
 | 4. First usable version | Yes | Install, use, update and uninstall on Windows 10 | The same on Windows 11 |
-| 5. Full library | Yes, 158 tweaks | Catalog rules, every policy against the definitions of Windows, every service default against the files Windows installs from | Round trip on Windows 11 |
+| 5. Full library | Yes, 157 tweaks | Catalog rules, every policy against the definitions of Windows, every service default against the files Windows installs from | Round trip on Windows 11 |
 | 6. System | Yes | Values match Windows on this PC | Two more PCs |
 | 7. Apps and cleanup | Yes | Junction attack and changed files in tests, real removal and cleaning on Windows 10 | |
 | 8. Measure | Yes | Identical runs give no change, a halved frame rate is found | A real game |
@@ -59,9 +59,9 @@ setting, and then undone with "Undo everything".
   was also clicking in VIRO. The cause is unknown. In 56 further closes it did not
   come back, but one of those had not finished after 4 seconds. Closing twice at
   almost the same moment, 16 times on Windows 11, did not cause it either.
-- The Widgets policy fails on this Windows 11 laptop and leaves an empty key. VIRO
-  should not offer it where Windows refuses the write, and should not create a key
-  it cannot remove.
+- The Widgets policy is now refused. VIRO still creates the keys a setting needs
+  before writing it, so another protected key could leave an empty key behind. History
+  now names such a key.
 - Windows 11 has had seven tweaks applied for real, not a full round trip. The 33
   tweaks skipped on Windows 10 are untested.
 - Not tried for real: game settings, the Windows image repair, a capture of a real
@@ -89,7 +89,7 @@ setting, and then undone with "Undo everything".
 - **Left out of the catalog.** Encrypted DNS, page file size, memory compression
   and processor idle states. They need a new kind of setting, or have no shown
   benefit. NVIDIA driver profiles are planned for after 1.0.
-- **Four pages instead of one.** The plan had one list for every tweak. With 158
+- **Four pages instead of one.** The plan had one list for every tweak. With 157
   of them, the page follows from what a tweak writes.
 - **Left out after reading Hone, FPSTweaks, Adamx and HyperTune.** Overclocking,
   driver debloating, switching off processor security, and a fixed priority for

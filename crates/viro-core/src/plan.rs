@@ -582,4 +582,42 @@ mod tests {
         assert_eq!(review.lines[0].after, "2");
         assert!(one(intent, &fake).problem.is_some());
     }
+
+    #[test]
+    fn a_change_can_be_undone_after_its_tweak_left_the_catalog() {
+        assert!(catalog::find("interface.widgets").is_none());
+        let resource = Resource::Registry {
+            hive: Hive::LocalMachine,
+            key: r"SOFTWARE\Policies\Microsoft\Dsh".into(),
+            name: "AllowNewsAndInterests".into(),
+        };
+        let change = Change {
+            id: 1,
+            at: 0,
+            action: Action::Set,
+            subject: "interface.widgets".into(),
+            title: "Widgets".into(),
+            choice: "Off".into(),
+            steps: vec![Step {
+                resource: resource.clone(),
+                before: Value::KeyMissing(r"SOFTWARE\Policies\Microsoft".into()),
+                after: Value::Number(0),
+            }],
+            outcome: Some(Outcome::Verified),
+        };
+        let fake = Fake::default();
+        fake.set(resource, Value::Number(0));
+        let machine = [change];
+        let histories = Histories {
+            user: &[],
+            machine: &machine,
+        };
+        let intent = Intent::Undo {
+            subject: "interface.widgets".into(),
+        };
+        let review = review(vec![intent], &fake, &windows_11(), histories).remove(0);
+        assert!(review.problem.is_none(), "{:?}", review.problem);
+        assert_eq!(review.title, "Widgets");
+        assert_eq!(review.lines[0].after, "not set");
+    }
 }
