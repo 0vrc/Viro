@@ -17,7 +17,7 @@ if (Test-Path $out) { Remove-Item $out -Recurse }
 New-Item $out -ItemType Directory | Out-Null
 $version = (Select-String '^version = "(.+)"' Cargo.toml).Matches[0].Groups[1].Value
 Copy-Item target/release/viro.exe, "target/release/bundle/nsis/VIRO_${version}_x64-setup.exe", "target/release/bundle/msi/VIRO_${version}_x64_en-US.msi" $out
-Compress-Archive target/release/viro.exe, src-tauri/resources/PresentMon.exe, src-tauri/resources/PresentMon-LICENSE.txt, LICENSE, THIRD-PARTY.txt "$out/VIRO-standalone-x64.zip"
+Compress-Archive target/release/viro.exe, src-tauri/resources/PresentMon.exe, src-tauri/resources/PresentMon-LICENSE.txt, LICENSE, THIRD-PARTY.txt, PRIVACY.md, TERMS.md "$out/VIRO-standalone-x64.zip"
 
 $text = [Text.Encoding]::GetEncoding(28591).GetString([IO.File]::ReadAllBytes("$PWD/target/release/viro.exe"))
 if ($text.Contains("Users\$env:USERNAME")) { throw 'The program contains the path of your account.' }

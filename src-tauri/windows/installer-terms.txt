@@ -1,0 +1,29 @@
+VIRO TERMS OF USE AND PRIVACY
+
+VIRO is free and open source. It costs nothing, and you may use, study, share and change it under the GNU General Public License, version 3 or later. The full license is installed as the file LICENSE next to viro.exe. These terms do not limit your rights under it.
+
+NO WARRANTY
+
+VIRO comes with no warranty, as the license says in sections 15 and 16. You use it at your own risk. Its authors are not liable for damage or lost data.
+
+WHAT VIRO CHANGES
+
+VIRO changes Windows settings, services and policies. It also removes apps and deletes files, but only those you select. Before a change, VIRO shows every old and new value and asks you first.
+
+- Settings, services and policies can be undone from History, while the history files exist.
+- Removed apps and deleted files cannot be undone by VIRO. It says so before it starts.
+- Create a restore point first. VIRO offers one before a change to your PC.
+
+PRIVACY
+
+VIRO collects no data. It has no telemetry, analytics, crash reports, accounts or ads.
+
+This program will not transfer any information to other networked systems unless specifically requested by the user or the person installing or operating it.
+
+VIRO keeps its history of changes in a folder named VIRO in %LOCALAPPDATA% and in %ProgramData%, and your choices in the window in %LOCALAPPDATA%. None of it leaves your PC.
+
+Links you click open in your browser. If WebView2 is missing, this installer downloads it from Microsoft once. VIRO itself makes no network connection.
+
+NOT MICROSOFT
+
+VIRO is not made, endorsed or supported by Microsoft. Windows is a trademark of Microsoft.
