@@ -5,7 +5,7 @@
 VIRO is a Windows optimizer for gaming and everyday use. It runs on Windows 10
 22H2 and Windows 11, x64. It is licensed under the GPL, version 3 or later.
 
-**Status: 0.0.1, a test build.** VIRO applied and undid its tweaks on a real Windows 10
+**Status: 0.0.2, a test build.** VIRO applied and undid its tweaks on a real Windows 10
 in a virtual machine. Windows 11 has not had that test yet, so do not use VIRO on
 a PC you rely on. [Progress](docs/progress.md) lists what is tested and what is
 not.

@@ -1,4 +1,4 @@
-# VIRO 0.0.1, test build
+# VIRO 0.0.2, test build
 
 Free and open source Windows optimizer for Windows 10 22H2 and Windows 11, x64.
 VIRO collects no data and makes no network connection. See `PRIVACY.md`.
@@ -7,12 +7,17 @@ VIRO collects no data and makes no network connection. See `PRIVACY.md`.
 that fits Windows 10 Home 22H2 in a virtual machine. It has not done so on
 Windows 11 yet.
 
+GitHub Actions built these files from the tagged source. Before publishing them, it
+applied and undid 162 tweak choices and installed and removed both installers on a
+fresh Windows Server machine. The program does the same as 0.0.1, which was built
+on a personal PC.
+
 ## Which file
 
 | File | For |
 |---|---|
-| `VIRO_0.0.1_x64-setup.exe` | Most people. The uninstaller offers to undo VIRO's changes first. |
-| `VIRO_0.0.1_x64_en-US.msi` | Managed installs. Run `viro.exe restore --all` before you remove it. |
+| `VIRO_0.0.2_x64-setup.exe` | Most people. The uninstaller offers to undo VIRO's changes first. |
+| `VIRO_0.0.2_x64_en-US.msi` | Managed installs. Run `viro.exe restore --all` before you remove it. |
 | `VIRO-standalone-x64.zip` | No installation. Unpack it and start `viro.exe`. |
 
 ## What is in it

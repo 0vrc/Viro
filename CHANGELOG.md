@@ -3,6 +3,14 @@
 This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 versions follow [Semantic Versioning](https://semver.org).
 
+## 0.0.2 - 2026-12-18
+
+### Changed
+
+- GitHub Actions builds and publishes each release from a version tag, after the
+  tests pass. The program does the same as 0.0.1.
+- The README states the code signing policy.
+
 ## 0.0.1 - 2026-12-18
 
 First test build.

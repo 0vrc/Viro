@@ -3767,7 +3767,7 @@ checksum = "0b928f33d975fc6ad9f86c8f283853ad26bdd5b10b7f1542aa2fa15e2289105a"
 
 [[package]]
 name = "viro"
-version = "0.0.1"
+version = "0.0.2"
 dependencies = [
  "serde",
  "tauri",
@@ -3783,7 +3783,7 @@ dependencies = [
 
 [[package]]
 name = "viro-core"
-version = "0.0.1"
+version = "0.0.2"
 dependencies = [
  "serde",
  "serde_json",
@@ -3793,7 +3793,7 @@ dependencies = [
 
 [[package]]
 name = "viro-windows"
-version = "0.0.1"
+version = "0.0.2"
 dependencies = [
  "serde",
  "sha2",
@@ -3805,7 +3805,7 @@ dependencies = [
 
 [[package]]
 name = "viro-worker"
-version = "0.0.1"
+version = "0.0.2"
 dependencies = [
  "viro-core",
  "viro-windows",
