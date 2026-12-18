@@ -1,6 +1,7 @@
 # VIRO 0.0.1, test build
 
-Free Windows optimizer for Windows 10 22H2 and Windows 11, x64.
+Free and open source Windows optimizer for Windows 10 22H2 and Windows 11, x64.
+VIRO collects no data and makes no network connection. See `PRIVACY.md`.
 
 **Use it on a test PC or a virtual machine.** VIRO applied and undid every tweak
 that fits Windows 10 Home 22H2 in a virtual machine. It has not done so on

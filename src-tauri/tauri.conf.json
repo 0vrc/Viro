@@ -34,14 +34,15 @@
       "nsis",
       "msi"
     ],
-    "publisher": "VIRO contributors",
+    "publisher": "Van Rave B.",
     "copyright": "Copyright VIRO contributors. GPL-3.0-or-later.",
     "category": "Utility",
     "shortDescription": "Windows optimization",
-    "licenseFile": "../LICENSE",
+    "licenseFile": "./windows/installer-terms.txt",
     "resources": {
       "resources/PresentMon.exe": "PresentMon.exe",
-      "resources/PresentMon-LICENSE.txt": "PresentMon-LICENSE.txt"
+      "resources/PresentMon-LICENSE.txt": "PresentMon-LICENSE.txt",
+      "../LICENSE": "LICENSE"
     },
     "icon": [
       "icons/32x32.png",

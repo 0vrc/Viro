@@ -3,10 +3,15 @@
 This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 versions follow [Semantic Versioning](https://semver.org).
 
-## Unreleased
+## 0.0.1 - 2026-12-18
+
+First test build.
 
 ### Added
 
+- A privacy statement and terms of use, shown in both installers before you
+  install. The installers also put the license next to `viro.exe`.
+- Van Rave B. as the publisher in Installed apps.
 - 158 tweaks with their effect, downside, risk, evidence and exact values, and a
   list of 46 popular tweaks VIRO refuses.
 - Diagnostic data switches for Microsoft Edge, Firefox and Visual Studio.
