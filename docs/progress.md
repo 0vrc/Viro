@@ -5,7 +5,7 @@ Windows 11 Pro build 26300, unless a line says otherwise.
 
 | Phase | Built | Checked | Open |
 |---|---|---|---|
-| 0. Foundation | Yes | Build, pipe, title bar | CI has never run |
+| 0. Foundation | Yes | Build, pipe, title bar, CI on GitHub | |
 | 1. Design and brand | Yes | Screenshots at 960, 1200 and 1920 pixels, keyboard, contrast | Approval of the logo |
 | 2. Engine | Yes | Interrupted at every step in tests, round trip on Windows 10 | Round trip on Windows 11 |
 | 3. Elevated worker | Yes | Refuses foreign processes, prompt declined and accepted | A second administrator account |
@@ -40,13 +40,30 @@ was declined. An update failed while the administrator process ran. Undo left
 `DelayedAutostart = 0` on seven services. The drive tool reported success for a
 drive Windows could not optimize.
 
+On the same day, release 0.0.2 was installed on this Windows 11 laptop, build 26300,
+after a restore point. Seven tweaks were applied in the window, one from each kind of
+setting, and then undone with "Undo everything".
+
+| Test | Result |
+|---|---|
+| Install | The setup put VIRO in Program Files. Installed apps lists Van Rave B. as the publisher. |
+| Six of seven tweaks | Applied, checked and undone: transparency, fast startup, PCI Express power saving, the classic right-click menu, the Recall policy and the Maps service |
+| Copies of the policies, services, power plan and the account's classes, before and after | Equal, apart from one empty key |
+| Widgets policy | Windows refused the write with "Access is denied", although the administrator process has full control of the key. Undo was refused the same way. VIRO had created `HKLM\SOFTWARE\Policies\Microsoft\Dsh` and could not remove it. The likely cause is Windows' UserChoice Protection Driver, which runs here. This is not confirmed. |
+| Restore point | Windows kept the one made minutes before, and VIRO said so |
+| GitHub Actions on Windows Server | 162 choices applied and undone, and both installers pass |
+
 ## Still open
 
 - One time, the window stayed open and black after a script closed it while a person
   was also clicking in VIRO. The cause is unknown. In 56 further closes it did not
   come back, but one of those had not finished after 4 seconds. Closing twice at
   almost the same moment, 16 times on Windows 11, did not cause it either.
-- Windows 11 has not had a real round trip, and neither have the 33 skipped tweaks.
+- The Widgets policy fails on this Windows 11 laptop and leaves an empty key. VIRO
+  should not offer it where Windows refuses the write, and should not create a key
+  it cannot remove.
+- Windows 11 has had seven tweaks applied for real, not a full round trip. The 33
+  tweaks skipped on Windows 10 are untested.
 - Not tried for real: game settings, the Windows image repair, a capture of a real
   game, a second administrator's password, and changes after a restart of Windows.
 
