@@ -1,20 +1,36 @@
 @import "tailwindcss";
 
-/* VIRO is grayscale and dark only. Clearing Tailwind's palette makes any other
-   colour class a missing style instead of a design decision. */
-@theme {
+/* The names a component may use. Clearing Tailwind's palette makes any other
+   colour class a missing style instead of a design decision.
+
+   canvas        the page, always opaque, because blur needs something to blur
+   panel         a group of rows on the page
+   raised        a control
+   hover         a row under the pointer
+   rule          a hairline, rule-strong the border of a control
+   control       a mark that has to be seen, 3:1 on every surface
+   tertiary, secondary, primary   text, 4.5:1 on every surface
+   active        the accent as text, mark or focus ring
+   selection     what is picked, always with a second sign beside the colour
+   danger, warn, good   the words and shapes next to them carry the meaning */
+@theme inline {
   --color-*: initial;
-  --color-canvas: #000000;
-  --color-panel: #0a0a0a;
-  --color-raised: #121212;
-  --color-hover: #1a1a1a;
-  --color-rule: #242424;
-  --color-rule-strong: #3a3a3a;
-  --color-control: #6e6e6e;
-  --color-tertiary: #8c8c8c;
-  --color-secondary: #b0b0b0;
-  --color-primary: #ededed;
-  --color-active: #ffffff;
+  --color-canvas: var(--c-canvas);
+  --color-panel: var(--c-panel);
+  --color-raised: var(--c-raised);
+  --color-hover: var(--c-hover);
+  --color-rule: var(--c-rule);
+  --color-rule-strong: var(--c-rule-strong);
+  --color-control: var(--c-control);
+  --color-tertiary: var(--c-tertiary);
+  --color-secondary: var(--c-secondary);
+  --color-primary: var(--c-primary);
+  --color-active: var(--c-active);
+  --color-on-accent: var(--c-on-accent);
+  --color-selection: color-mix(in srgb, var(--c-active) 16%, transparent);
+  --color-danger: var(--c-danger);
+  --color-warn: var(--c-warn);
+  --color-good: var(--c-good);
 
   --text-*: initial;
   --text-11: 0.6875rem;
@@ -22,89 +38,363 @@
   --text-13: 0.8125rem;
   --text-15: 0.9375rem;
   --text-20: 1.25rem;
-  --text-32: 2rem;
+  --text-28: 1.75rem;
 
-  --font-sans: "Archivo Variable", "Segoe UI Variable Text", "Segoe UI", sans-serif;
+  --font-sans: var(--face);
   --font-mono: "JetBrains Mono Variable", Consolas, monospace;
 
-  --animate-*: initial;
-  --animate-page: page 140ms ease-out;
-  --animate-aside: aside 160ms ease-out;
-  --animate-tray: tray 160ms ease-out;
-  --animate-rise: rise 260ms ease-out backwards;
+  /* The setting for density changes these five and nothing else. */
+  --spacing-row: var(--row);
+  --spacing-nav: var(--nav);
+  --spacing-control: var(--control);
+  --spacing-page: var(--page);
+  --spacing-gap: var(--gap);
 
   --radius-*: initial;
-  --radius-control: 2px;
+  --radius-mark: 0.25rem;
+  --radius-control: 0.4375rem;
+  --radius-group: 0.625rem;
+  --radius-sheet: 0.875rem;
+
+  --shadow-*: initial;
+  --inset-shadow-*: initial;
+  --inset-shadow-edge: inset 0 1px 0 rgb(255 255 255 / 0.2);
+  --shadow-control: 0 1px 2px var(--c-shadow);
+  --shadow-pane: 0 0 0 1px var(--c-shadow), 0 6px 20px -10px var(--c-shadow);
+  --shadow-float: 0 2px 6px var(--c-shadow), 0 16px 40px -12px var(--c-shadow-deep);
+  --shadow-sheet: 0 4px 12px var(--c-shadow), 0 40px 90px -20px var(--c-shadow-deep);
+
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --default-transition-duration: var(--quick);
+  --default-transition-timing-function: var(--ease-out);
+  --animate-*: initial;
+  --animate-page: page var(--calm) var(--ease-out);
+  --animate-aside: aside var(--calm) var(--ease-out);
+  --animate-tray: tray var(--slow) var(--ease-out);
+  --animate-sheet: sheet var(--calm) var(--ease-out);
+  --animate-rise: rise var(--slow) var(--ease-out) backwards;
+}
+
+/* Every colour, once, as light-dark(light, dark). `tokens.test.ts` reads this
+   file and checks the contrast of each pair, so keep the values as plain hex. */
+:root {
+  color-scheme: light dark;
+
+  /* The colours Windows itself uses for a window without glass. */
+  --c-chrome: light-dark(#f3f3f3, #202020);
+  --c-canvas: light-dark(#f9f9fa, #19191d);
+  --c-panel: light-dark(#ffffff, #212126);
+  --c-raised: light-dark(#ffffff, #2b2b31);
+  --c-hover: light-dark(#f2f2f5, #27272d);
+  --c-glass: light-dark(#fbfcfd, #242429);
+  --c-rule: light-dark(#e2e2e6, #323237);
+  --c-rule-strong: light-dark(#cacad0, #494951);
+  --c-control: light-dark(#777780, #81818a);
+  --c-tertiary: light-dark(#5c5c66, #a0a0aa);
+  --c-secondary: light-dark(#484851, #bbbbc3);
+  --c-primary: light-dark(#1b1b21, #f3f3f6);
+  --c-danger: light-dark(#b6011c, #ff7e7d);
+  --c-warn: light-dark(#824d04, #eeac44);
+  --c-good: light-dark(#046739, #4bc781);
+  --c-danger-fill: light-dark(#d63236, #d63236);
+  --c-on-danger: light-dark(#ffffff, #ffffff);
+  --c-shadow: light-dark(rgb(24 20 40 / 0.07), rgb(0 0 0 / 0.28));
+  --c-shadow-deep: light-dark(rgb(24 20 40 / 0.28), rgb(0 0 0 / 0.7));
+  --c-edge: light-dark(rgb(255 255 255 / 0.7), rgb(255 255 255 / 0.07));
+  --c-scrim: light-dark(rgb(24 20 40 / 0.18), rgb(0 0 0 / 0.45));
+
+  --face: "Inter Variable", "Segoe UI Variable Text", "Segoe UI", sans-serif;
+  --stretch: 100%;
+
+  --row: 3.25rem;
+  --nav: 1.8125rem;
+  --control: 1.75rem;
+  --page: 1.5rem;
+  --gap: 1.25rem;
+  --sidebar: 13rem;
+
+  --quick: 120ms;
+  --calm: 220ms;
+  --slow: 380ms;
+  /* 0 leaves the fades and stops everything that moves. */
+  --shift: 1;
+
+  --blur: 24px;
+  --glass-alpha: 78%;
+  --glass-filter: blur(var(--blur)) saturate(1.5);
+}
+
+[data-theme="light"] {
+  color-scheme: light;
+}
+[data-theme="dark"] {
+  color-scheme: dark;
+}
+
+/* accent and accent-2 are the two ends of a fill, on-accent is the text on it.
+   The attribute also works on a swatch, so Settings holds no second list. */
+:root,
+[data-accent="violet"] {
+  --c-active: light-dark(#5e45c6, #a59dfe);
+  --c-accent: light-dark(#735be5, #765fe9);
+  --c-accent-2: light-dark(#7e41c9, #8246ce);
+  --c-on-accent: light-dark(#ffffff, #ffffff);
+}
+[data-accent="indigo"] {
+  --c-active: light-dark(#3552c3, #84a5ff);
+  --c-accent: light-dark(#4668e3, #496ce7);
+  --c-accent-2: light-dark(#5850d0, #5c55d5);
+  --c-on-accent: light-dark(#ffffff, #ffffff);
+}
+[data-accent="blue"] {
+  --c-active: light-dark(#025bb2, #67aaff);
+  --c-accent: light-dark(#0170d9, #0274e0);
+  --c-accent-2: light-dark(#0067a6, #006cad);
+  --c-on-accent: light-dark(#ffffff, #ffffff);
+}
+[data-accent="teal"] {
+  --c-active: light-dark(#006763, #4fb7b1);
+  --c-accent: light-dark(#07837e, #4cd9d2);
+  --c-accent-2: light-dark(#007378, #24c1c9);
+  --c-on-accent: light-dark(#ffffff, #17131f);
+}
+[data-accent="green"] {
+  --c-active: light-dark(#006b34, #57ba77);
+  --c-accent: light-dark(#068744, #5adf88);
+  --c-accent-2: light-dark(#04764c, #0bca86);
+  --c-on-accent: light-dark(#ffffff, #17131f);
+}
+[data-accent="amber"] {
+  --c-active: light-dark(#7b5502, #d69d38);
+  --c-accent: light-dark(#9b6c03, #fab117);
+  --c-accent-2: light-dark(#955a03, #ee920a);
+  --c-on-accent: light-dark(#ffffff, #17131f);
+}
+[data-accent="orange"] {
+  --c-active: light-dark(#984201, #f58b51);
+  --c-accent: light-dark(#bf5605, #ffa97d);
+  --c-accent-2: light-dark(#c03401, #ff815f);
+  --c-on-accent: light-dark(#ffffff, #17131f);
+}
+[data-accent="red"] {
+  --c-active: light-dark(#b80f2b, #fe807f);
+  --c-accent: light-dark(#d82d3e, #dd3241);
+  --c-accent-2: light-dark(#c30b4a, #c9194f);
+  --c-on-accent: light-dark(#ffffff, #ffffff);
+}
+[data-accent="pink"] {
+  --c-active: light-dark(#af106f, #fc7cb9);
+  --c-accent: light-dark(#ce2d87, #d3328b);
+  --c-accent-2: light-dark(#b21f90, #b82695);
+  --c-on-accent: light-dark(#ffffff, #ffffff);
+}
+[data-accent="graphite"] {
+  --c-active: light-dark(#5b5b62, #a7a7ae);
+  --c-accent: light-dark(#41414a, #e7e7ea);
+  --c-accent-2: light-dark(#2d2d35, #cdcdd3);
+  --c-on-accent: light-dark(#ffffff, #17131f);
+}
+
+[data-density="compact"] {
+  --row: 2.75rem;
+  --nav: 1.625rem;
+  --control: 1.625rem;
+  --page: 1.125rem;
+  --gap: 0.875rem;
+}
+[data-density="spacious"] {
+  --row: 4rem;
+  --nav: 2.125rem;
+  --control: 2rem;
+  --page: 2rem;
+  --gap: 1.75rem;
+}
+
+[data-font="segoe"] {
+  --face: "Segoe UI Variable Text", "Segoe UI", sans-serif;
+}
+[data-font="archivo"] {
+  --face: "Archivo Variable", "Segoe UI Variable Text", "Segoe UI", sans-serif;
+  --stretch: 112%;
+}
+
+[data-motion="reduced"] {
+  --shift: 0;
+}
+
+[data-glass="subtle"] {
+  --glass-alpha: 90%;
+}
+[data-glass="off"] {
+  --glass-alpha: 100%;
+  --glass-filter: none;
+}
+
+/* What Windows asks for wins over the settings of VIRO, so these come last. */
+@media (prefers-reduced-transparency: reduce) {
+  :root:root {
+    --glass-alpha: 100%;
+    --glass-filter: none;
+  }
+}
+
+/* A Windows contrast theme replaces every colour, which would erase the marks
+   on the scales. They keep their shape, in the theme's own colours. */
+@media (forced-colors: active) {
+  :root:root {
+    --c-chrome: Canvas;
+    --c-canvas: Canvas;
+    --c-panel: Canvas;
+    --c-raised: Canvas;
+    --c-hover: Canvas;
+    --c-glass: Canvas;
+    --c-rule: GrayText;
+    --c-rule-strong: GrayText;
+    --c-control: GrayText;
+    --c-tertiary: CanvasText;
+    --c-secondary: CanvasText;
+    --c-primary: CanvasText;
+    --c-active: Highlight;
+    --c-accent: Highlight;
+    --c-accent-2: Highlight;
+    --c-on-accent: HighlightText;
+    --c-danger: CanvasText;
+    --c-warn: CanvasText;
+    --c-good: CanvasText;
+    --glass-alpha: 100%;
+    --glass-filter: none;
+  }
 }
 
 @keyframes page {
   from {
     opacity: 0;
+    transform: translateY(calc(6px * var(--shift)));
   }
 }
 
 @keyframes aside {
   from {
     opacity: 0;
-    transform: translateX(12px);
+    transform: translateX(calc(16px * var(--shift)));
   }
 }
 
 @keyframes tray {
   from {
-    transform: translateY(100%);
+    opacity: 0;
+    transform: translateY(calc(24px * var(--shift))) scale(calc(1 - 0.04 * var(--shift)));
+  }
+}
+
+@keyframes sheet {
+  from {
+    opacity: 0;
+    transform: translateY(calc(10px * var(--shift))) scale(calc(1 - 0.02 * var(--shift)));
   }
 }
 
 @keyframes rise {
   from {
-    transform: scaleY(0);
+    opacity: 0;
+    transform: scaleY(calc(1 - var(--shift)));
   }
 }
 
-/* The wide cut of Archivo, for names and numbers that lead a page. */
+/* Names and numbers that lead a page. */
 @utility display {
-  font-stretch: 116%;
-  letter-spacing: -0.01em;
+  font-stretch: var(--stretch);
+  letter-spacing: -0.018em;
+}
+
+/* The one gradient of VIRO: something the accent fills. */
+@utility accent-fill {
+  background: linear-gradient(var(--c-accent), var(--c-accent-2));
+  color: var(--c-on-accent);
+}
+
+/* The last click before something is gone for good. */
+@utility danger-fill {
+  background: var(--c-danger-fill);
+  color: var(--c-on-danger);
+}
+
+/* A surface that floats over the page. It needs an opaque page behind it,
+   because over a see-through one the text underneath stays sharp. */
+@utility glass {
+  background-color: color-mix(in srgb, var(--c-glass) var(--glass-alpha), transparent);
+  backdrop-filter: var(--glass-filter);
+}
+
+/* The part of a page that scrolls. The change tray floats over its end. */
+@utility page-scroll {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding-bottom: calc(var(--page) + var(--tray, 0rem));
+  scroll-padding-block: 2.5rem calc(1rem + var(--tray, 0rem));
 }
 
 /* Long lists skip the work for rows that are out of sight. */
 @utility lazy-row {
   content-visibility: auto;
-  contain-intrinsic-size: auto 48px;
+  contain-intrinsic-size: auto var(--row);
 }
 
 @layer base {
-  :root {
-    color-scheme: dark;
+  html {
+    font-size: var(--text-size, 100%);
   }
 
+  /* The window draws the glass behind the page. */
   body {
-    background: var(--color-canvas);
-    color: var(--color-primary);
-    font-family: var(--font-sans);
+    color: var(--c-primary);
+    font-family: var(--face);
     font-size: var(--text-13);
     line-height: 1.5;
     user-select: none;
     cursor: default;
+    overflow: hidden;
+  }
+
+  [data-solid] body {
+    background: var(--c-chrome);
+  }
+
+  @media (prefers-reduced-transparency: reduce), (forced-colors: active) {
+    body {
+      background: var(--c-chrome);
+    }
+  }
+
+  main:has([data-tray]) {
+    --tray: 4rem;
   }
 
   button,
   select,
-  label {
-    transition:
-      background-color 120ms,
-      color 120ms;
+  label,
+  summary {
+    transition-property: background-color, border-color, color, box-shadow, opacity, transform;
+    transition-duration: var(--quick);
   }
 
   button,
   select,
-  input[type="checkbox"] {
+  summary,
+  input[type="checkbox"],
+  input[type="radio"],
+  input[type="range"] {
     cursor: default;
   }
 
   summary {
     list-style: none;
+  }
+
+  ::selection {
+    background: color-mix(in srgb, var(--c-active) 35%, transparent);
   }
 
   ::-webkit-scrollbar {
@@ -113,38 +403,56 @@
   }
 
   ::-webkit-scrollbar-thumb {
-    border: 4px solid transparent;
-    background: var(--color-rule-strong);
+    border: 3px solid transparent;
+    border-radius: 6px;
+    background: var(--c-rule-strong);
     background-clip: padding-box;
   }
 
   ::-webkit-scrollbar-thumb:hover {
-    background: var(--color-control);
+    background: var(--c-control);
     background-clip: padding-box;
   }
 
-  @media (prefers-reduced-motion: reduce) {
-    * {
-      animation: none !important;
-      transition: none !important;
+  /* Menus open as glass. Without `base-select` Windows draws a plain one. */
+  @supports (appearance: base-select) {
+    select,
+    ::picker(select) {
+      appearance: base-select;
+    }
+
+    ::picker(select) {
+      margin-block: 4px;
+      padding: 4px;
+      border: 1px solid var(--c-rule-strong);
+      border-radius: var(--radius-group);
+      background: color-mix(in srgb, var(--c-glass) var(--glass-alpha), transparent);
+      backdrop-filter: var(--glass-filter);
+      box-shadow: 0 16px 40px -12px var(--c-shadow-deep);
+      color: var(--c-primary);
+      font: inherit;
+    }
+
+    select::picker-icon {
+      display: none;
+    }
+
+    option {
+      gap: 0.5rem;
+      min-height: var(--control);
+      padding: 0 0.75rem 0 0.375rem;
+      border-radius: 0.375rem;
+    }
+
+    option:hover,
+    option:focus-visible {
+      outline: none;
+      background: linear-gradient(var(--c-accent), var(--c-accent-2));
+      color: var(--c-on-accent);
     }
   }
 
-  /* A Windows contrast theme replaces every colour, which would erase the marks
-     on the scales. They keep their shape, in the theme's own colours. */
   @media (forced-colors: active) {
-    :root {
-      --color-canvas: Canvas;
-      --color-panel: Canvas;
-      --color-control: GrayText;
-      --color-rule: GrayText;
-      --color-rule-strong: GrayText;
-      --color-tertiary: CanvasText;
-      --color-secondary: CanvasText;
-      --color-primary: CanvasText;
-      --color-active: Highlight;
-    }
-
     [aria-hidden] {
       forced-color-adjust: none;
     }
@@ -154,8 +462,20 @@
     }
   }
 
+  @media (prefers-reduced-motion: reduce) {
+    * {
+      animation: none !important;
+      transition: none !important;
+    }
+  }
+
+  [data-motion="off"] * {
+    animation: none !important;
+    transition: none !important;
+  }
+
   :focus-visible {
-    outline: 2px solid var(--color-active);
+    outline: 2px solid var(--c-active);
     outline-offset: 2px;
   }
 }

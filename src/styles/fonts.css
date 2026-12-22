@@ -1,5 +1,20 @@
 /* Only the files VIRO needs. Other scripts fall back to the fonts of Windows. */
 @font-face {
+  font-family: "Inter Variable";
+  font-display: block;
+  font-weight: 100 900;
+  src: url("@fontsource-variable/inter/files/inter-latin-opsz-normal.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Inter Variable";
+  font-display: block;
+  font-weight: 100 900;
+  src: url("@fontsource-variable/inter/files/inter-latin-ext-wght-normal.woff2") format("woff2");
+  unicode-range: U+0100-02FF, U+1E00-1EFF, U+20A0-20AB, U+20AD-20C0;
+}
+
+@font-face {
   font-family: "Archivo Variable";
   font-display: block;
   font-weight: 100 900;
