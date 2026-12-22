@@ -1,7 +1,7 @@
 interface Props<T> {
   label: string;
-  /** The value, its name, and how many things it holds. */
-  tabs: readonly (readonly [T, string, number?])[];
+  /** The value, its name, and how many things it holds. `null` is not read yet. */
+  tabs: readonly (readonly [T, string, (number | null)?])[];
   current: T;
   onPick: (tab: T) => void;
 }
@@ -24,7 +24,7 @@ export function Tabs<T extends string | null>({ label, tabs, current, onPick }: 
         >
           {name}{" "}
           {number !== undefined && (
-            <span className="pl-1 text-11 font-normal text-tertiary tabular-nums">{number}</span>
+            <span className="ml-1 inline-block min-w-[2ch] text-11 font-normal text-tertiary tabular-nums">{number}</span>
           )}
         </button>
       ))}

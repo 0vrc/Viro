@@ -29,9 +29,8 @@ export function StartupPage() {
   const [show, setShow] = useState<Show>("on");
   const { value, failure } = useReading(ipc.startup, useStore((store) => store.revision));
   const staged = useStore((store) => store.staged);
-  const entries = value ?? [];
-  const on = entries.filter((entry) => entry.enabled);
-  const shown = entries.filter(
+  const count = (enabled: boolean) => value?.filter((entry) => entry.enabled === enabled).length ?? null;
+  const shown = (value ?? []).filter(
     // A staged row stays in view, so it can be changed back.
     (entry) => show === "all" || entry.enabled === (show === "on") || entry.subject in staged,
   );
@@ -44,9 +43,9 @@ export function StartupPage() {
       <Tabs
         label="Show"
         tabs={[
-          ["on", "On", on.length],
-          ["off", "Off", entries.length - on.length],
-          ["all", "All", entries.length],
+          ["on", "On", count(true)],
+          ["off", "Off", count(false)],
+          ["all", "All", value?.length ?? null],
         ]}
         current={show}
         onPick={setShow}
