@@ -1,16 +1,16 @@
-import { useMemo, useState } from "react";
+import { type ReactNode, useMemo, useState } from "react";
 import type { ListedTweak } from "../../lib/generated/ListedTweak";
 import { useStore } from "../../lib/store";
 import { currentChoice, isSuggested, standing, type Standing, type States } from "../../lib/tweaks";
 import { count, TAB, TABS } from "../../lib/words";
 import { DefaultPointer } from "../../ui/Scale";
 
-/** Height says how far a setting is from the Windows default, because VIRO has no colours. */
+/** Height says how far a setting is from the Windows default, so the colour only helps. */
 const MARK: Record<Standing, string> = {
-  unavailable: "h-0.5 w-px bg-control",
-  default: "h-2.5 w-px bg-control group-hover:bg-active",
-  different: "h-6 w-px bg-primary group-hover:bg-active",
-  viro: "h-8 w-[3px] bg-active",
+  unavailable: "size-[0.1875rem] bg-control",
+  default: "h-2.5 w-0.5 bg-control group-hover:bg-active",
+  different: "h-6 w-0.5 bg-primary group-hover:bg-active",
+  viro: "h-8 w-[0.1875rem] bg-active",
 };
 
 /** Every setting VIRO knows, drawn as one mark read from this PC. */
@@ -33,43 +33,45 @@ export function Register({ tweaks, states }: { tweaks: readonly ListedTweak[]; s
       })),
     [tweaks, states],
   );
-  const total = (kind: Standing) =>
-    marks.flatMap((group) => group.marks).filter((mark) => mark.standing === kind).length;
-  const summary = [
-    `${String(total("default"))} match the Windows default`,
-    `${String(total("different"))} differ from it`,
-    `${String(total("viro"))} changed by VIRO`,
-    `${String(total("unavailable"))} not on this PC`,
-  ].join(", ");
+  const all = marks.flatMap((group) => group.marks);
+  const total = (kind: Standing) => all.filter((mark) => mark.standing === kind).length;
+  const legend: [ReactNode, string][] = [
+    [<Bar key="default" standing="default" />, `${String(total("default"))} at the Windows default`],
+    [<Bar key="different" standing="different" />, `${String(total("different"))} different`],
+    [<Bar key="viro" standing="viro" />, `${String(total("viro"))} changed by VIRO`],
+    [<Bar key="unavailable" standing="unavailable" />, `${String(total("unavailable"))} not on this PC`],
+    [<DefaultPointer key="suggested" down />, `${String(all.filter((mark) => mark.suggested).length)} suggested`],
+  ];
+  const title = count(tweaks.length, "setting");
 
   return (
-    <section aria-label="Every setting" className="border-t border-rule px-page pt-4 pb-3">
+    <section
+      aria-label="Every setting"
+      className="col-span-full min-w-0 rounded-group border border-rule bg-panel px-4 pt-3 pb-3.5"
+    >
       <div className="flex items-baseline gap-4">
-        <h2 className="font-medium">{count(tweaks.length, "setting")}</h2>
-        <p className="min-w-0 flex-1 truncate text-12 text-secondary" aria-hidden>
-          {over === null ? summary : describe(over, states)}
+        <h2 className="font-semibold">{title}</h2>
+        <p className="min-w-0 flex-1 truncate text-right text-12 text-secondary" aria-hidden>
+          {over === null ? "Point at a mark to see what it is. Click it for the details." : describe(over, states)}
         </p>
       </div>
       <div
         role="img"
-        aria-label={`${count(tweaks.length, "setting")}: ${summary}`}
+        aria-label={`${title}: ${legend.map(([, text]) => text).join(", ")}`}
         onPointerLeave={() => { setOver(null); }}
-        className="mt-2 flex gap-5"
+        className="mt-3 flex gap-5"
       >
         {marks.map(({ tab, marks }, group) => (
-          <div key={tab} className="flex min-w-0" style={{ flex: marks.length }}>
+          <div key={tab} className="flex min-w-18" style={{ flex: marks.length }}>
             {marks.map(({ tweak, standing, suggested }, index) => (
               <div
                 key={tweak.id}
                 onPointerEnter={() => { setOver(tweak); }}
                 onClick={() => { reveal(tweak.id); }}
-                className="group flex h-12 min-w-0 flex-1 flex-col items-center justify-end hover:bg-raised"
+                className="group flex h-12 min-w-0 flex-1 flex-col items-center justify-end rounded-t-mark hover:bg-control/20"
               >
                 {suggested && <span className="mb-1"><DefaultPointer down /></span>}
-                <span
-                  className={`origin-bottom animate-rise ${MARK[standing]}`}
-                  style={{ animationDelay: `${String(group * 30 + index * 3)}ms` }}
-                />
+                <Bar standing={standing} delay={group * 30 + index * 3} />
               </div>
             ))}
           </div>
@@ -82,19 +84,30 @@ export function Register({ tweaks, states }: { tweaks: readonly ListedTweak[]; s
             type="button"
             onClick={() => { open(tab); }}
             style={{ flex: marks.length }}
-            className="min-w-0 truncate border-t border-control pt-1.5 text-left text-12 text-secondary hover:border-active hover:text-active"
+            className="min-w-18 truncate border-t border-rule-strong pt-1.5 text-left text-12 font-medium hover:border-active hover:text-active"
           >
-            {TAB[tab].name} <span className="font-mono text-11 text-tertiary">{marks.length}</span>
+            {TAB[tab].name} <span className="text-11 font-normal text-tertiary tabular-nums">{marks.length}</span>
           </button>
         ))}
       </div>
-      <p aria-hidden className="mt-3 flex items-center gap-5 text-11 text-tertiary">
-        <span className="flex items-center gap-1.5"><span className="h-2 w-px bg-control" /> Windows default</span>
-        <span className="flex items-center gap-1.5"><span className="h-3.5 w-px bg-primary" /> Different</span>
-        <span className="flex items-center gap-1.5"><span className="h-3.5 w-[3px] bg-active" /> Changed by VIRO</span>
-        <span className="flex items-center gap-1.5"><DefaultPointer down /> VIRO suggests a change</span>
+      <p aria-hidden className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-1 text-12 text-secondary">
+        {legend.map(([mark, text]) => (
+          <span key={text} className="flex items-center gap-2">
+            <span className="flex h-3.5 items-center *:max-h-full">{mark}</span>
+            {text}
+          </span>
+        ))}
       </p>
     </section>
+  );
+}
+
+function Bar({ standing, delay }: { standing: Standing; delay?: number }) {
+  return (
+    <span
+      className={`rounded-full ${MARK[standing]} ${delay === undefined ? "" : "origin-bottom animate-rise"}`}
+      style={delay === undefined ? undefined : { animationDelay: `${String(delay)}ms` }}
+    />
   );
 }
 
