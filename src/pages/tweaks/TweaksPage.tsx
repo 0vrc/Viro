@@ -53,7 +53,8 @@ export function TweaksPage() {
   );
 
   return (
-    <div className="@container relative flex min-h-0 flex-1 flex-col">
+    // With large text in a low window the header would leave no room, so then the whole page scrolls.
+    <div className="@container relative flex min-h-0 flex-1 flex-col overflow-x-hidden overflow-y-auto">
       <PageHeader
         title={tab === null ? "All tweaks" : TAB[tab].name}
         note={tab === null ? "Everything VIRO can change. Nothing is written before you review it, and every change can be undone." : TAB[tab].note}
@@ -64,7 +65,7 @@ export function TweaksPage() {
       <Categories tab={tab} />
       <Toolbar visible={visible} />
       {/* The details take their room from the list alone, so the row that opened them stays where it is. */}
-      <div className="flex min-h-0 flex-1">
+      <div className="flex min-h-32 flex-1">
         <div onKeyDown={walk} className="@container min-w-0 page-scroll">
           {groups.map(([name, tweaks]) => (
             <section key={name} aria-label={name} className="pb-2">
