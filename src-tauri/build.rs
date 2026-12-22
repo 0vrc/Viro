@@ -28,6 +28,7 @@ fn main() {
         "export_profile",
         "import_profile",
         "record_frames",
+        "set_window_look",
     ]);
     tauri_build::try_build(tauri_build::Attributes::new().app_manifest(commands))
         .expect("the Tauri build step failed");

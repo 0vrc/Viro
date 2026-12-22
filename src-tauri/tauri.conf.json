@@ -12,15 +12,14 @@
   "app": {
     "windows": [
       {
+        "create": false,
         "title": "VIRO",
         "width": 1200,
         "height": 760,
         "minWidth": 960,
         "minHeight": 600,
         "center": true,
-        "visible": false,
-        "theme": "Dark",
-        "backgroundColor": "#000000"
+        "visible": false
       }
     ],
     "security": {

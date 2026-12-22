@@ -4,6 +4,7 @@ mod backend;
 mod commands;
 #[cfg(debug_assertions)]
 mod sandbox;
+mod window;
 
 use std::sync::Arc;
 
@@ -56,16 +57,9 @@ pub fn run() -> Result<()> {
             commands::machine::export_profile,
             commands::machine::import_profile,
             commands::machine::record_frames,
+            window::set_window_look,
         ])
-        .setup(|app| {
-            let window = app
-                .get_webview_window("main")
-                .expect("tauri.conf.json defines the main window");
-            // Cosmetic only. A refusal leaves the system's dark title bar.
-            let _ = viro_windows::title_bar::paint_black(window.hwnd()?);
-            window.show()?;
-            Ok(())
-        })
+        .setup(|app| Ok(window::open(app)?))
         .run(tauri::generate_context!())
         .map_err(|error| ViroError::Unsupported {
             reason: format!("VIRO could not open its window: {error}"),

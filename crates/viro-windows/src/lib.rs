@@ -17,7 +17,6 @@ pub mod settings;
 pub mod shell;
 pub mod startup;
 pub mod storage;
-pub mod title_bar;
 pub mod tools;
 pub mod usage;
 pub mod version;

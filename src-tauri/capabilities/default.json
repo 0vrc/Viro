@@ -30,6 +30,7 @@
     "allow-pick-program",
     "allow-export-profile",
     "allow-import-profile",
-    "allow-record-frames"
+    "allow-record-frames",
+    "allow-set-window-look"
   ]
 }
