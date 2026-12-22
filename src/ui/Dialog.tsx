@@ -35,11 +35,12 @@ export function Dialog({ title, onClose, children, footer }: Props) {
         ref={heading}
         id="dialog-title"
         tabIndex={-1}
-        className="display shrink-0 px-5 pt-4 pb-2 text-15 leading-6 font-semibold outline-none"
+        className="display shrink-0 px-5 pt-4 pb-2 text-15 leading-6 font-semibold wrap-anywhere outline-none"
       >
         {title}
       </h2>
-      <div className="relative min-h-0 flex-1 overflow-y-auto px-5 pb-4">{children}</div>
+      {/* The browser lets the keyboard scroll this when nothing in it takes the focus. */}
+      <div className="relative min-h-0 flex-1 overflow-y-auto px-5 pb-4 -outline-offset-2">{children}</div>
       {footer !== undefined && (
         <div className="flex shrink-0 items-center gap-2.5 border-t border-rule-strong/60 px-5 py-3">{footer}</div>
       )}

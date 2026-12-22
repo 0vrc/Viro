@@ -24,6 +24,7 @@ interface Props {
 export function Scale(props: Props) {
   const { label, name, choices, current, wanted, windowsDefault, before, onPick } = props;
   const at = (id: string | null) => choices.findIndex((choice) => choice.id === id);
+  const steps = choices.length - 1;
   const centre = (index: number) => `${String(((index + 0.5) / choices.length) * 100)}%`;
   const [from, to] = [at(current), at(wanted)].sort((a, b) => a - b) as [number, number];
 
@@ -42,8 +43,12 @@ export function Scale(props: Props) {
       {from >= 0 && to >= 0 && (
         <span
           aria-hidden
-          className="pointer-events-none absolute top-[1.4375rem] h-0.5 rounded-full bg-active transition-[left,right] duration-(--calm)"
-          style={{ left: centre(from), right: `calc(100% - ${centre(to)})` }}
+          className="pointer-events-none absolute top-[1.4375rem] h-0.5 origin-left bg-active transition-transform duration-(--calm)"
+          style={{
+            left: centre(0),
+            right: centre(0),
+            transform: `translateX(${String((from / steps) * 100)}%) scaleX(${String((to - from) / steps)})`,
+          }}
         />
       )}
       {choices.map((choice) => {

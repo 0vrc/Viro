@@ -14,7 +14,7 @@ export function PageHeader({ title, note, children }: Props) {
         <h1 className="display text-20 leading-7 font-semibold">{title}</h1>
         {note !== undefined && <p className="max-w-3xl text-pretty text-secondary">{note}</p>}
       </div>
-      {children}
+      {children !== undefined && <div className="flex items-center gap-3">{children}</div>}
     </header>
   );
 }
