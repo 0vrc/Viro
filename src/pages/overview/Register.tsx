@@ -43,7 +43,7 @@ export function Register({ tweaks, states }: { tweaks: readonly ListedTweak[]; s
   ].join(", ");
 
   return (
-    <section aria-label="Every setting" className="border-t border-rule px-6 pt-4 pb-3">
+    <section aria-label="Every setting" className="border-t border-rule px-page pt-4 pb-3">
       <div className="flex items-baseline gap-4">
         <h2 className="font-medium">{count(tweaks.length, "setting")}</h2>
         <p className="min-w-0 flex-1 truncate text-12 text-secondary" aria-hidden>

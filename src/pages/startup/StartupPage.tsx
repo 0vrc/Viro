@@ -4,6 +4,7 @@ import type { StartupSource } from "../../lib/generated/StartupSource";
 import { ipc } from "../../lib/ipc";
 import { useStore } from "../../lib/store";
 import { useReading } from "../../lib/useReading";
+import { StagedMark } from "../../ui/Group";
 import { PageHeader } from "../../ui/Page";
 import { Scale } from "../../ui/Scale";
 import { Tabs } from "../../ui/Tabs";
@@ -48,11 +49,11 @@ export function StartupPage() {
         current={show}
         onPick={setShow}
       />
-      <div className="relative min-h-0 flex-1 overflow-y-auto pb-10">
-        {value === null && <p className="px-6 py-6 text-secondary">{failure ?? "Reading"}</p>}
+      <div className="page-scroll">
+        {value === null && <p className="px-page py-6 text-secondary">{failure ?? "Reading"}</p>}
         {shown.map((entry) => <Row key={entry.subject} entry={entry} />)}
         {value !== null && shown.length === 0 && (
-          <p className="px-6 py-8 text-secondary">Nothing here.</p>
+          <p className="px-page py-8 text-secondary">Nothing here.</p>
         )}
       </div>
     </>
@@ -77,8 +78,8 @@ function Row({ entry }: { entry: StartupEntry }) {
     }
   };
   return (
-    <div className="relative grid min-h-12 grid-cols-[minmax(0,1fr)_176px] items-center gap-6 border-b border-rule px-6 py-1">
-      {staged !== undefined && <span aria-hidden className="absolute inset-y-0 left-0 w-[3px] bg-active" />}
+    <div className="relative grid min-h-row grid-cols-[minmax(0,1fr)_176px] items-center gap-6 border-b border-rule px-page py-1">
+      {staged !== undefined && <StagedMark />}
       <div className="min-w-0 select-text">
         <p className="truncate font-medium">{entry.title}</p>
         <p className="truncate text-12 text-secondary" title={entry.command}>

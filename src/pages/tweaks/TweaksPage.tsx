@@ -64,11 +64,11 @@ export function TweaksPage() {
         <Toolbar visible={visible} />
         <div
           onKeyDown={walk}
-          className="@container relative min-h-0 flex-1 overflow-y-auto pb-8"
+          className="@container page-scroll"
         >
           {groups.map(([name, tweaks]) => (
             <section key={name} aria-label={name}>
-              <h2 className="sticky top-0 z-10 flex h-7 items-center justify-between border-b border-rule bg-canvas px-6 text-12 text-tertiary">
+              <h2 className="sticky top-0 z-10 flex h-7 items-center justify-between border-b border-rule bg-canvas px-page text-12 text-tertiary">
                 {name}
                 <span className="font-mono text-11">{tweaks.length}</span>
               </h2>
@@ -99,7 +99,7 @@ function group<T extends string>(
 function Hidden({ number }: { number: number }) {
   const setAdvanced = usePreferences((preferences) => preferences.setAdvanced);
   return (
-    <div className="flex min-h-12 items-center gap-6 border-b border-rule px-6 text-secondary">
+    <div className="flex min-h-row items-center gap-6 border-b border-rule px-page text-secondary">
       <p className="flex-1">
         {count(number, "advanced tweak is", "advanced tweaks are")} hidden. They have a real cost, such as more heat or a
         feature that stops working.
@@ -229,7 +229,7 @@ function Toolbar({ visible }: { visible: readonly ListedTweak[] }) {
   };
 
   return (
-    <div className="flex min-h-10 shrink-0 flex-wrap items-center gap-x-5 gap-y-1 border-b border-rule px-6 py-1">
+    <div className="flex min-h-10 shrink-0 flex-wrap items-center gap-x-5 gap-y-1 border-b border-rule px-page py-1">
       <select
         aria-label="Show"
         value={show}

@@ -12,7 +12,7 @@ import { PageHeader } from "../../ui/Page";
 type Result = { kind: "removed" } | { kind: "failed"; message: string };
 
 const COLUMNS =
-  "grid grid-cols-[16px_minmax(0,3fr)_minmax(0,4fr)_minmax(0,5fr)] items-center gap-4 border-b border-rule px-6";
+  "grid grid-cols-[16px_minmax(0,3fr)_minmax(0,4fr)_minmax(0,5fr)] items-center gap-4 border-b border-rule px-page";
 
 export function AppsPage() {
   const { value, failure, reload } = useReading(ipc.apps);
@@ -40,7 +40,7 @@ export function AppsPage() {
           </Button>
         )}
       </PageHeader>
-      <div className="relative min-h-0 flex-1 overflow-y-auto border-t border-rule pb-10">
+      <div className="page-scroll">
         {value !== null && value.length > 0 && (
           <div aria-hidden className={`${COLUMNS} sticky top-0 z-10 h-7 bg-canvas text-12 text-tertiary`}>
             <span />
@@ -49,9 +49,9 @@ export function AppsPage() {
             <span>What you lose</span>
           </div>
         )}
-        {value === null && <p className="px-6 py-6 text-secondary">{failure ?? "Reading"}</p>}
+        {value === null && <p className="px-page py-6 text-secondary">{failure ?? "Reading"}</p>}
         {value?.length === 0 && (
-          <p className="px-6 py-8 text-secondary">None of the apps on VIRO’s list is on this PC.</p>
+          <p className="px-page py-8 text-secondary">None of the apps on VIRO’s list is on this PC.</p>
         )}
         {value?.map((app) => (
           <label

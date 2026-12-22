@@ -55,7 +55,7 @@ export function ProfilesPage() {
         <Button onClick={() => void bringIn()}>Import</Button>
         <Button onClick={() => { setSaving(true); }}>Save current settings</Button>
       </PageHeader>
-      <div className="relative min-h-0 flex-1 overflow-y-auto border-t border-rule pb-10">
+      <div className="page-scroll">
         {own.map((profile) => (
           <Row key={`own ${profile.name}`} title={profile.name} choices={profile.choices}>
             <OwnActions {...profile} onFailure={setNotice} />
@@ -169,7 +169,7 @@ function Row({ title, choices, children }: { title: string; choices: Choices; ch
   const set = usable.filter(([id, choice]) => currentChoice(states[id]) === choice).length;
   const left = usable.length - set;
   return (
-    <section className="border-b border-rule px-6 py-4">
+    <section className="border-b border-rule px-page py-4">
       <div className="flex items-start gap-6">
         <div className="min-w-0 flex-1">
           <h2 className="display truncate text-20 font-medium">{title}</h2>

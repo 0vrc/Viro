@@ -75,8 +75,8 @@ export function MeasurePage() {
       >
         {hasRuns && <Button kind="quiet" disabled={isBusy} onClick={test.clear}>Start over</Button>}
       </PageHeader>
-      <div className="relative min-h-0 flex-1 overflow-y-auto pb-10">
-        <div className="flex flex-wrap items-end gap-x-6 gap-y-3 border-y border-rule px-6 py-3">
+      <div className="page-scroll">
+        <div className="flex flex-wrap items-end gap-x-6 gap-y-3 border-y border-rule px-page py-3">
           <Recorder side="before" runs={before.length} disabled={isBusy} onRecord={record} />
           <Recorder side="after" runs={after.length} disabled={isBusy || before.length === 0} onRecord={record} />
           <label>
@@ -95,9 +95,9 @@ export function MeasurePage() {
 
         {hasRuns && (
           <>
-            <p className="px-6 pt-6 font-mono text-12 text-secondary select-text">{program}</p>
+            <p className="px-page pt-6 font-mono text-12 text-secondary select-text">{program}</p>
             {METRICS.map(({ id, name, unit, detail }) => (
-              <section key={id} className="grid grid-cols-[220px_minmax(0,1fr)] gap-8 border-b border-rule px-6 py-5">
+              <section key={id} className="grid grid-cols-[220px_minmax(0,1fr)] gap-8 border-b border-rule px-page py-5">
                 <div>
                   <h2 className="display text-15 font-medium">{name}</h2>
                   <Answer verdict={compare(before.map((run) => run[id]), after.map((run) => run[id]))} />
@@ -106,7 +106,7 @@ export function MeasurePage() {
                 <RunStrip label={name} unit={unit} before={before.map((run) => run[id])} after={after.map((run) => run[id])} />
               </section>
             ))}
-            <section className="border-b border-rule px-6 py-5">
+            <section className="border-b border-rule px-page py-5">
               <h2 className="display text-15 font-medium">Frame times of the last run</h2>
               <p className="pb-4 text-12 text-tertiary">
                 The longest frame in each moment, on one scale for both. Lower and flatter is smoother.
@@ -185,7 +185,7 @@ function Runs() {
     test[side].map((capture, index) => ({ side, capture, index })),
   );
   return (
-    <section className="max-w-4xl px-6 py-5">
+    <section className="max-w-4xl px-page py-5">
       <h2 className="display pb-2 text-15 font-medium">Every run</h2>
       <table className="w-full text-right tabular-nums select-text">
         <thead className="text-12 text-tertiary">

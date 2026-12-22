@@ -4,6 +4,7 @@ import type { Tweak } from "../../lib/generated/Tweak";
 import type { TweakState } from "../../lib/generated/TweakState";
 import { useStore } from "../../lib/store";
 import { currentChoice, wantedChoice } from "../../lib/tweaks";
+import { StagedMark } from "../../ui/Group";
 import { Scale } from "../../ui/Scale";
 import { TierMark } from "../../ui/TierMark";
 
@@ -28,11 +29,11 @@ export const TweakRow = memo(function TweakRow({ tweak }: { tweak: ListedTweak }
     <div
       ref={row}
       {...{ [ROW]: "" }}
-      className={`lazy-row relative grid min-h-12 grid-cols-[minmax(0,1fr)_304px] items-center gap-6 border-b border-rule px-6 @min-[820px]:grid-cols-[minmax(0,5fr)_minmax(0,6fr)_304px] ${
+      className={`lazy-row relative grid min-h-row grid-cols-[minmax(0,1fr)_304px] items-center gap-6 border-b border-rule px-page @min-[820px]:grid-cols-[minmax(0,5fr)_minmax(0,6fr)_304px] ${
         isSelected ? "bg-raised" : "hover:bg-panel"
       }`}
     >
-      {isStaged && <span aria-hidden className="absolute inset-y-0 left-0 w-[3px] bg-active" />}
+      {isStaged && <StagedMark />}
       <button
         type="button"
         aria-expanded={isSelected}

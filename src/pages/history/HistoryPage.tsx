@@ -36,8 +36,8 @@ export function HistoryPage() {
         )}
       </PageHeader>
       {interrupted && <Interrupted />}
-      <div className="relative min-h-0 flex-1 overflow-y-auto border-t border-rule pb-10">
-        {history === null && <p className="px-6 py-6 text-secondary">Reading</p>}
+      <div className="page-scroll">
+        {history === null && <p className="px-page py-6 text-secondary">Reading</p>}
         {history?.length === 0 && (
           <Empty action={<Button onClick={() => { open("tweaks"); }}>Look at the tweaks</Button>}>
             No changes yet. VIRO has not touched this PC.
@@ -57,7 +57,7 @@ function Row({ entry }: { entry: Entry }) {
   return (
     <li className="relative border-b border-rule">
       <details className="group">
-        <summary className="grid min-h-12 cursor-default grid-cols-[10px_minmax(0,1fr)_auto] items-center gap-4 py-1 pr-28 pl-6 -outline-offset-2 hover:bg-panel">
+        <summary className="grid min-h-row cursor-default grid-cols-[10px_minmax(0,1fr)_auto] items-center gap-4 py-1 pr-28 pl-6 -outline-offset-2 hover:bg-panel">
           <svg
             viewBox="0 0 6 10"
             aria-hidden

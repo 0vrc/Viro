@@ -8,6 +8,7 @@ import { usePreferences, useStore } from "../../lib/store";
 import { useReading } from "../../lib/useReading";
 import { Button } from "../../ui/Button";
 import { Alert, Empty } from "../../ui/Notice";
+import { StagedMark } from "../../ui/Group";
 import { PageHeader } from "../../ui/Page";
 import { Scale } from "../../ui/Scale";
 
@@ -77,15 +78,15 @@ export function GamesPage() {
       >
         {addButton}
       </PageHeader>
-      <div className="relative min-h-0 flex-1 overflow-y-auto border-t border-rule pb-10">
-        {value === null && <p className="px-6 py-6 text-secondary">{failure ?? "Reading"}</p>}
+      <div className="page-scroll">
+        {value === null && <p className="px-page py-6 text-secondary">{failure ?? "Reading"}</p>}
         {value?.length === 0 && (
           <Empty action={addButton}>Windows has not recognised any games yet. Add one yourself.</Empty>
         )}
         {value !== null && value.length > 0 && (
           <div
             aria-hidden
-            className="sticky top-0 z-10 flex h-7 items-center gap-8 border-b border-rule bg-canvas px-6 text-12 text-tertiary"
+            className="sticky top-0 z-10 flex h-7 items-center gap-8 border-b border-rule bg-canvas px-page text-12 text-tertiary"
           >
             <span className="flex-1">Program</span>
             {showsCard && <span className={`${WIDTH.graphics} text-center`}>{SETTING.graphics.title}</span>}
@@ -102,8 +103,8 @@ function Row({ game, showsCard }: { game: Game; showsCard: boolean }) {
   const isStaged = useStore((store) => game.settings.some(({ subject }) => subject in store.staged));
   const settings = game.settings.filter(({ setting }) => setting !== "graphics" || showsCard);
   return (
-    <div className="relative flex min-h-12 items-center gap-8 border-b border-rule px-6 py-1 hover:bg-panel">
-      {isStaged && <span aria-hidden className="absolute inset-y-0 left-0 w-[3px] bg-active" />}
+    <div className="relative flex min-h-row items-center gap-8 border-b border-rule px-page py-1 hover:bg-panel">
+      {isStaged && <StagedMark />}
       <div className="min-w-0 flex-1 select-text">
         <p className="truncate font-medium">{game.name}</p>
         <p className="truncate font-mono text-11 text-tertiary" title={game.program}>

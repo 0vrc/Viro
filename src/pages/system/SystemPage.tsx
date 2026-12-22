@@ -27,7 +27,7 @@ export function SystemPage() {
         current={tab}
         onPick={setTab}
       />
-      <div className="relative min-h-0 flex-1 overflow-y-auto px-6 pt-1 pb-10">
+      <div className="page-scroll px-page">
         {tab === "hardware" && <Hardware />}
         {tab === "programs" && <Programs />}
         {tab === "repair" && <Repair />}

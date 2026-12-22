@@ -79,10 +79,10 @@ export function CleanupPage() {
         )}
       </PageHeader>
       {results.length > 0 && <Results results={results} places={places} />}
-      <div className="relative min-h-0 flex-1 overflow-y-auto pb-10">
+      <div className="page-scroll">
         {[false, true].map((administrator) => (
           <section key={String(administrator)}>
-            <div className="flex h-10 items-center border-t border-b border-rule px-6">
+            <div className="flex h-10 items-center border-t border-b border-rule px-page">
               <h2 className="flex-1 font-medium">{administrator ? "Windows" : "Your account"}</h2>
               <Button disabled={busy !== null} onClick={() => void look(administrator)}>
                 {administrator ? "Scan as administrator" : "Scan"}
@@ -142,7 +142,7 @@ function Row(props: { info: PlaceInfo; found: Found | undefined; selected: boole
   const { info, found, selected, onSelect } = props;
   const isEmpty = found === undefined || found.files === 0;
   return (
-    <div className="border-b border-rule px-6 py-1.5">
+    <div className="border-b border-rule px-page py-1.5">
       <label className="grid min-h-9 grid-cols-[16px_minmax(0,4fr)_minmax(0,3fr)_112px] items-center gap-4">
         <Check checked={selected} disabled={isEmpty} onChange={onSelect} />
         <span className="min-w-0">
@@ -191,7 +191,7 @@ function Row(props: { info: PlaceInfo; found: Found | undefined; selected: boole
 function Results({ results, places }: { results: readonly Cleaned[]; places: readonly PlaceInfo[] }) {
   const freed = results.reduce((sum, result) => sum + result.bytes, 0);
   return (
-    <div role="status" className="border-t border-control bg-raised px-6 py-4">
+    <div role="status" className="border-t border-control bg-raised px-page py-4">
       <p className="font-medium">Deleted {bytes(freed)}</p>
       {results.map(({ place, files, kept }) => (
         <p key={place} className="text-secondary">

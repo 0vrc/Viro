@@ -15,15 +15,15 @@ export function OverviewPage() {
   const catalog = useStore((store) => store.catalog);
   const states = useStore((store) => store.states);
   return (
-    <div className="relative min-h-0 flex-1 overflow-y-auto pb-6">
-      <header className="flex flex-wrap items-baseline justify-between gap-x-6 px-6 pt-6 pb-5">
-        <h1 className="display text-32 leading-tight font-medium">{value ? name(value.report) : "This PC"}</h1>
+    <div className="page-scroll">
+      <header className="flex flex-wrap items-baseline justify-between gap-x-6 px-page pt-6 pb-5">
+        <h1 className="display text-28 leading-tight font-medium">{value ? name(value.report) : "This PC"}</h1>
         <p className="h-5 text-secondary select-text">
           {value && `${value.report.windows.name}, build ${value.report.windows.build}`}
         </p>
       </header>
-      {failure !== null && <p role="alert" className="px-6 pb-6">{failure}</p>}
-      <section aria-label="Hardware" className="border-t border-rule px-6">
+      {failure !== null && <p role="alert" className="px-page pb-6">{failure}</p>}
+      <section aria-label="Hardware" className="border-t border-rule px-page">
         <dl className="grid grid-cols-3 gap-x-6 select-text">
           {(value ? hardware(value.report) : PENDING).map(({ label, value, detail }, index) => (
             <div key={label} className={`min-w-0 py-3 ${index > 2 ? "border-t border-rule" : ""}`}>
@@ -43,7 +43,7 @@ export function OverviewPage() {
         </>
       )}
       {value && value.findings.length > 0 && (
-        <section aria-label="Worth a look" className="px-6">
+        <section aria-label="Worth a look" className="px-page">
           <Findings findings={value.findings} />
         </section>
       )}
@@ -70,7 +70,7 @@ function Next() {
   const held = new Set((history ?? []).filter((entry) => entry.undoable).map((entry) => entry.subject)).size;
   const restarts = Object.values(states).filter((state) => state.restartPending).length;
   return (
-    <section aria-label="Next steps" className="px-6">
+    <section aria-label="Next steps" className="px-page">
       <Fact
         title={suggested === 0 ? "Every recommended setting is in use" : `${count(suggested, "recommended setting")} not in use`}
         note={suggested === 0 ? "VIRO has nothing to suggest for this PC." : "Each one shows its downside before you pick it."}
@@ -90,7 +90,7 @@ function Next() {
 
 function Fact({ title, note, action }: { title: string; note: string; action?: ReactNode }) {
   return (
-    <div className="flex min-h-13 items-center gap-6 border-t border-rule py-2">
+    <div className="flex min-h-row items-center gap-6 border-t border-rule py-2">
       <div className="min-w-0 flex-1">
         <h2 className="font-medium">{title}</h2>
         <p className="text-12 text-secondary">{note}</p>
