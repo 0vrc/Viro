@@ -5,8 +5,11 @@
 //! of the areas are all it understands.
 
 use std::fs::File;
+use std::sync::mpsc;
+use std::thread;
+use std::time::Duration;
 
-use viro_core::error::Result;
+use viro_core::error::{Result, ViroError};
 use viro_core::memory::{Area, Emptied};
 use viro_core::protocol::{receive, send};
 use viro_windows::pipe::{self, PipeServer};
@@ -14,6 +17,10 @@ use viro_windows::{memory, settings::own};
 
 use crate::client::{CONNECT_TIMEOUT, launch, lost};
 use crate::server::interface_closed;
+
+/// Windows gives the scheduled task as long. A drive that does not answer must
+/// not hold up every later clean.
+const TIME_LIMIT: Duration = Duration::from_secs(5 * 60);
 
 /// Serves one interface until it closes the connection.
 pub fn run_memory(pipe_id: &str) -> Result<()> {
@@ -24,7 +31,14 @@ pub fn run_memory(pipe_id: &str) -> Result<()> {
             Err(error) if interface_closed(&error) => return Ok(()),
             Err(error) => return Err(lost(error)),
         };
-        send(&mut pipe, &memory::empty(&areas)).map_err(lost)?;
+        let (done, wait) = mpsc::channel();
+        thread::spawn(move || done.send(memory::empty(&areas)));
+        let emptied = wait
+            .recv_timeout(TIME_LIMIT)
+            .map_err(|_| ViroError::WorkerUnavailable {
+                reason: "Windows did not finish in five minutes".into(),
+            })?;
+        send(&mut pipe, &emptied).map_err(lost)?;
     }
 }
 
