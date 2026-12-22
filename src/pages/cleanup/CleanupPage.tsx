@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { describeError } from "../../lib/errors";
 import type { Cleaned } from "../../lib/generated/Cleaned";
 import type { Found } from "../../lib/generated/Found";
@@ -11,7 +11,9 @@ import { bytes, count } from "../../lib/words";
 import { Button } from "../../ui/Button";
 import { Check } from "../../ui/Check";
 import { Dialog } from "../../ui/Dialog";
-import { Alert } from "../../ui/Notice";
+import { Group, More } from "../../ui/Group";
+import { Icon } from "../../ui/Icon";
+import { Alert, Waiting } from "../../ui/Notice";
 import { PageHeader } from "../../ui/Page";
 
 type Scan = Partial<Record<Place, Found>>;
@@ -21,7 +23,7 @@ const NO_PLACES: readonly Place[] = [];
 const NO_RESULTS: readonly Cleaned[] = [];
 
 export function CleanupPage() {
-  const { value } = useReading(ipc.maintenance);
+  const { value, failure: unread } = useReading(ipc.maintenance);
   const places = value?.places ?? [];
   const [scan, setScan] = useKeptState<Scan>("cleanup.scan", NO_SCAN);
   const [selected, setSelected] = useKeptState("cleanup.selected", NO_PLACES);
@@ -73,38 +75,43 @@ export function CleanupPage() {
         title="Cleanup"
         note="VIRO looks first and deletes only what you select. It keeps files that are in use or changed after the scan. Deleted files skip the Recycle Bin."
       >
-        <p role="status" className="text-secondary">{busy}</p>
+        <p role="status" className="flex h-control items-center text-secondary">{busy}</p>
         {chosen.length > 0 && busy === null && (
           <Button kind="primary" onClick={() => { setConfirming(true); }}>Delete {bytes(size)}</Button>
         )}
       </PageHeader>
-      {results.length > 0 && <Results results={results} places={places} />}
-      <div className="page-scroll">
-        {[false, true].map((administrator) => (
-          <section key={String(administrator)}>
-            <div className="flex h-10 items-center border-t border-b border-rule px-page">
-              <h2 className="flex-1 font-medium">{administrator ? "Windows" : "Your account"}</h2>
-              <Button disabled={busy !== null} onClick={() => void look(administrator)}>
-                {administrator ? "Scan as administrator" : "Scan"}
-              </Button>
-            </div>
-            {places
-              .filter((place) => place.administrator === administrator)
-              .map((info) => (
-                <Row
-                  key={info.place}
-                  info={info}
-                  found={scan[info.place]}
-                  selected={selected.includes(info.place)}
-                  onSelect={(on) => {
-                    setSelected(
-                      on ? [...selected, info.place] : selected.filter((place) => place !== info.place),
-                    );
-                  }}
-                />
-              ))}
-          </section>
-        ))}
+      <div className="page-scroll px-page">
+        <div className="grid gap-gap">
+          {results.length > 0 && <Results results={results} places={places} />}
+          {value === null && <Waiting failure={unread} />}
+          {value !== null && [false, true].map((administrator) => (
+            <Group
+              key={String(administrator)}
+              title={administrator ? "Windows" : "Your account"}
+              action={
+                <Button disabled={busy !== null} onClick={() => void look(administrator)}>
+                  {administrator ? "Scan as administrator" : "Scan"}
+                </Button>
+              }
+            >
+              {places
+                .filter((place) => place.administrator === administrator)
+                .map((info) => (
+                  <Row
+                    key={info.place}
+                    info={info}
+                    found={scan[info.place]}
+                    selected={selected.includes(info.place)}
+                    onSelect={(on) => {
+                      setSelected(
+                        on ? [...selected, info.place] : selected.filter((place) => place !== info.place),
+                      );
+                    }}
+                  />
+                ))}
+            </Group>
+          ))}
+        </div>
       </div>
       {confirming && (
         <Dialog
@@ -114,20 +121,20 @@ export function CleanupPage() {
             <>
               <p className="flex-1 text-secondary">This cannot be undone.</p>
               <Button onClick={() => { setConfirming(false); }}>Keep them</Button>
-              <Button kind="primary" onClick={() => void clean()}>Delete {bytes(size)}</Button>
+              <Button kind="danger" onClick={() => void clean()}>Delete {bytes(size)}</Button>
             </>
           }
         >
-          <ul>
+          <ul className="divide-y divide-rule">
             {chosen.map((found) => {
               const info = places.find(({ place }) => place === found.place);
               return (
-                <li key={found.place} className="flex gap-4 border-b border-rule py-3 last:border-b-0">
+                <li key={found.place} className="flex min-h-row items-center gap-4 py-2">
                   <div className="min-w-0 flex-1">
                     <p className="font-medium">{info?.title}</p>
-                    <p className="text-secondary">{info?.cost}</p>
+                    <p>{info?.cost}</p>
                   </div>
-                  <p className="text-15">{bytes(found.bytes)}</p>
+                  <p className="display text-15 font-semibold tabular-nums">{bytes(found.bytes)}</p>
                 </li>
               );
             })}
@@ -142,47 +149,49 @@ function Row(props: { info: PlaceInfo; found: Found | undefined; selected: boole
   const { info, found, selected, onSelect } = props;
   const isEmpty = found === undefined || found.files === 0;
   return (
-    <div className="border-b border-rule px-page py-1.5">
-      <label className="grid min-h-9 grid-cols-[16px_minmax(0,4fr)_minmax(0,3fr)_112px] items-center gap-4">
+    <div className={`transition-colors ${selected ? "bg-selection" : isEmpty ? "" : "has-[label:hover]:bg-hover"}`}>
+      <label className="grid min-h-row grid-cols-[1rem_minmax(0,4fr)_minmax(0,3fr)_7rem] items-center gap-4 px-4 py-1.5">
         <Check checked={selected} disabled={isEmpty} onChange={onSelect} />
         <span className="min-w-0">
           <span className="block font-medium">{info.title}</span>
           <span className="block text-12 text-secondary">{info.detail}</span>
         </span>
-        <span className="text-12">{info.cost}</span>
+        <span>{info.cost}</span>
         <span className="text-right tabular-nums">
           {found === undefined ? (
-            <span className="text-tertiary">Not scanned</span>
+            <span className="text-12 text-tertiary">Not scanned</span>
           ) : found.files === 0 ? (
-            <span className="text-secondary">Nothing to delete</span>
+            <span className="text-12 text-secondary">Nothing to delete</span>
           ) : (
             <>
-              <span className="display block text-15 font-medium">{bytes(found.bytes)}</span>
-              <span className="text-12 text-secondary">{count(found.files, "file")}</span>
+              <span className="display block text-15 font-semibold">{bytes(found.bytes)}</span>
+              <span className="block text-12 text-secondary">{count(found.files, "file")}</span>
             </>
           )}
         </span>
       </label>
-      {found?.notes.map((note) => <p key={note} className="mt-1 pl-8">{note}</p>)}
+      {/* Indented to the title: the padding, the checkbox and the gap. */}
+      {found?.notes.map((note) => <p key={note} className="pr-4 pb-1.5 pl-12">{note}</p>)}
       {!isEmpty && (
-        <details className="mt-1 pl-8">
-          <summary className="w-fit text-secondary hover:text-active">Show what is in it</summary>
-          <div className="mt-2 font-mono text-12 wrap-anywhere text-secondary select-text">
-            <p className="font-sans text-tertiary">Folders</p>
-            {found.folders.map((folder) => <p key={folder}>{folder}</p>)}
-            <p className="mt-3 font-sans text-tertiary">
-              {found.files > found.largest.length
-                ? `The ${String(found.largest.length)} largest of ${count(found.files, "file")}`
-                : "Files"}
-            </p>
-            {found.largest.map((file) => (
-              <p key={file.path} className="flex gap-4">
-                <span className="w-16 shrink-0 text-right text-primary">{bytes(file.bytes)}</span>
-                {file.path}
+        <div className="pr-4 pb-1.5 pl-12">
+          <More summary="Show what is in it">
+            <div className="mt-1 mb-1 rounded-control bg-canvas px-3 py-2 font-mono text-12 wrap-anywhere text-secondary select-text">
+              <p className="font-sans text-tertiary">Folders</p>
+              {found.folders.map((folder) => <p key={folder}>{folder}</p>)}
+              <p className="mt-3 font-sans text-tertiary">
+                {found.files > found.largest.length
+                  ? `The ${String(found.largest.length)} largest of ${count(found.files, "file")}`
+                  : "Files"}
               </p>
-            ))}
-          </div>
-        </details>
+              {found.largest.map((file) => (
+                <p key={file.path} className="flex gap-4">
+                  <span className="w-16 shrink-0 text-right text-primary">{bytes(file.bytes)}</span>
+                  {file.path}
+                </p>
+              ))}
+            </div>
+          </More>
+        </div>
       )}
     </div>
   );
@@ -190,15 +199,23 @@ function Row(props: { info: PlaceInfo; found: Found | undefined; selected: boole
 
 function Results({ results, places }: { results: readonly Cleaned[]; places: readonly PlaceInfo[] }) {
   const freed = results.reduce((sum, result) => sum + result.bytes, 0);
+  const box = useRef<HTMLDivElement>(null);
+  // Deleting can end while the list is scrolled down, where this box would go unseen.
+  useEffect(() => {
+    box.current?.scrollIntoView({ block: "nearest" });
+  }, [results]);
   return (
-    <div role="status" className="border-t border-control bg-raised px-page py-4">
-      <p className="font-medium">Deleted {bytes(freed)}</p>
-      {results.map(({ place, files, kept }) => (
-        <p key={place} className="text-secondary">
-          {places.find((info) => info.place === place)?.title}: {count(files, "file")} deleted
-          {kept > 0 && `, ${String(kept)} kept because ${kept === 1 ? "it is" : "they are"} in use or changed`}.
-        </p>
-      ))}
+    <div ref={box} role="status" className="flex gap-3 rounded-group border border-rule bg-panel px-4 py-3">
+      <Icon name="check" className="mt-0.5 size-4 text-good" />
+      <div className="min-w-0 flex-1">
+        <p className="font-semibold">Deleted {bytes(freed)}</p>
+        {results.map(({ place, files, kept }) => (
+          <p key={place} className="text-secondary">
+            {places.find((info) => info.place === place)?.title}: {count(files, "file")} deleted
+            {kept > 0 && `, ${String(kept)} kept because ${kept === 1 ? "it is" : "they are"} in use or changed`}.
+          </p>
+        ))}
+      </div>
     </div>
   );
 }

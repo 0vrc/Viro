@@ -7,12 +7,14 @@ import { count } from "../../lib/words";
 import { Button } from "../../ui/Button";
 import { Check } from "../../ui/Check";
 import { Dialog } from "../../ui/Dialog";
+import { Icon } from "../../ui/Icon";
+import { Empty, Waiting } from "../../ui/Notice";
 import { PageHeader } from "../../ui/Page";
 
 type Result = { kind: "removed" } | { kind: "failed"; message: string };
 
-const COLUMNS =
-  "grid grid-cols-[16px_minmax(0,3fr)_minmax(0,4fr)_minmax(0,5fr)] items-center gap-4 border-b border-rule px-page";
+// Shared by the column names and the rows, so the two line up.
+const COLUMNS = "grid grid-cols-[1rem_minmax(0,3fr)_minmax(0,4fr)_minmax(0,5fr)] items-center gap-4 px-4";
 
 export function AppsPage() {
   const { value, failure, reload } = useReading(ipc.apps);
@@ -40,33 +42,38 @@ export function AppsPage() {
           </Button>
         )}
       </PageHeader>
-      <div className="page-scroll">
+      <div className="page-scroll px-page">
+        {value === null && <Waiting failure={failure} />}
+        {value?.length === 0 && <Empty>None of the apps on VIRO’s list is on this PC.</Empty>}
         {value !== null && value.length > 0 && (
-          <div aria-hidden className={`${COLUMNS} sticky top-0 z-10 h-7 bg-canvas text-12 text-tertiary`}>
-            <span />
-            <span>App</span>
-            <span>What it does</span>
-            <span>What you lose</span>
-          </div>
+          <>
+            {/* The clear side borders stand in for those of the box. */}
+            <div aria-hidden className="sticky top-0 z-10 flex h-9 items-center border-x border-transparent glass-page">
+              <div className={`${COLUMNS} flex-1 text-12 text-secondary`}>
+                <span />
+                <span>App</span>
+                <span>What it does</span>
+                <span>What you lose</span>
+              </div>
+            </div>
+            <div className="divide-y divide-rule overflow-hidden rounded-group border border-rule bg-panel">
+              {value.map((app) => (
+                <label
+                  key={app.family}
+                  className={`${COLUMNS} min-h-row py-1.5 ${selected.has(app.family) ? "bg-selection" : "hover:bg-hover"}`}
+                >
+                  <Check checked={selected.has(app.family)} onChange={(on) => { toggle(app.family, on); }} />
+                  <span className="font-medium">{app.title}</span>
+                  <span className="text-12 text-secondary">{app.detail}</span>
+                  <span>
+                    <span className="sr-only">You lose: </span>
+                    {app.loss}
+                  </span>
+                </label>
+              ))}
+            </div>
+          </>
         )}
-        {value === null && <p className="px-page py-6 text-secondary">{failure ?? "Reading"}</p>}
-        {value?.length === 0 && (
-          <p className="px-page py-8 text-secondary">None of the apps on VIRO’s list is on this PC.</p>
-        )}
-        {value?.map((app) => (
-          <label
-            key={app.family}
-            className={`${COLUMNS} min-h-10 py-1 hover:bg-panel`}
-          >
-            <Check checked={selected.has(app.family)} onChange={(on) => { toggle(app.family, on); }} />
-            <span className="truncate font-medium">{app.title}</span>
-            <span className="text-12 text-secondary">{app.detail}</span>
-            <span className="text-12">
-              <span className="sr-only">You lose: </span>
-              {app.loss}
-            </span>
-          </label>
-        ))}
       </div>
       {removing !== null && (
         <Remove
@@ -111,29 +118,43 @@ function Remove({ apps, onClose }: { apps: InstalledApp[]; onClose: () => void }
           <>
             <p className="flex-1 text-secondary">This cannot be undone.</p>
             <Button disabled={busy} onClick={onClose}>Keep them</Button>
-            <Button kind="primary" disabled={busy} onClick={() => void remove()}>
+            <Button kind="danger" disabled={busy} onClick={() => void remove()}>
               {busy ? "Removing" : `Remove ${count(apps.length, "app")}`}
             </Button>
           </>
         )
       }
     >
-      <ul>
+      <ul className="divide-y divide-rule">
         {apps.map((app) => {
           const result = results[app.family];
           return (
-            <li key={app.family} className="flex items-center gap-4 border-b border-rule py-3 last:border-b-0">
+            <li key={app.family} className="flex min-h-row items-center gap-4 py-2">
               <div className="min-w-0 flex-1">
                 <p className="font-medium">{app.title}</p>
-                <p className="text-secondary">{result?.kind === "failed" ? result.message : `You lose: ${app.loss}`}</p>
+                <p>{result?.kind === "failed" ? result.message : `You lose: ${app.loss}`}</p>
               </div>
+              {result === undefined && busy && (
+                <p className="flex shrink-0 items-center gap-1.5 text-secondary">
+                  <Icon name="history" className="size-3.5" />
+                  Waiting
+                </p>
+              )}
               {result?.kind === "removed" && (
                 <>
-                  <p>Removed</p>
+                  <p className="flex shrink-0 items-center gap-1.5 font-medium text-good">
+                    <Icon name="check" className="size-3.5" />
+                    Removed
+                  </p>
                   <Button kind="quiet" onClick={() => void ipc.openStorePage(app.family)}>Get it back</Button>
                 </>
               )}
-              {result?.kind === "failed" && <p className="font-medium">Not removed</p>}
+              {result?.kind === "failed" && (
+                <p className="flex shrink-0 items-center gap-1.5 font-medium text-danger">
+                  <Icon name="warning" className="size-3.5" />
+                  Not removed
+                </p>
+              )}
             </li>
           );
         })}
