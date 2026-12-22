@@ -225,8 +225,13 @@
   --stretch: 112%;
 }
 
-[data-motion="reduced"] {
+[data-motion="reduced"],
+[data-motion="off"] {
   --shift: 0;
+}
+/* `*` does not reach an open menu, but its time comes from here. */
+[data-motion="off"] {
+  --quick: 0s;
 }
 
 [data-glass="subtle"] {
@@ -242,6 +247,12 @@
   :root:root {
     --glass-alpha: 100%;
     --glass-filter: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  :root:root {
+    --shift: 0;
+    --quick: 0s;
   }
 }
 
