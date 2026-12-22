@@ -58,15 +58,21 @@ describe.each(THEMES)("%s", (theme) => {
       "selected on the page": mix(of("active"), selection, of("canvas")),
       "selected in a group": mix(of("active"), selection, of("panel")),
     };
-    const weak = Object.entries(surfaces).flatMap(([surface, hex]) =>
-      [
-        ...["primary", "secondary", "tertiary", "active", "danger", "warn", "good"].map((name) => [name, 4.5] as const),
-        ["control", 3] as const,
-      ].flatMap(([name, least]) => {
+    const weakOn = (surface: string, hex: string, names: string[], least = 4.5) =>
+      names.flatMap((name) => {
         const ratio = contrast(of(name), hex);
         return ratio >= least ? [] : [`${name} on ${surface} has ${ratio.toFixed(2)}`];
-      }),
-    );
+      });
+    const weak = Object.entries(surfaces).flatMap(([surface, hex]) => [
+      ...weakOn(surface, hex, ["primary", "secondary", "tertiary", "active", "danger", "warn", "good"]),
+      ...weakOn(surface, hex, ["control"], 3),
+    ]);
+    // The current page in the sidebar: its name and number, and its icon.
+    for (const hex of MATERIAL[theme]) {
+      const current = mix(of("active"), selection, hex);
+      weak.push(...weakOn(`the current page over ${hex}`, current, ["primary", "secondary"]));
+      weak.push(...weakOn(`the current page over ${hex}`, current, ["active"], 3));
+    }
     const fills = [["on-accent", "accent"], ["on-accent", "accent-2"], ["on-danger", "danger-fill"]] as const;
     weak.push(...fills.flatMap(([text, fill]) =>
       contrast(of(text), of(fill)) >= 4.5 ? [] : [`${text} on ${fill} has ${contrast(of(text), of(fill)).toFixed(2)}`],

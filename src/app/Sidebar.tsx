@@ -58,7 +58,7 @@ function Link({ page, name, number }: { page: Page; name: string; number?: numbe
       <Icon name={page} className={`size-4 ${current ? "text-active" : ""}`} />
       <span className="min-w-0 flex-1 truncate">{name}</span>
       {number !== undefined && (
-        <span aria-hidden className="text-11 font-normal text-tertiary tabular-nums">{number}</span>
+        <span aria-hidden className={`text-11 font-normal tabular-nums ${current ? "text-secondary" : "text-tertiary"}`}>{number}</span>
       )}
     </button>
   );

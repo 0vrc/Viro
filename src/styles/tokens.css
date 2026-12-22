@@ -343,6 +343,7 @@
   height: var(--control);
   appearance: none;
   background: none;
+  forced-color-adjust: none;
 
   &::-webkit-slider-runnable-track {
     height: 0.25rem;
@@ -523,6 +524,10 @@
 
     [aria-pressed="false"] {
       border-color: Canvas !important;
+    }
+
+    [aria-current="page"] {
+      border: 1px solid Highlight;
     }
   }
 

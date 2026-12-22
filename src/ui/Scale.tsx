@@ -117,7 +117,7 @@ export function Mark({ current, wanted }: { current: boolean; wanted: boolean })
 
 export function DefaultPointer({ down = false }: { down?: boolean }) {
   return (
-    <svg viewBox="0 0 8 6" className={`h-1.5 w-2 fill-secondary ${down ? "rotate-180" : ""}`}>
+    <svg aria-hidden viewBox="0 0 8 6" className={`h-1.5 w-2 fill-secondary ${down ? "rotate-180" : ""}`}>
       <path d="M4 0 8 6H0Z" />
     </svg>
   );
@@ -125,7 +125,7 @@ export function DefaultPointer({ down = false }: { down?: boolean }) {
 
 export function BeforeRing() {
   return (
-    <svg viewBox="0 0 6 6" className="size-1.5 fill-none stroke-secondary">
+    <svg aria-hidden viewBox="0 0 6 6" className="size-1.5 fill-none stroke-secondary">
       <circle cx="3" cy="3" r="2.4" strokeWidth="1.2" />
     </svg>
   );

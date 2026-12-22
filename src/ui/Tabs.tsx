@@ -22,9 +22,9 @@ export function Tabs<T extends string | null>({ label, tabs, current, onPick }: 
               : "border-transparent text-secondary hover:bg-control/15 hover:text-primary"
           }`}
         >
-          {name}
+          {name}{" "}
           {number !== undefined && (
-            <span className="pl-1.5 text-11 font-normal text-tertiary tabular-nums">{number}</span>
+            <span className="pl-1 text-11 font-normal text-tertiary tabular-nums">{number}</span>
           )}
         </button>
       ))}
