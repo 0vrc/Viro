@@ -2,6 +2,7 @@
 
 use std::fs;
 use std::path::PathBuf;
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex, MutexGuard};
 
 use serde::{Deserialize, Serialize};
@@ -77,7 +78,19 @@ pub fn show(app: &AppHandle) {
     });
 }
 
+/// A double click on the icon, or on VIRO itself, asks for a window twice. The
+/// second one does nothing while the first is still being made.
 pub fn open(app: &AppHandle) -> tauri::Result<()> {
+    static OPENING: AtomicBool = AtomicBool::new(false);
+    if OPENING.swap(true, Ordering::AcqRel) {
+        return Ok(());
+    }
+    let opened = build(app);
+    OPENING.store(false, Ordering::Release);
+    opened
+}
+
+fn build(app: &AppHandle) -> tauri::Result<()> {
     let glass = windows_build() >= FIRST_BUILD_WITH_MICA;
     let look = saved(app);
     app.manage(Mutex::new(look));
