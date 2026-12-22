@@ -53,21 +53,19 @@ export function TweaksPage() {
   );
 
   return (
-    <div className="@container relative flex min-h-0 flex-1">
-      <div className="flex min-w-0 flex-1 flex-col">
-        <PageHeader
-          title={tab === null ? "All tweaks" : TAB[tab].name}
-          note={tab === null ? "Everything VIRO can change. Nothing is written before you review it, and every change can be undone." : TAB[tab].note}
-        >
-          {tab !== null && <WindowsTool tab={tab} />}
-          <Search tab={tab} />
-        </PageHeader>
-        <Categories tab={tab} />
-        <Toolbar visible={visible} />
-        <div
-          onKeyDown={walk}
-          className="@container page-scroll"
-        >
+    <div className="@container relative flex min-h-0 flex-1 flex-col">
+      <PageHeader
+        title={tab === null ? "All tweaks" : TAB[tab].name}
+        note={tab === null ? "Everything VIRO can change. Nothing is written before you review it, and every change can be undone." : TAB[tab].note}
+      >
+        {tab !== null && <WindowsTool tab={tab} />}
+        <Search tab={tab} />
+      </PageHeader>
+      <Categories tab={tab} />
+      <Toolbar visible={visible} />
+      {/* The details take their room from the list alone, so the row that opened them stays where it is. */}
+      <div className="flex min-h-0 flex-1">
+        <div onKeyDown={walk} className="@container min-w-0 page-scroll">
           {groups.map(([name, tweaks]) => (
             <section key={name} aria-label={name} className="pb-2">
               <h2 className="sticky top-0 z-10 flex h-9 items-center gap-2 px-page glass-page font-semibold">
@@ -82,8 +80,8 @@ export function TweaksPage() {
           {tweaks !== undefined && groups.length === 0 && <NothingFound />}
           {hidden > 0 && <Hidden number={hidden} />}
         </div>
+        {selected !== undefined && <Inspector tweak={selected} />}
       </div>
-      {selected !== undefined && <Inspector tweak={selected} />}
     </div>
   );
 }
