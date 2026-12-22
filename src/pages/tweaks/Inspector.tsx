@@ -7,6 +7,7 @@ import { currentChoice, isSuggested, note } from "../../lib/tweaks";
 import { IMPACT, RESTART, RISK, TIER } from "../../lib/words";
 import { Button } from "../../ui/Button";
 import { Icon } from "../../ui/Icon";
+import { Path } from "../../ui/Path";
 import { TierMark } from "../../ui/TierMark";
 import { TweakScale } from "./TweakRow";
 
@@ -120,7 +121,7 @@ export function Inspector({ tweak }: { tweak: ListedTweak }) {
           <div className="divide-y divide-rule rounded-group border border-rule bg-canvas px-3 font-mono text-12">
             {state.settings.map((setting) => (
               <p key={setting.location} className="py-2 wrap-anywhere text-secondary">
-                {setting.location}
+                <Path>{setting.location}</Path>
                 <span className="block text-primary">{setting.value}</span>
               </p>
             ))}

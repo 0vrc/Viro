@@ -14,6 +14,7 @@ import { Check } from "../ui/Check";
 import { Dialog } from "../ui/Dialog";
 import { Icon } from "../ui/Icon";
 import { Problem } from "../ui/Notice";
+import { Path } from "../ui/Path";
 
 type Step =
   | { kind: "loading" }
@@ -213,7 +214,7 @@ function Change(props: { review: Review; result: Applied | undefined; waiting: b
       {result !== undefined && !isVerified(result) && <Problem>{problem(result)}</Problem>}
       {review.lines.map((line) => (
         <div key={line.location} className="mt-1.5 font-mono select-text">
-          <p className="text-11 leading-4 wrap-anywhere text-tertiary">{line.location}</p>
+          <p className="text-11 leading-4 wrap-anywhere text-tertiary"><Path>{line.location}</Path></p>
           <p className="text-12 leading-5 wrap-anywhere">
             <span className="text-secondary">{line.before}</span>
             <span aria-label="becomes" className="px-2 text-tertiary">→</span>

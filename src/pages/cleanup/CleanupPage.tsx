@@ -15,6 +15,7 @@ import { Group, More } from "../../ui/Group";
 import { Icon } from "../../ui/Icon";
 import { Alert, Waiting } from "../../ui/Notice";
 import { PageHeader } from "../../ui/Page";
+import { Path } from "../../ui/Path";
 
 type Scan = Partial<Record<Place, Found>>;
 
@@ -177,7 +178,7 @@ function Row(props: { info: PlaceInfo; found: Found | undefined; selected: boole
           <More summary="Show what is in it">
             <div className="mt-1 mb-1 rounded-control bg-canvas px-3 py-2 font-mono text-12 wrap-anywhere text-secondary select-text">
               <p className="font-sans text-tertiary">Folders</p>
-              {found.folders.map((folder) => <p key={folder}>{folder}</p>)}
+              {found.folders.map((folder) => <p key={folder}><Path>{folder}</Path></p>)}
               <p className="mt-3 font-sans text-tertiary">
                 {found.files > found.largest.length
                   ? `The ${String(found.largest.length)} largest of ${count(found.files, "file")}`
@@ -186,7 +187,7 @@ function Row(props: { info: PlaceInfo; found: Found | undefined; selected: boole
               {found.largest.map((file) => (
                 <p key={file.path} className="flex gap-4">
                   <span className="w-16 shrink-0 text-right text-primary">{bytes(file.bytes)}</span>
-                  {file.path}
+                  <Path>{file.path}</Path>
                 </p>
               ))}
             </div>

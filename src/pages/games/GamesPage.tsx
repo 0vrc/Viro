@@ -11,6 +11,7 @@ import { Group, StagedMark } from "../../ui/Group";
 import { Icon } from "../../ui/Icon";
 import { Alert, Empty, Waiting } from "../../ui/Notice";
 import { PageHeader } from "../../ui/Page";
+import { Path } from "../../ui/Path";
 import { Scale } from "../../ui/Scale";
 
 const SETTING: Record<GameSetting, { title: string; choices: { id: string; label: string }[]; windowsDefault: string }> = {
@@ -122,7 +123,7 @@ function Row({ game, showsCard }: { game: Game; showsCard: boolean }) {
         ) : (
           <p className="flex items-start gap-1.5 font-mono text-11 leading-4 text-warn" title={game.program}>
             <Icon name="warning" className="mt-px size-3.5" />
-            <span className="line-clamp-2 min-w-0 wrap-anywhere">{`No longer here: ${game.program}`}</span>
+            <span className="line-clamp-2 min-w-0 wrap-anywhere">No longer here: <Path>{game.program}</Path></span>
           </p>
         )}
       </div>

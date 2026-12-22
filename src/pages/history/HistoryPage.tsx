@@ -9,6 +9,7 @@ import { Arrow } from "../../ui/Group";
 import { Icon, type IconName } from "../../ui/Icon";
 import { Alert, Empty, Waiting } from "../../ui/Notice";
 import { PageHeader } from "../../ui/Page";
+import { Path } from "../../ui/Path";
 
 export function HistoryPage() {
   const history = useStore((store) => store.history);
@@ -80,7 +81,7 @@ function Row({ entry }: { entry: Entry }) {
         <div className="grid gap-2 pt-1 pr-4 pb-3 pl-17 font-mono text-12 select-text">
           {entry.lines.map((line) => (
             <div key={line.location}>
-              <p className="wrap-anywhere text-11 text-tertiary">{line.location}</p>
+              <p className="wrap-anywhere text-11 text-tertiary"><Path>{line.location}</Path></p>
               <p className="wrap-anywhere">
                 <span className="text-secondary">{line.before}</span>
                 <span aria-label="became" className="px-2 text-tertiary">→</span>
