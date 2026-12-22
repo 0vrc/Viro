@@ -58,6 +58,11 @@ jobs:
           VIRO_DISPOSABLE_MACHINE: 1
         run: cargo test -p viro-windows --test memory -- --ignored --nocapture
 
+      - name: Clean memory from a normal account on this disposable machine
+        env:
+          VIRO_DISPOSABLE_MACHINE: 1
+        run: cargo test -p viro-worker --test memory_task
+
       - run: ./scripts/release.ps1
 
       - name: Install and uninstall on this disposable machine

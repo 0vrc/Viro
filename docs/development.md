@@ -40,11 +40,11 @@ cargo run -p viro-windows --example lists    # startup items, games, apps, clean
 | `npm run lint` and `npm run build` | Interface types and style |
 | `cargo test -p viro-windows --test round_trip -- --ignored --nocapture` | **Changes the machine.** Applies and undoes every tweak for real. |
 | `cargo test -p viro-windows --test memory -- --ignored --nocapture` | **Changes the machine.** Cleans every part of memory for real. |
-| `cargo test -p viro-worker --test memory_task` | **Changes the machine.** Tests the scheduled task that cleans memory. |
+| `cargo test -p viro-worker --test memory_task` | **Changes the machine.** Makes the scheduled task and shows that a normal account can clean memory with it and do nothing else. |
 | `tests/installer.ps1` | **Changes the machine.** Installs and removes both installers. |
 
-Run the last four only on a virtual machine or in CI. The round trip needs
-`VIRO_DISPOSABLE_MACHINE=1`, and the installer test needs
+Run the last four only on a virtual machine or in CI. The first three of them do
+nothing without `VIRO_DISPOSABLE_MACHINE=1`, and the installer test needs
 `-ThisIsADisposableMachine`.
 
 The unit tests use a fake system that can stop at any step. They prove that an

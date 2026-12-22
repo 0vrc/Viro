@@ -10,5 +10,10 @@ publish.workspace = true
 viro-core.workspace = true
 viro-windows.workspace = true
 
+# The scheduled task starts this program itself, so it reads its own arguments.
+[[test]]
+name = "memory_task"
+harness = false
+
 [lints]
 workspace = true
