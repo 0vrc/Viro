@@ -68,9 +68,9 @@ export function Register({ tweaks, states }: { tweaks: readonly ListedTweak[]; s
                 key={tweak.id}
                 onPointerEnter={() => { setOver(tweak); }}
                 onClick={() => { reveal(tweak.id); }}
-                className="group flex h-12 min-w-0 flex-1 flex-col items-center justify-end rounded-t-mark hover:bg-control/20"
+                className="group flex h-11 min-w-0 flex-1 flex-col items-center justify-end rounded-t-mark pt-0.5 hover:bg-control/20"
               >
-                {suggested && <span className="mb-1"><DefaultPointer down /></span>}
+                {suggested && <span className="mb-auto"><DefaultPointer down /></span>}
                 <Bar standing={standing} delay={group * 30 + index * 3} />
               </div>
             ))}
