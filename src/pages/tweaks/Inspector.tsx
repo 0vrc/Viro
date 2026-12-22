@@ -69,10 +69,7 @@ export function Inspector({ tweak }: { tweak: ListedTweak }) {
       )}
       <p className="px-5 pt-2 text-secondary">{tweak.effect}</p>
       {now !== null && <p className="px-5 pt-2 font-medium text-warn">{now}</p>}
-      {/* A scale takes the whole width, because its longest labels need it. */}
-      <div className={`mt-5 mb-1 ${state?.current.kind === "choice" ? "" : "px-5"}`}>
-        <TweakScale tweak={tweak} place="details" />
-      </div>
+      <div className="mt-5 mb-1"><TweakScale tweak={tweak} place="details" /></div>
 
       {(suggestion !== null || changed !== null) && (
         <div className="flex flex-wrap gap-2 px-5 pt-3">

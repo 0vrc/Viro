@@ -29,7 +29,7 @@ export const TweakRow = memo(function TweakRow({ tweak }: { tweak: ListedTweak }
     <div
       ref={row}
       {...{ [ROW]: "" }}
-      className={`lazy-row relative grid grid-cols-[minmax(9rem,1fr)_minmax(12rem,20rem)] items-center gap-5 px-4 py-1 transition-colors @min-[54rem]:grid-cols-[minmax(0,5fr)_minmax(0,6fr)_20rem] ${
+      className={`lazy-row relative grid grid-cols-[minmax(9rem,1fr)_minmax(12rem,20rem)] items-center gap-5 px-4 py-1 transition-colors @min-[54rem]:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_20rem] ${
         isSelected ? "bg-selection" : "hover:bg-hover"
       }`}
     >
@@ -45,7 +45,7 @@ export const TweakRow = memo(function TweakRow({ tweak }: { tweak: ListedTweak }
       >
         <TierMark tier={tweak.tier} />
         <span className="min-w-0">
-          <span className="block truncate leading-[18px] font-medium">{tweak.title}</span>
+          <span className="block truncate leading-[18px] font-medium @min-[54rem]:text-balance">{tweak.title}</span>
           <span aria-hidden className="block truncate text-12 leading-4 text-secondary @min-[54rem]:hidden">
             <Effect tweak={tweak} state={state} />
           </span>
@@ -56,7 +56,7 @@ export const TweakRow = memo(function TweakRow({ tweak }: { tweak: ListedTweak }
           )}
         </span>
       </button>
-      <p className="line-clamp-2 hidden text-12 leading-4 text-secondary @min-[54rem]:[display:-webkit-box]">
+      <p className="hidden text-12 leading-4 text-secondary @min-[54rem]:block">
         <Effect tweak={tweak} state={state} />
       </p>
       <div className="relative z-[1] min-w-0"><TweakScale tweak={tweak} place="row" /></div>
@@ -74,21 +74,23 @@ export function TweakScale({ tweak, place }: { tweak: Tweak; place: "row" | "det
   const wanted = useStore((store) => wantedChoice(store.staged, tweak.id, state));
   const pick = useStore((store) => store.pick);
 
+  const isRow = place === "row";
   if (state === undefined) {
-    return <p className="text-tertiary">Reading</p>;
+    return <p className={`text-tertiary ${isRow ? "" : "px-5"}`}>Reading</p>;
   }
   if (state.current.kind === "unavailable") {
     const { reason } = state.current;
     return (
-      <p title={reason} className={`text-12 wrap-break-word text-tertiary ${place === "row" ? "line-clamp-2" : ""}`}>
+      <p title={reason} className={`text-12 wrap-break-word text-tertiary ${isRow ? "line-clamp-2" : "px-5"}`}>
         {reason}
       </p>
     );
   }
+  // In the details the scale takes the whole width, because its longest labels need it.
   return (
-    <div className="flex items-start gap-3">
+    <div className={isRow ? "flex items-start gap-3" : "grid gap-1.5"}>
       {state.current.kind === "custom" && (
-        <div className="flex w-14 shrink-0 flex-col items-center text-12">
+        <div className={`flex items-center text-12 ${isRow ? "w-14 shrink-0 flex-col" : "flex-row-reverse justify-center gap-2"}`}>
           <span className={`leading-4 ${wanted === null ? "font-medium text-primary" : "text-tertiary"}`}>
             Custom
           </span>
