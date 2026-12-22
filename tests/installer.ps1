@@ -72,8 +72,11 @@ function Test-Entries {
 
 # Starts VIRO, lets it make both entries, and closes its window to the tray.
 function Start-InTray {
-    $env:WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS = '--remote-debugging-port=9222'
-    try { $viro = Start-Viro } finally { Remove-Item Env:\WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS }
+    # GitHub runs this elevated, and there WebView2 ignores the environment variable.
+    $policy = 'HKLM:\Software\Policies\Microsoft\Edge\WebView2\AdditionalBrowserArguments'
+    $null = New-Item $policy -Force
+    $null = New-ItemProperty $policy -Name viro.exe -Value '--remote-debugging-port=9222' -Force
+    $viro = Start-Viro
     node (Join-Path $PSScriptRoot 'installed.mjs')
     if ($LASTEXITCODE -ne 0) { throw 'VIRO did not do what tests/installed.mjs asked.' }
     Test-Entries
