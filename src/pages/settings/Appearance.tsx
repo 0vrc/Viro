@@ -143,11 +143,11 @@ function Segments<T extends string>({ attribute, ...props }: Omit<PicksProps<T>,
   return (
     <Picks {...props} className="rounded-control bg-control/15 p-0.5">
       {(id) => (
-        <span
-          {...(attribute === undefined ? {} : { [attribute]: id })}
-          className="flex h-[calc(var(--control)-0.25rem)] items-center rounded-[0.3125rem] border border-transparent px-3 font-sans text-secondary group-hover:text-primary group-has-checked:border-rule-strong group-has-checked:bg-raised group-has-checked:font-medium group-has-checked:text-primary group-has-checked:shadow-control"
-        >
-          {props.names[id]}
+        <span className="block h-[calc(var(--control)-0.25rem)] rounded-[0.3125rem] border border-transparent px-3 leading-[calc(var(--control)-0.25rem-2px)] text-secondary group-hover:text-primary group-has-checked:border-rule-strong group-has-checked:bg-raised group-has-checked:font-medium group-has-checked:text-primary group-has-checked:shadow-control">
+          {/* The names of the fonts share one baseline, because the line around them has the font in use. */}
+          <span {...(attribute === undefined ? {} : { [attribute]: id })} className="font-sans leading-none">
+            {props.names[id]}
+          </span>
         </span>
       )}
     </Picks>
