@@ -19,6 +19,7 @@ export type Page =
   | "startup"
   | "apps"
   | "cleanup"
+  | "memory"
   | "system"
   | "measure"
   | "history"

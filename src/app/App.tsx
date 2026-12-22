@@ -1,11 +1,13 @@
 import { useEffect } from "react";
 import { flushSync } from "react-dom";
+import { ipc } from "../lib/ipc";
 import { useStore } from "../lib/store";
 import { AppsPage } from "../pages/apps/AppsPage";
 import { CleanupPage } from "../pages/cleanup/CleanupPage";
 import { GamesPage } from "../pages/games/GamesPage";
 import { HistoryPage } from "../pages/history/HistoryPage";
 import { MeasurePage } from "../pages/measure/MeasurePage";
+import { MemoryPage } from "../pages/memory/MemoryPage";
 import { OverviewPage } from "../pages/overview/OverviewPage";
 import { ProfilesPage } from "../pages/profiles/ProfilesPage";
 import { SettingsPage } from "../pages/settings/SettingsPage";
@@ -30,6 +32,7 @@ const PAGES = {
   startup: StartupPage,
   apps: AppsPage,
   cleanup: CleanupPage,
+  memory: MemoryPage,
   system: SystemPage,
   measure: MeasurePage,
   history: HistoryPage,
@@ -44,7 +47,13 @@ export default function App() {
   const dryRun = useStore((store) => store.info?.dryRun === true);
   const reviewing = useStore((store) => store.reviewing);
   const page = useStore((store) => store.page);
+  const holds = useStore((store) => Object.keys(store.staged).length > 0);
   const Current = PAGES[page];
+
+  // Closing to the tray then only hides the window, so staged changes stay.
+  useEffect(() => {
+    void ipc.holdWindow(holds);
+  }, [holds]);
 
   useEffect(() => {
     void load();

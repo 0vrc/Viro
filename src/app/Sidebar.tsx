@@ -9,7 +9,7 @@ const GROUPS: { title: string; pages: [Page, string][] }[] = [
     pages: [["tweaks", "All"], ...TABS.map((tab): [Page, string] => [tab, TAB[tab].name])],
   },
   { title: "Play", pages: [["profiles", "Profiles"], ["games", "Games"], ["measure", "Measure"]] },
-  { title: "Maintain", pages: [["startup", "Startup"], ["apps", "Apps"], ["cleanup", "Cleanup"]] },
+  { title: "Maintain", pages: [["startup", "Startup"], ["apps", "Apps"], ["cleanup", "Cleanup"], ["memory", "Memory"]] },
   { title: "This PC", pages: [["system", "System"], ["history", "History"]] },
 ];
 
