@@ -1,4 +1,4 @@
-import { type ReactNode, useEffect, useRef } from "react";
+import { type ReactNode, useLayoutEffect, useRef } from "react";
 
 interface Props {
   title: string;
@@ -12,12 +12,15 @@ interface Props {
 export function Dialog({ title, onClose, children, footer }: Props) {
   const dialog = useRef<HTMLDialogElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
-  useEffect(() => {
-    dialog.current?.showModal();
+  useLayoutEffect(() => {
+    const box = dialog.current;
+    box?.showModal();
     // The browser would focus the first button, so a key that is still held
     // down could press it.
-    const first = dialog.current?.querySelector<HTMLElement>("input[type=text]");
+    const first = box?.querySelector<HTMLElement>("input[type=text]");
     (first ?? heading.current)?.focus();
+    // Closing gives the focus back. Only removing the dialog would lose it.
+    return () => { box?.close(); };
   }, []);
 
   return (

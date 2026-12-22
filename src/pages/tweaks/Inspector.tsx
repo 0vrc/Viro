@@ -1,4 +1,4 @@
-import { type ReactNode, useEffect } from "react";
+import { type ReactNode, useEffect, useLayoutEffect, useRef } from "react";
 import type { Evidence } from "../../lib/generated/Evidence";
 import type { ListedTweak } from "../../lib/generated/ListedTweak";
 import { ipc } from "../../lib/ipc";
@@ -17,6 +17,24 @@ export function Inspector({ tweak }: { tweak: ListedTweak }) {
   const pick = useStore((store) => store.pick);
   const review = useStore((store) => store.review);
   const label = (id: string | null) => tweak.choices.find((choice) => choice.id === id)?.label;
+  const pane = useRef<HTMLElement>(null);
+  const heading = useRef<HTMLHeadingElement>(null);
+
+  // The whole list lies between a row and its details. Opened with a key, the
+  // details take the focus, and they give it back when they close.
+  useLayoutEffect(() => {
+    const row = document.activeElement;
+    const box = pane.current;
+    if (!(row instanceof HTMLElement) || !row.matches(":focus-visible")) {
+      return;
+    }
+    heading.current?.focus();
+    return () => {
+      if (box?.contains(document.activeElement)) {
+        row.focus();
+      }
+    };
+  }, [tweak.id]);
 
   useEffect(() => {
     const close = (event: KeyboardEvent) => {
@@ -33,11 +51,12 @@ export function Inspector({ tweak }: { tweak: ListedTweak }) {
   const suggestion = isSuggested(tweak, state) && !isStaged ? tweak.recommended : null;
   return (
     <aside
+      ref={pane}
       aria-label="Details"
       className="w-[21rem] shrink-0 animate-aside overflow-y-auto border-l border-rule bg-panel pb-[calc(var(--page)+var(--tray,0rem))] select-text @max-[60rem]:absolute @max-[60rem]:inset-y-3 @max-[60rem]:right-3 @max-[60rem]:z-20 @max-[60rem]:rounded-sheet @max-[60rem]:border @max-[60rem]:border-rule-strong @max-[60rem]:glass @max-[60rem]:shadow-float"
     >
       <div className="flex items-start gap-3 px-5 pt-5">
-        <h2 className="display flex-1 text-20 leading-6 font-semibold">{tweak.title}</h2>
+        <h2 ref={heading} tabIndex={-1} className="display flex-1 text-20 leading-6 font-semibold outline-none">{tweak.title}</h2>
         <Button kind="quiet" aria-label="Close details" onClick={() => { select(null); }} className="-mt-0.5 -mr-2 w-control px-0!">
           <Icon name="close" />
         </Button>
