@@ -16,6 +16,11 @@ Windows 11 Pro build 26300, unless a line says otherwise.
 | 8. Measure | Yes | Identical runs give no change, a halved frame rate is found | A real game |
 | 9. Release 1.0 | Partly | Licences, keyboard, high contrast | Signing |
 
+## Redesign
+
+A redesign of the interface is under way on the branch `redesign`. `docs/redesign.md` tracks it,
+with the checklist of every feature and the measured baseline.
+
 ## Tested for real
 
 On 18 December 2026 VIRO ran in a virtual machine with Windows 10 Home 22H2, build
