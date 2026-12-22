@@ -160,10 +160,10 @@ part that Windows does not know switches itself off.
 
 ## Without a window
 
-VIRO has an icon next to the clock for as long as it runs. With closing to the
-tray on, closing the window frees the page and its memory, and VIRO keeps running.
-With staged changes or running work, the window only hides. Minimising to the tray
-also only hides it.
+VIRO has an icon in the tray, next to the clock, for as long as it runs. With closing
+to the tray on, closing the window frees the page and its memory, and VIRO keeps
+running. With staged changes or running work, the window only hides, and **Exit** asks
+first. Minimising to the tray also only hides it.
 
 The shortcut and the schedule run in the Rust process, so they need no window. The
 schedule's thread sleeps while the limit and the interval are both off.
