@@ -38,7 +38,9 @@ export function Inspector({ tweak }: { tweak: ListedTweak }) {
 
   useEffect(() => {
     const close = (event: KeyboardEvent) => {
-      const free = !event.defaultPrevented && document.querySelector("dialog") === null;
+      // An open menu closes first, and the key comes from the choice in it.
+      const isMenu = event.target instanceof HTMLOptionElement;
+      const free = !event.defaultPrevented && !isMenu && document.querySelector("dialog") === null;
       if (event.key === "Escape" && free) {
         select(null);
       }
