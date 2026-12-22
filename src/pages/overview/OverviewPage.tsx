@@ -32,9 +32,11 @@ export function OverviewPage() {
           {isRead && <Next />}
           {value && value.findings.length > 0 && <Findings findings={value.findings} />}
         </div>
-        <Group title="Hardware">
-          <Readings readings={value ? hardware(value.report) : PENDING} />
-        </Group>
+        {(value !== null || failure === null) && (
+          <Group title="Hardware">
+            <Readings readings={value ? hardware(value.report) : PENDING} />
+          </Group>
+        )}
       </div>
     </div>
   );

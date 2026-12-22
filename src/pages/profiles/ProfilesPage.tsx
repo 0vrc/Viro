@@ -136,9 +136,21 @@ function Save({ catalog, onClose }: { catalog: Catalog; onClose: () => void }) {
   const title = name.trim();
   const replaces = own.some((profile) => profile.name === title);
   return (
-    <Dialog title="Save current settings" onClose={onClose}>
+    <Dialog
+      title="Save current settings"
+      onClose={onClose}
+      footer={
+        <>
+          <Button className="ml-auto" onClick={onClose}>Cancel</Button>
+          <Button type="submit" form="save-profile" kind="primary" disabled={title === "" || choices.length === 0}>
+            {replaces ? "Replace profile" : "Save profile"}
+          </Button>
+        </>
+      }
+    >
       <form
-        className="py-4"
+        id="save-profile"
+        className="py-1"
         onSubmit={(event) => {
           event.preventDefault();
           saveProfile({ name: title, choices });
@@ -160,12 +172,6 @@ function Save({ catalog, onClose }: { catalog: Catalog; onClose: () => void }) {
             className="mt-1 block w-full"
           />
         </label>
-        <div className="mt-4 flex justify-end gap-2">
-          <Button onClick={onClose}>Cancel</Button>
-          <Button type="submit" kind="primary" disabled={title === "" || choices.length === 0}>
-            {replaces ? "Replace profile" : "Save profile"}
-          </Button>
-        </div>
       </form>
     </Dialog>
   );
