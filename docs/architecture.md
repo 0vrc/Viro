@@ -124,7 +124,8 @@ something to blur.
    can open.
 2. It starts `viro.exe worker` with the Windows elevation prompt.
 3. It accepts the connection only from the process it just started.
-4. The worker checks that the pipe belongs to the same program file.
+4. The worker checks that the pipe belongs to the same program file. It compares the
+   paths and never opens the other file, which could be on another computer.
 5. Each message is a four-byte length and then JSON, up to 1 MiB.
 
 The pipe is synchronous, so Windows runs one operation on it at a time. The

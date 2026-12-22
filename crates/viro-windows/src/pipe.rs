@@ -5,6 +5,7 @@
 
 use std::fs::File;
 use std::os::windows::io::{AsRawHandle, FromRawHandle, OwnedHandle};
+use std::path::Path;
 use std::thread;
 use std::time::{Duration, Instant};
 
@@ -13,8 +14,9 @@ use windows::Win32::Foundation::{
     ERROR_PIPE_CONNECTED, ERROR_PIPE_LISTENING, GENERIC_READ, GENERIC_WRITE, HANDLE,
 };
 use windows::Win32::Storage::FileSystem::{
-    CreateFileW, FILE_FLAG_FIRST_PIPE_INSTANCE, FILE_SHARE_NONE, OPEN_EXISTING, PIPE_ACCESS_DUPLEX,
-    SECURITY_ANONYMOUS, SECURITY_SQOS_PRESENT,
+    CreateFileW, FILE_FLAG_FIRST_PIPE_INSTANCE, FILE_SHARE_NONE, GetLongPathNameW,
+    GetShortPathNameW, OPEN_EXISTING, PIPE_ACCESS_DUPLEX, SECURITY_ANONYMOUS,
+    SECURITY_SQOS_PRESENT,
 };
 use windows::Win32::System::Com::CoCreateGuid;
 use windows::Win32::System::Pipes::{
@@ -136,18 +138,31 @@ pub fn connect(id: &str) -> Result<File> {
     let mut server = 0;
     // SAFETY: the pipe is open and `server` receives the result.
     unsafe { GetNamedPipeServerProcessId(handle, &mut server) }.context("identify VIRO")?;
-    let own_path = std::env::current_exe().map_err(|error| unavailable(&error.to_string()))?;
-    if !same_file(&Process::open(server)?.image_path()?, &own_path) {
+    if !is_this_program(&Process::open(server)?.image_path()?)? {
         return Err(unavailable("a different program asked for access"));
     }
     Ok(file)
 }
 
-fn same_file(left: &std::path::Path, right: &std::path::Path) -> bool {
-    match (left.canonicalize(), right.canonicalize()) {
-        (Ok(left), Ok(right)) => left == right,
-        _ => false,
-    }
+/// `other` is only compared and never opened. It can name a file on another
+/// computer, which would then see this process sign in with its rights.
+fn is_this_program(other: &Path) -> Result<bool> {
+    let own = Process::open(std::process::id())?.image_path()?;
+    let own = HSTRING::from(own.as_path());
+    let (mut long, mut short) = (vec![0; 32_768], vec![0; 32_768]);
+    // Windows reports a path as someone typed it, such as C:\PROGRA~1.
+    // SAFETY: the path and both buffers outlive the calls.
+    let lengths = unsafe {
+        [
+            GetLongPathNameW(&own, Some(&mut long)),
+            GetShortPathNameW(&own, Some(&mut short)),
+        ]
+    };
+    let other = other.to_string_lossy().to_lowercase();
+    Ok([long, short].iter().zip(lengths).any(|(name, length)| {
+        name.get(..length as usize)
+            .is_some_and(|name| String::from_utf16_lossy(name).to_lowercase() == other)
+    }))
 }
 
 fn pipe_path(id: &str) -> String {
@@ -157,5 +172,19 @@ fn pipe_path(id: &str) -> String {
 fn unavailable(reason: &str) -> ViroError {
     ViroError::WorkerUnavailable {
         reason: reason.to_owned(),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn only_the_file_of_this_program_passes() {
+        let own = std::env::current_exe().unwrap();
+        let shouted = own.to_string_lossy().to_uppercase();
+        assert_eq!(is_this_program(&own), Ok(true));
+        assert_eq!(is_this_program(Path::new(&shouted)), Ok(true));
+        assert_eq!(is_this_program(&own.with_file_name("other.exe")), Ok(false));
     }
 }
