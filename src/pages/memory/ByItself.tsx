@@ -1,3 +1,4 @@
+import { useRef } from "react";
 import type { MemoryView } from "../../lib/generated/MemoryView";
 import type { OwnEntry } from "../../lib/generated/OwnEntry";
 import { minutes, steps, useMemory } from "../../lib/memory";
@@ -14,16 +15,17 @@ const INTERVALS = [5, 10, 15, 30, 45, 60, 120, 180, 240, 360, 720, 1440];
 export function ByItself({ view, task }: { view: MemoryView; task: OwnEntry | undefined }) {
   const change = useMemory((memory) => memory.change);
   const allow = useMemory((memory) => memory.allow);
+  const permission = useRef<HTMLDivElement>(null);
   const { settings } = view;
   const on = settings.atLimit || settings.atInterval;
   const freezing = settings.areas.every((area) => view.areas.find((info) => info.area === area)?.freezes);
   return (
     <Group
       title="Clean by itself"
-      note={'VIRO has to be running, so see "Close to the tray" in Settings. Nothing runs while a full screen game or program is in front. After any clean, the limit waits five minutes, and until use has been below it once.'}
+      note={'VIRO has to be running, so see "Close to the tray" in Settings. Nothing runs while a full screen game or program is in front. After any clean, the limit waits at least five minutes, and until use has dropped back to it.'}
     >
       {on && !view.allowed && (
-        <div role="status" className="flex items-center gap-3 bg-warn/12 px-4 py-2.5">
+        <div ref={permission} role="status" className="flex items-center gap-3 bg-warn/12 px-4 py-2.5">
           <Icon name="warning" className="size-4 text-warn" />
           <p className="min-w-0 flex-1">
             <span className="block font-medium">VIRO needs permission first.</span>
@@ -31,7 +33,19 @@ export function ByItself({ view, task }: { view: MemoryView; task: OwnEntry | un
               Until then nothing is cleaned by itself. Windows asks once, and it lasts until VIRO closes.
             </span>
           </p>
-          <Button onClick={() => void allow()}>Give permission</Button>
+          <Button
+            onClick={() => {
+              // The button goes away with its row, so the focus moves to the first switch.
+              const group = permission.current?.parentElement;
+              void allow().then(() => {
+                if (document.activeElement === document.body) {
+                  group?.querySelector<HTMLElement>("[role=switch]")?.focus();
+                }
+              });
+            }}
+          >
+            Give permission
+          </Button>
         </div>
       )}
       {on && freezing && (
@@ -39,7 +53,7 @@ export function ByItself({ view, task }: { view: MemoryView; task: OwnEntry | un
           <Icon name="warning" className="size-4 text-warn" />
           {settings.areas.length === 0
             ? "Nothing would be cleaned, because nothing is selected."
-            : "Nothing would be cleaned. Every selected area runs only when you ask."}
+            : "Nothing would be cleaned. Every selected part runs only when you ask."}
         </p>
       )}
       <Switch
@@ -59,7 +73,7 @@ export function ByItself({ view, task }: { view: MemoryView; task: OwnEntry | un
       </Switch>
       <Switch
         title="At regular intervals"
-        detail="Cleans whether memory is short or not. Each time, what was cleared has to be read again."
+        detail="Cleans whether memory is short or not. Each time, what was cleaned has to be read again."
         checked={settings.atInterval}
         onChange={(atInterval) => void change({ atInterval })}
       >
@@ -76,7 +90,7 @@ export function ByItself({ view, task }: { view: MemoryView; task: OwnEntry | un
         <OwnRow
           entry={task}
           title="Clean memory without a prompt"
-          note="One Windows prompt creates a scheduled task that runs VIRO's memory cleaning as SYSTEM. The task can do nothing else, UAC stays as it is, and undo removes it."
+          note="One Windows prompt creates a scheduled task that runs VIRO's memory cleaning as SYSTEM. It can do nothing else, and UAC stays as it is. Anyone who is signed in to this PC can then start a clean. Undo removes the task."
         />
       )}
     </Group>

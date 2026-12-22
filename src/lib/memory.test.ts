@@ -59,6 +59,13 @@ test("a refused change returns to what VIRO has, and the next one still arrives"
   expect(memory.useMemory.getState().view?.settings.limit).toBe(85);
   await second;
   expect(fake.has).toEqual({ ...START, notify: true });
+  expect(memory.useMemory.getState().problem?.change).toEqual({ limit: 20 });
+});
+
+test("a change does not bring back a part that VIRO switched off since", async () => {
+  fake.has = { ...START, areas: [] };
+  await memory.useMemory.getState().change({ notify: true });
+  expect(fake.has).toEqual({ ...START, areas: [], notify: true });
 });
 
 test("the four parts add up to the total, and none is below zero", () => {

@@ -80,14 +80,15 @@ export function SettingsPage() {
 }
 
 function WithoutWindow() {
-  const { view, unread, problem, read, change } = useMemory();
+  const { view, unread, problem, read, change, forget } = useMemory();
   const revision = useStore((store) => store.revision);
   const own = useReading(ipc.ownEntries, revision);
   useEffect(() => {
     void read();
   }, [read, revision]);
+  useEffect(() => forget, [forget]);
   const startup = own.value?.find(({ entry }) => entry === "startup");
-  const failure = unread ?? own.failure ?? (problem?.change.shortcut === undefined ? problem?.reason : undefined);
+  const failure = unread ?? own.failure ?? problem?.reason;
   return (
     <Group title="Without the window">
       {failure !== undefined && <div className="px-4"><Problem>{failure}</Problem></div>}
@@ -101,20 +102,20 @@ function WithoutWindow() {
       {view !== null && (
         <>
           <Switch
-            title="Start next to the clock"
-            detail="When Windows starts VIRO, no window opens. You open it from its icon next to the clock."
+            title="Start in the tray"
+            detail="When Windows starts VIRO, no window opens. You open it from its icon in the tray, next to the clock."
             checked={view.settings.startInTray}
             onChange={(startInTray) => void change({ startInTray })}
           />
           <Switch
             title="Close to the tray"
-            detail="Closing the window keeps VIRO running next to the clock and frees the memory of the page. With staged changes or a running job the window only hides. Exit VIRO from its icon."
+            detail="Closing the window keeps VIRO running in the tray and frees the memory of the page. With staged changes or a running job the window only hides. Exit VIRO from its icon."
             checked={view.settings.closeToTray}
             onChange={(closeToTray) => void change({ closeToTray })}
           />
           <Switch
             title="Minimise to the tray"
-            detail="A minimised window leaves the taskbar. You open it again from the icon next to the clock."
+            detail="A minimised window leaves the taskbar. You open it again from its icon in the tray."
             checked={view.settings.minimiseToTray}
             onChange={(minimiseToTray) => void change({ minimiseToTray })}
           />

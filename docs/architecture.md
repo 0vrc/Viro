@@ -134,7 +134,7 @@ would block every reply.
 
 ## Cleaning memory
 
-1. The button, the icon next to the clock, the shortcut or the schedule calls
+1. The button, the icon in the tray, the shortcut or the schedule calls
    `Background::clean` in `src-tauri/src/background.rs`. Only one clean runs at a
    time.
 2. It takes the ticked parts. A clean that nobody asked for at that moment leaves

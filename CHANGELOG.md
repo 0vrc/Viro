@@ -13,8 +13,8 @@ versions follow [Semantic Versioning](https://semver.org).
 - A Memory page that cleans memory when you ask. A limit, an interval and a
   shortcut can clean too. They are off until you switch them on. Cleaning changes
   no setting, and VIRO does not promise that it makes anything faster.
-- An icon next to the clock. VIRO can close and minimise to it, and start with
-  Windows.
+- An icon in the tray, next to the clock. VIRO can close and minimise to the tray,
+  and start with Windows.
 - A scheduled task that cleans memory without a Windows prompt, for VIRO in
   Program Files. It is off until you switch it on, and it can be undone.
 

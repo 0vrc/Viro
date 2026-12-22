@@ -49,7 +49,7 @@ not promise that cleaning makes anything faster.
 - The limit (85%), the interval (15 minutes), the shortcut (Ctrl + F1),
   notifications, starting with Windows, and closing or minimising to the tray are
   all off until you switch them on.
-- VIRO has an icon next to the clock for as long as it runs.
+- VIRO has an icon in the tray, next to the clock, for as long as it runs.
 - Cleaning needs administrator access. Windows asks once each time you run VIRO.
   VIRO in Program Files can make a scheduled task instead, and then there is no
   prompt. [Security](SECURITY.md) says what that task can do.

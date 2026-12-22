@@ -4,6 +4,7 @@ import type { AreaInfo } from "../../lib/generated/AreaInfo";
 import type { MemoryClean } from "../../lib/generated/MemoryClean";
 import type { MemoryUse } from "../../lib/generated/MemoryUse";
 import type { Trigger } from "../../lib/generated/Trigger";
+import { nothingCleaned, percent } from "../../lib/memory";
 import { bytes, when } from "../../lib/words";
 import { Button } from "../../ui/Button";
 import { Group } from "../../ui/Group";
@@ -11,7 +12,7 @@ import { Icon } from "../../ui/Icon";
 
 const STARTED: Record<Trigger, [by: string, short: string]> = {
   button: ["the button", "Button"],
-  tray: ["the icon next to the clock", "Tray icon"],
+  tray: ["the tray icon", "Tray icon"],
   shortcut: ["the shortcut", "Shortcut"],
   limit: ["the limit", "Limit"],
   interval: ["the interval", "Interval"],
@@ -25,9 +26,6 @@ const FIGURES: [name: string, of: (memory: MemoryUse) => number][] = [
 ];
 
 const SHOWN = 10;
-
-const percent = ({ total, available }: MemoryUse) =>
-  `${String(Math.floor((Math.max(0, total - available) * 100) / Math.max(1, total)))}%`;
 
 function difference(before: number, after: number): string {
   return after === before ? "No change" : `${after > before ? "+" : "-"}${bytes(Math.abs(after - before))}`;
@@ -48,7 +46,7 @@ function Failures({ clean, areas }: { clean: MemoryClean; areas: readonly AreaIn
 
 export function LastClean({ clean, areas }: { clean: MemoryClean; areas: readonly AreaInfo[] }) {
   const { before, after } = clean;
-  const nothing = clean.areas.every(({ problem }) => problem !== null);
+  const nothing = nothingCleaned(clean);
   return (
     <Group title="Last clean" note={`${when(clean.at)}. Started by ${STARTED[clean.trigger][0]}.`}>
       <table className="w-full table-fixed text-left tabular-nums select-text">
@@ -100,12 +98,16 @@ export function PastCleans({ cleans, areas }: { cleans: readonly MemoryClean[]; 
                   <time dateTime={new Date(clean.at).toISOString()}>{when(clean.at)}</time>
                   <span className="text-secondary">{STARTED[clean.trigger][1]}</span>
                   <span>
+                    <span className="sr-only">In use: </span>
                     {percent(clean.before)}
-                    <span aria-label="to" className="px-1.5 text-tertiary">→</span>
+                    <span aria-hidden className="px-1.5 text-tertiary">→</span>
+                    <span className="sr-only"> to </span>
                     {percent(clean.after)}
                   </span>
                   <span className="text-right">
-                    {more > 0 ? `${bytes(more)} more available` : more < 0 ? `${bytes(-more)} less available` : "No change"}
+                    {nothingCleaned(clean)
+                      ? "Not cleaned"
+                      : more > 0 ? `${bytes(more)} more available` : more < 0 ? `${bytes(-more)} less available` : "No change"}
                   </span>
                 </div>
                 <Failures clean={clean} areas={areas} />

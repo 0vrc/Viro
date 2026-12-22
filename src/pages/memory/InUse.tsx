@@ -1,5 +1,5 @@
 import type { MemoryUse } from "../../lib/generated/MemoryUse";
-import { parts } from "../../lib/memory";
+import { parts, percent } from "../../lib/memory";
 import { bytes } from "../../lib/words";
 import { Group } from "../../ui/Group";
 
@@ -33,7 +33,7 @@ export function InUse({ memory, limit }: { memory: MemoryUse; limit: number | nu
         <div className="flex flex-wrap items-end gap-x-8 gap-y-3">
           <p className="mr-auto">
             <span className="display text-28 leading-8 font-semibold tabular-nums">
-              {Math.floor((used * 100) / Math.max(1, memory.total))}%
+              {percent(memory)}
             </span>{" "}
             <span className="text-secondary">in use</span>
           </p>
@@ -64,7 +64,7 @@ export function InUse({ memory, limit }: { memory: MemoryUse; limit: number | nu
             </span>
           )}
         </div>
-        {limit !== null && <p className="sr-only">VIRO cleans when more than {limit}% is in use.</p>}
+        {limit !== null && <p className="sr-only">The limit is {limit}%.</p>}
         <dl className="mt-3 grid grid-cols-2 gap-x-5 gap-y-3 @min-[40rem]:grid-cols-4">
           {PARTS.map(({ part, name, note, fill }) => (
             <div key={part}>

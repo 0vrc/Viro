@@ -20,7 +20,8 @@ None of it leaves your PC. The uninstaller keeps the history, so a later install
 still undo changes. Delete the two `VIRO` folders to remove it.
 
 To remove the memory choices and the list of cleans, close VIRO with **Exit** on
-its icon next to the clock. Then delete `memory.json` and `memory-cleans.json`.
+its icon in the tray, next to the clock. Then delete `memory.json` and
+`memory-cleans.json`.
 
 ## When something goes over the network
 

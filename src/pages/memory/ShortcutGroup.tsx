@@ -44,7 +44,7 @@ export function ShortcutGroup({ view }: { view: MemoryView }) {
     <Group title="Shortcut">
       <Switch
         title="Clean with a shortcut"
-        detail="The keys start a clean from any program. While this is on, other programs do not get them."
+        detail="The keys start a clean from any program, and other programs no longer get them. If Windows has to ask for permission, its prompt opens on top of a game too."
         checked={useShortcut}
         onChange={(useShortcut) => void change({ useShortcut })}
       />
@@ -61,7 +61,7 @@ export function ShortcutGroup({ view }: { view: MemoryView }) {
           </Button>
         </Row>
         <p role="status" className="sr-only">
-          {listening ? "Listening. Press the new keys. Escape cancels." : `The keys are ${keys}.`}
+          {listening ? "Listening." : `The keys are ${keys}.`}
         </p>
         {(problem?.change.shortcut !== undefined || (useShortcut && view.shortcutProblem !== null)) && (
           <div className="px-4">

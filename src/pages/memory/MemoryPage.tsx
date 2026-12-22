@@ -1,8 +1,8 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { describeError } from "../../lib/errors";
 import type { MemoryNow } from "../../lib/generated/MemoryNow";
 import { ipc } from "../../lib/ipc";
-import { useMemory } from "../../lib/memory";
+import { nothingCleaned, percent, useMemory } from "../../lib/memory";
 import { useStore } from "../../lib/store";
 import { useReading } from "../../lib/useReading";
 import { Button } from "../../ui/Button";
@@ -17,11 +17,12 @@ import { InUse } from "./InUse";
 import { ShortcutGroup } from "./ShortcutGroup";
 
 export function MemoryPage() {
-  const { view, unread, problem, busy, read, change, clean } = useMemory();
+  const { view, unread, problem, busy, read, change, clean, forget } = useMemory();
   const revision = useStore((store) => store.revision);
   const own = useReading(ipc.ownEntries, revision);
   const [now, setNow] = useState<MemoryNow | null>(null);
   const [failure, setFailure] = useState<string | null>(null);
+  const [opened] = useState(() => Date.now());
 
   // Starts again when a clean ends, so the bar does not wait two seconds.
   useEffect(() => {
@@ -54,41 +55,51 @@ export function MemoryPage() {
   useEffect(() => {
     void read();
   }, [read, revision, now?.revision]);
+  useEffect(() => forget, [forget]);
 
   const cleaning = busy || now?.cleaning === true;
-  const nothing = view?.settings.areas.length === 0;
-  // A disabled button loses the focus, so it gets it back.
+  // The button is disabled during a clean and loses the focus, so it gets it back.
   const button = useRef<HTMLButtonElement>(null);
   const focused = useRef(false);
-  useEffect(() => {
-    if (!cleaning && focused.current) {
-      focused.current = false;
-      if (document.activeElement === document.body) {
-        button.current?.focus();
-      }
+  useLayoutEffect(() => {
+    if (cleaning) {
+      focused.current = document.activeElement === button.current;
+    } else if (focused.current && document.activeElement === document.body) {
+      button.current?.focus();
     }
   }, [cleaning]);
 
-  const alert = unread ?? failure ?? (problem?.change.shortcut === undefined ? problem?.reason : undefined);
+  const nothing = view?.settings.areas.length === 0;
+  const hint = nothing
+    ? "Select what to clean first."
+    : view?.allowed === false ? "Windows will ask for permission." : null;
+  const last = view?.cleans[0];
+  let news = "";
+  if (cleaning) {
+    news = "Cleaning memory.";
+  } else if (last !== undefined && last.at > opened) {
+    news = nothingCleaned(last)
+      ? "Nothing was cleaned."
+      : `${percent(last.after)} of the memory is in use now. It was ${percent(last.before)}.`;
+  }
+  const alert =
+    unread ?? failure ?? own.failure ?? (problem?.change.shortcut === undefined ? problem?.reason : undefined);
   return (
     <>
       {view !== null && alert !== undefined && <Alert>{alert}</Alert>}
       <PageHeader
         title="Memory"
-        note="Windows fills free memory with files it may need again, and gives it up as soon as a program asks. Cleaning gives it back at once. It rarely makes a PC faster, and what was cleared has to be read again."
+        note="Windows uses spare memory for files it may need again, and empties it as soon as a program needs the room. Cleaning empties it now. That rarely makes a PC faster, and what was cleaned has to be read again."
       >
-        {nothing && <p id="memory-why" className="text-secondary">Select what to clean first.</p>}
-        <p role="status" className="sr-only">{cleaning ? "Cleaning memory." : ""}</p>
+        {hint !== null && <p id="memory-hint" className="text-secondary">{hint}</p>}
+        <p role="status" className="sr-only">{news}</p>
         <Button
           ref={button}
           kind="primary"
           className="min-w-32"
-          aria-describedby={nothing ? "memory-why" : undefined}
+          aria-describedby={hint === null ? undefined : "memory-hint"}
           disabled={view === null || cleaning || nothing}
-          onClick={() => {
-            focused.current = true;
-            void clean();
-          }}
+          onClick={() => void clean()}
         >
           {cleaning ? "Cleaning" : "Clean memory"}
         </Button>

@@ -35,7 +35,7 @@ export function Areas({ view }: { view: MemoryView }) {
               {freezes && (
                 <span className="block text-12 text-secondary">Runs only when you ask, never by itself.</span>
               )}
-              {refused && (
+              {refused && !checked && (
                 <span className="flex items-start gap-1.5 text-12 text-warn">
                   <Icon name="warning" className="mt-0.5 size-3.5" />
                   <span className="min-w-0 wrap-break-word">

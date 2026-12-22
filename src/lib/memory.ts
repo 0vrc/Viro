@@ -1,5 +1,6 @@
 import { create } from "zustand";
 import { describeError } from "./errors";
+import type { MemoryClean } from "./generated/MemoryClean";
 import type { MemorySettings } from "./generated/MemorySettings";
 import type { MemoryUse } from "./generated/MemoryUse";
 import type { MemoryView } from "./generated/MemoryView";
@@ -21,6 +22,8 @@ interface Memory {
   change: (change: Change) => Promise<void>;
   clean: () => Promise<void>;
   allow: () => Promise<void>;
+  /** A page that closes takes its problem with it. */
+  forget: () => void;
 }
 
 /** What VIRO last said it has. */
@@ -71,8 +74,11 @@ export const useMemory = create<Memory>((set, get) => {
     read: () => inTurn(fetch),
     change: (change) => {
       waiting.push(change);
+      set({ problem: null });
       show();
       return inTurn(async () => {
+        // A clean may have switched a part off since.
+        await fetch();
         if (saved === null) {
           return;
         }
@@ -82,7 +88,6 @@ export const useMemory = create<Memory>((set, get) => {
           await ipc.setMemorySettings(settings);
           saved = settings;
           waiting.shift();
-          set({ problem: null });
           show();
         } catch (error) {
           waiting.shift();
@@ -97,8 +102,18 @@ export const useMemory = create<Memory>((set, get) => {
       set({ busy: false });
     },
     allow: () => act(ipc.allowMemory),
+    forget: () => { set({ problem: null }); },
   };
 });
+
+/** The share that is in use. */
+export function percent({ total, available }: MemoryUse): string {
+  return `${String(Math.floor((Math.max(0, total - available) * 100) / Math.max(1, total)))}%`;
+}
+
+export function nothingCleaned({ areas }: MemoryClean): boolean {
+  return areas.every(({ problem }) => problem !== null);
+}
 
 /** The four parts of the memory, which add up to the total. */
 export function parts({ total, available, standby, modified }: MemoryUse) {
