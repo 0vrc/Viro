@@ -33,8 +33,8 @@ memory and nothing else.
   `SeIncreaseQuotaPrivilege` and `SeProfileSingleProcessPrivilege`.
 - The process works only for the program that is its own file. Started by
   anything else, it ends without cleaning.
-- VIRO makes the task only when it sits in Program Files, in a folder that a
-  normal program cannot write to.
+- VIRO makes the task only when it sits in Program Files and no normal program
+  can change its file or its folder.
 - Switching the task on or off is a change like any other, with a review, a place
   in History and an undo. Uninstalling VIRO removes the task, also when you keep
   your other changes.

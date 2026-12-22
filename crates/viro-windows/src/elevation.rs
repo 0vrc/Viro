@@ -1,10 +1,13 @@
 use std::ffi::c_void;
-use std::os::windows::io::{FromRawHandle, OwnedHandle};
+use std::os::windows::io::{AsRawHandle, FromRawHandle, OwnedHandle};
 use std::path::Path;
 
 use viro_core::error::{Result, ViroError};
 use windows::Win32::Foundation::{ERROR_CANCELLED, HANDLE};
-use windows::Win32::Security::{GetTokenInformation, TOKEN_ELEVATION, TOKEN_QUERY, TokenElevation};
+use windows::Win32::Security::{
+    CreateRestrictedToken, GetTokenInformation, ImpersonateLoggedOnUser, LUA_TOKEN, RevertToSelf,
+    TOKEN_DUPLICATE, TOKEN_ELEVATION, TOKEN_QUERY, TokenElevation,
+};
 use windows::Win32::System::Threading::{GetCurrentProcess, OpenProcessToken};
 use windows::Win32::UI::Shell::{
     SEE_MASK_NOASYNC, SEE_MASK_NOCLOSEPROCESS, SHELLEXECUTEINFOW, ShellExecuteExW,
@@ -36,6 +39,37 @@ pub fn is_elevated() -> Result<bool> {
     }
     .context("read this process's access level")?;
     Ok(elevation.TokenIsElevated != 0)
+}
+
+/// Runs `work` on this thread with the access of a program that is not running
+/// as administrator.
+pub fn without_elevation<T>(work: impl FnOnce() -> T) -> Result<T> {
+    const ACTION: &str = "act without administrator access";
+    let (mut own, mut limited) = (HANDLE::default(), HANDLE::default());
+    // SAFETY: the pseudo handle is always valid and `own` receives the result.
+    unsafe { OpenProcessToken(GetCurrentProcess(), TOKEN_DUPLICATE | TOKEN_QUERY, &mut own) }
+        .context(ACTION)?;
+    // SAFETY: OpenProcessToken succeeded, and nothing else closes this handle.
+    let own = unsafe { OwnedHandle::from_raw_handle(own.0) };
+    let own = HANDLE(own.as_raw_handle());
+    // SAFETY: the token is open and `limited` receives the result.
+    unsafe { CreateRestrictedToken(own, LUA_TOKEN, None, None, None, &mut limited) }
+        .context(ACTION)?;
+    // SAFETY: CreateRestrictedToken succeeded, and nothing else closes this handle.
+    let limited = unsafe { OwnedHandle::from_raw_handle(limited.0) };
+    // SAFETY: the token is open, and Windows keeps its own copy.
+    unsafe { ImpersonateLoggedOnUser(HANDLE(limited.as_raw_handle())) }.context(ACTION)?;
+
+    struct Return;
+    impl Drop for Return {
+        fn drop(&mut self) {
+            // SAFETY: takes no input. A failure leaves this thread with less
+            // access, never with more.
+            let _ = unsafe { RevertToSelf() };
+        }
+    }
+    let _return = Return;
+    Ok(work())
 }
 
 /// Starts a program as administrator. Windows shows the UAC prompt, and this

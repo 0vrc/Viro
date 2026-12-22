@@ -2,6 +2,7 @@
 //! neither can be made to start another one.
 
 use std::fs::OpenOptions;
+use std::io::ErrorKind;
 use std::os::windows::fs::OpenOptionsExt;
 use std::path::{Path, PathBuf};
 
@@ -10,7 +11,9 @@ use viro_core::mode::STARTUP;
 use viro_core::own::Own;
 use viro_core::resource::{Hive, Reading, Value};
 use viro_core::startup::{StartupItem, StartupSource};
-use windows::Win32::Storage::FileSystem::{FILE_ADD_FILE, FILE_FLAG_BACKUP_SEMANTICS};
+use windows::Win32::Storage::FileSystem::{
+    FILE_APPEND_DATA, FILE_FLAG_BACKUP_SEMANTICS, FILE_WRITE_DATA, WRITE_DAC,
+};
 use windows::Win32::System::TaskScheduler::{
     IExecAction, IRegisteredTask, TASK_CREATE, TASK_LOGON_SERVICE_ACCOUNT, TASK_LOGON_TYPE,
 };
@@ -21,7 +24,7 @@ use windows::core::{BSTR, Interface};
 use super::{Windows, registry, task};
 use crate::Context;
 use crate::com::Apartment;
-use crate::elevation::is_elevated;
+use crate::elevation::without_elevation;
 use crate::storage::known_folder;
 
 const NAME: &str = "VIRO";
@@ -129,25 +132,31 @@ fn starts_with_windows(program: &Path) -> Result<bool> {
     )
 }
 
-/// Only administrators can change files in Program Files. Anywhere else, another
-/// program could put itself in VIRO's place and be started as SYSTEM.
+/// Program Files is closed to normal programs, but a file that was moved there
+/// keeps its old permissions, and some programs open their folder to everyone.
+/// Then another program could put itself in VIRO's place and run as SYSTEM.
 fn is_installed(program: &Path) -> bool {
-    let Some(folder) = program.parent() else {
-        return false;
-    };
-    known_folder(&FOLDERID_ProgramFiles).is_ok_and(|all| folder.starts_with(all))
-        // Some programs open their folder there to everyone. An administrator
-        // can write to all of them, so only a normal process can tell.
-        && (is_elevated().unwrap_or(false) || !can_add_files(folder))
+    known_folder(&FOLDERID_ProgramFiles).is_ok_and(|all| {
+        let mut paths = program
+            .ancestors()
+            .take_while(|path| path.starts_with(&all));
+        program.starts_with(&all) && without_elevation(|| paths.all(is_closed)).unwrap_or(false)
+    })
 }
 
-/// Asks Windows for the right to add a file, and adds none.
-fn can_add_files(folder: &Path) -> bool {
-    OpenOptions::new()
-        .access_mode(FILE_ADD_FILE.0)
-        .custom_flags(FILE_FLAG_BACKUP_SEMANTICS.0)
-        .open(folder)
-        .is_ok()
+/// Asks Windows for the right to change a file or a folder, and changes nothing.
+/// Any answer but "denied" is a yes. A program that runs is "in use", for example.
+fn is_closed(path: &Path) -> bool {
+    // On a folder, the first two are the rights to add files and folders.
+    [FILE_WRITE_DATA, FILE_APPEND_DATA, WRITE_DAC]
+        .iter()
+        .all(|right| {
+            OpenOptions::new()
+                .access_mode(right.0)
+                .custom_flags(FILE_FLAG_BACKUP_SEMANTICS.0)
+                .open(path)
+                .is_err_and(|error| error.kind() == ErrorKind::PermissionDenied)
+        })
 }
 
 /// True for the task VIRO makes. Only an administrator can register one with a
@@ -241,13 +250,19 @@ fn task_definition(program: &Path) -> String {
 mod tests {
     use super::*;
 
+    /// On GitHub this runs as administrator, who can write to all of them.
     #[test]
-    fn only_a_closed_folder_in_program_files_counts_as_installed() {
-        let folder = known_folder(&FOLDERID_ProgramFiles).unwrap();
-        assert!(is_installed(&folder.join(r"Common Files\viro.exe")));
-        assert!(!is_installed(Path::new(r"C:\Windows\viro.exe")));
-        assert!(!is_installed(&program().unwrap()));
-        assert!(can_add_files(&std::env::temp_dir()));
+    fn only_a_program_that_nobody_can_replace_counts_as_installed() {
+        let all = known_folder(&FOLDERID_ProgramFiles).unwrap();
+        assert!(is_installed(&all.join(r"Internet Explorer\iexplore.exe")));
+        assert!(!is_installed(Path::new(r"C:\Windows\explorer.exe")));
+        assert!(!is_installed(&all.join("missing.exe")));
+
+        let mine = std::env::temp_dir().join(format!("viro-own-{}.exe", std::process::id()));
+        std::fs::write(&mine, "").unwrap();
+        let closed = without_elevation(|| (is_closed(&mine), is_closed(&std::env::temp_dir())));
+        std::fs::remove_file(&mine).unwrap();
+        assert_eq!(closed, Ok((false, false)));
     }
 
     /// This test runs from the build folder, which any program can write to.
