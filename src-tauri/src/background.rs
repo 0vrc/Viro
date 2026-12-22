@@ -213,7 +213,9 @@ impl Background {
     pub fn clean_soon(self: &Arc<Self>, trigger: Trigger) {
         let background = Arc::clone(self);
         thread::spawn(move || {
-            if let Err(error) = background.clean(trigger) {
+            if let Err(error) = background.clean(trigger)
+                && background.settings().notify
+            {
                 (background.notify)(&format!("Memory was not cleaned. {error}."));
             }
         });
