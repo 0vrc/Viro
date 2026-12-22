@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Removes what VIRO made for itself, so that nothing starts a program that is
+     gone. An update keeps it. The other changes stay: the person undoes them in
+     VIRO, or from a command line, before uninstalling. -->
+<Wix xmlns="http://schemas.microsoft.com/wix/2006/wi">
+  <Fragment>
+    <!-- Empty. Referring to it is what puts this fragment in the installer. -->
+    <ComponentGroup Id="ViroOwnEntries" />
+
+    <!-- "Path" is the program in Tauri's template. SYSTEM can remove the task. -->
+    <CustomAction Id="ViroRemoveTask" FileKey="Path" ExeCommand="restore --own"
+                  Execute="deferred" Impersonate="no" Return="ignore" />
+    <!-- The start entry belongs to the person who uninstalls. -->
+    <CustomAction Id="ViroRemoveStart" FileKey="Path" ExeCommand="restore --own"
+                  Execute="deferred" Impersonate="yes" Return="ignore" />
+
+    <InstallExecuteSequence>
+      <Custom Action="ViroRemoveTask" Before="ViroRemoveStart">REMOVE="ALL" AND NOT UPGRADINGPRODUCTCODE</Custom>
+      <Custom Action="ViroRemoveStart" Before="RemoveFiles">REMOVE="ALL" AND NOT UPGRADINGPRODUCTCODE</Custom>
+    </InstallExecuteSequence>
+  </Fragment>
+</Wix>

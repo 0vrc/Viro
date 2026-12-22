@@ -60,7 +60,9 @@
       },
       "wix": {
         "bannerPath": "./windows/msi-banner.bmp",
-        "dialogImagePath": "./windows/msi-dialog.bmp"
+        "dialogImagePath": "./windows/msi-dialog.bmp",
+        "fragmentPaths": ["./windows/own-entries.wxs"],
+        "componentGroupRefs": ["ViroOwnEntries"]
       }
     }
   }
