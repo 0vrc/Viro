@@ -1,6 +1,10 @@
 use viro_core::error::{Result, ViroError};
 use viro_core::tweak::Tab;
-use windows::Win32::UI::Shell::{FOLDERID_System, FOLDERID_Windows, ShellExecuteW};
+use windows::Win32::UI::Shell::{
+    FOLDERID_System, FOLDERID_Windows, QUERY_USER_NOTIFICATION_STATE, QUNS_BUSY,
+    QUNS_PRESENTATION_MODE, QUNS_RUNNING_D3D_FULL_SCREEN, SHQueryUserNotificationState,
+    ShellExecuteW,
+};
 use windows::Win32::UI::WindowsAndMessaging::SW_SHOWNORMAL;
 use windows::core::{HRESULT, HSTRING, PCWSTR, w};
 
@@ -70,5 +74,34 @@ fn execute(target: &HSTRING) -> windows::core::Result<()> {
 
 /// A game or another program covers the whole screen.
 pub fn is_full_screen() -> bool {
-    false
+    // SAFETY: takes no pointers from here and returns a plain value.
+    unsafe { SHQueryUserNotificationState() }.is_ok_and(covers_screen)
+}
+
+fn covers_screen(state: QUERY_USER_NOTIFICATION_STATE) -> bool {
+    // QUNS_APP only says that a Store app is running, in a window or not.
+    matches!(
+        state,
+        QUNS_BUSY | QUNS_RUNNING_D3D_FULL_SCREEN | QUNS_PRESENTATION_MODE
+    )
+}
+
+#[cfg(test)]
+mod tests {
+    use windows::Win32::UI::Shell::{
+        QUNS_ACCEPTS_NOTIFICATIONS, QUNS_APP, QUNS_NOT_PRESENT, QUNS_QUIET_TIME,
+    };
+
+    use super::*;
+
+    #[test]
+    fn only_full_screen_and_presentations_cover_the_screen() {
+        assert!(covers_screen(QUNS_BUSY));
+        assert!(covers_screen(QUNS_RUNNING_D3D_FULL_SCREEN));
+        assert!(covers_screen(QUNS_PRESENTATION_MODE));
+        assert!(!covers_screen(QUNS_NOT_PRESENT));
+        assert!(!covers_screen(QUNS_ACCEPTS_NOTIFICATIONS));
+        assert!(!covers_screen(QUNS_QUIET_TIME));
+        assert!(!covers_screen(QUNS_APP));
+    }
 }
