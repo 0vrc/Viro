@@ -82,7 +82,7 @@ function Row({ entry }: { entry: StartupEntry }) {
     }
   };
   return (
-    <div className="lazy-row relative grid min-h-row grid-cols-[minmax(0,1fr)_11rem] items-center gap-6 px-4 py-1.5 transition-colors hover:bg-hover">
+    <div className="lazy-row relative grid grid-cols-[minmax(0,1fr)_11rem] items-center gap-6 px-4 py-1.5 transition-colors hover:bg-hover">
       {staged !== undefined && <StagedMark />}
       <div className="min-w-0 select-text">
         <p className="truncate leading-[18px] font-medium" title={entry.title}>{entry.title}</p>

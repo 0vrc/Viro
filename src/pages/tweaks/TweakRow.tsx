@@ -29,7 +29,7 @@ export const TweakRow = memo(function TweakRow({ tweak }: { tweak: ListedTweak }
     <div
       ref={row}
       {...{ [ROW]: "" }}
-      className={`lazy-row relative grid min-h-row grid-cols-[minmax(9rem,1fr)_minmax(12rem,20rem)] items-center gap-5 px-4 py-1 transition-colors @min-[54rem]:grid-cols-[minmax(0,5fr)_minmax(0,6fr)_20rem] ${
+      className={`lazy-row relative grid grid-cols-[minmax(9rem,1fr)_minmax(12rem,20rem)] items-center gap-5 px-4 py-1 transition-colors @min-[54rem]:grid-cols-[minmax(0,5fr)_minmax(0,6fr)_20rem] ${
         isSelected ? "bg-selection" : "hover:bg-hover"
       }`}
     >

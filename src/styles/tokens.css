@@ -377,10 +377,12 @@
   outline-offset: -2px;
 }
 
-/* Long lists skip the work for rows that are out of sight. */
+/* Long lists skip the work for rows that are out of sight. Such a row counts
+   with its least height, so the scroll bar has the right length. */
 @utility lazy-row {
   content-visibility: auto;
-  contain-intrinsic-size: auto var(--row);
+  contain-intrinsic-size: auto 0px;
+  min-height: var(--row);
 }
 
 @layer base {
@@ -534,6 +536,10 @@
   [data-motion="off"] * {
     animation: none !important;
     transition: none !important;
+  }
+
+  [data-motion="reduced"] * {
+    transition-property: background-color, border-color, color, box-shadow, opacity !important;
   }
 
   :focus-visible {

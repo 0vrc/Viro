@@ -113,7 +113,7 @@ function Row({ game, showsCard }: { game: Game; showsCard: boolean }) {
   const isStaged = useStore((store) => game.settings.some(({ subject }) => subject in store.staged));
   const settings = game.settings.filter(({ setting }) => setting !== "graphics" || showsCard);
   return (
-    <div className={`lazy-row relative min-h-row py-1.5 transition-colors hover:bg-hover ${COLUMNS}`}>
+    <div className={`lazy-row relative py-1.5 transition-colors hover:bg-hover ${COLUMNS}`}>
       {isStaged && <StagedMark />}
       <div className="min-w-0 flex-1 select-text">
         <p className="truncate leading-[18px] font-medium" title={game.name}>{game.name}</p>
