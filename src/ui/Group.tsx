@@ -11,7 +11,6 @@ interface GroupProps {
   children: ReactNode;
 }
 
-/** Rows that belong together, in one box with a hairline between them. */
 export function Group({ label, title, note, action, className = "", children }: GroupProps) {
   return (
     <section aria-label={label} className={`min-w-0 ${className}`}>
@@ -36,7 +35,6 @@ interface RowProps {
   children?: ReactNode;
 }
 
-/** One thing in a group, and what to know about it. */
 export function Row({ title, note, children }: RowProps) {
   return (
     <div className="flex min-h-row items-center gap-5 px-4 py-2.5">
@@ -61,7 +59,6 @@ export function Arrow() {
   );
 }
 
-/** More about the same thing, for those who want it. */
 export function More({ summary, children }: { summary: ReactNode; children: ReactNode }) {
   return (
     <details className="group">

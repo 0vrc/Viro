@@ -64,7 +64,6 @@ export const TweakRow = memo(function TweakRow({ tweak }: { tweak: ListedTweak }
   );
 });
 
-/** What the tweak does, unless there is something to know about it right now. */
 function Effect({ tweak, state }: { tweak: Tweak; state: TweakState | undefined }) {
   const now = note(state);
   return now === null ? tweak.effect : <span className="text-warn">{now}</span>;

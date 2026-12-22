@@ -153,7 +153,6 @@ const BODY = [
   "[&_tr:last-child_td:first-child]:rounded-bl-group [&_tr:last-child_td:last-child]:rounded-br-group",
 ].join(" ");
 
-/** A reading in words, with a bar that shows the same number. */
 function Level({ share, children }: { share: number; children: ReactNode }) {
   return (
     <div className="px-4 py-3">

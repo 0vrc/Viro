@@ -1,7 +1,6 @@
 import { Icon } from "../../ui/Icon";
 import type { Reading } from "./hardware";
 
-/** What was read from this PC, one line for each thing. */
 export function Readings({ readings }: { readings: readonly Reading[] }) {
   return (
     <dl className="divide-y divide-rule select-text">

@@ -25,7 +25,6 @@ const MOTION: Names<"motion"> = { full: "Full", reduced: "Reduced", off: "Off" }
 const DENSITY: Names<"density"> = { compact: "Compact", comfortable: "Comfortable", spacious: "Spacious" };
 const FONT: Names<"font"> = { inter: "Inter", segoe: "Segoe UI", archivo: "Archivo" };
 
-/** How VIRO itself looks. Nothing here changes Windows. */
 export function Appearance() {
   const look = useAppearance();
   const { change, reset } = look;
@@ -155,7 +154,6 @@ function Segments<T extends string>({ attribute, ...props }: Omit<PicksProps<T>,
   );
 }
 
-/** A small window in the colours of a theme. */
 function Preview({ theme }: { theme: Look["theme"] }) {
   return (
     <span className="block w-24 text-center text-12 text-secondary group-has-checked:font-medium group-has-checked:text-primary">

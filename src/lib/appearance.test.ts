@@ -8,7 +8,6 @@ vi.stubGlobal("window", {
   },
 });
 
-/** Starts VIRO again with what is saved. */
 async function restart() {
   vi.resetModules();
   const { useAppearance } = await import("./appearance");

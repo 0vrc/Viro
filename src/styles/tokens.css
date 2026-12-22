@@ -318,7 +318,6 @@
   forced-color-adjust: none;
 }
 
-/* The last click before something is gone for good. */
 @utility danger-fill {
   background: var(--c-danger-fill);
   color: var(--c-on-danger);

@@ -29,7 +29,6 @@ import type { WindowsPage } from "./generated/WindowsPage";
 /** Every call the interface can make to the backend. */
 export const ipc = {
   appInfo: () => invoke<AppInfo>("app_info"),
-  /** Theme and glass of the window itself. The page draws the rest. */
   setWindowLook: (look: WindowLook) => invoke<null>("set_window_look", { look }),
   catalog: () => invoke<Catalog>("get_catalog"),
   states: () => invoke<TweakState[]>("get_states"),
