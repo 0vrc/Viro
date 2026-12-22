@@ -34,29 +34,26 @@ export function Inspector({ tweak }: { tweak: ListedTweak }) {
   return (
     <aside
       aria-label="Details"
-      className="w-[336px] shrink-0 animate-aside overflow-y-auto border-l border-rule bg-panel pb-6 select-text max-[1099px]:absolute max-[1099px]:inset-y-0 max-[1099px]:right-0 max-[1099px]:z-20 max-[1099px]:border-control"
+      className="w-[21rem] shrink-0 animate-aside overflow-y-auto border-l border-rule bg-panel pb-[calc(var(--page)+var(--tray,0rem))] select-text @max-[60rem]:absolute @max-[60rem]:inset-y-3 @max-[60rem]:right-3 @max-[60rem]:z-20 @max-[60rem]:rounded-sheet @max-[60rem]:border @max-[60rem]:border-rule-strong @max-[60rem]:glass @max-[60rem]:shadow-float"
     >
-      <div className="flex items-start gap-3 px-5 pt-4">
-        <h2 className="display flex-1 text-20 leading-6 font-medium">{tweak.title}</h2>
-        <button
-          type="button"
-          aria-label="Close details"
-          onClick={() => { select(null); }}
-          className="-mr-2 flex size-8 items-center justify-center text-secondary hover:text-active"
-        >
-          <Icon name="close" className="size-3.5" />
-        </button>
+      <div className="flex items-start gap-3 px-5 pt-5">
+        <h2 className="display flex-1 text-20 leading-6 font-semibold">{tweak.title}</h2>
+        <Button kind="quiet" aria-label="Close details" onClick={() => { select(null); }} className="-mt-0.5 -mr-2 w-control px-0!">
+          <Icon name="close" />
+        </Button>
       </div>
       {tweak.technicalName !== "" && (
         <p className="px-5 pt-0.5 font-mono text-12 wrap-anywhere text-tertiary">{tweak.technicalName}</p>
       )}
       <p className="px-5 pt-2 text-secondary">{tweak.effect}</p>
-      <div className="px-5 pt-5 pb-4"><TweakScale tweak={tweak} place="details" /></div>
+      <div className="mx-5 mt-4 rounded-group border border-rule bg-canvas px-3 pt-3 pb-2">
+        <TweakScale tweak={tweak} place="details" />
+      </div>
 
       {(suggestion !== null || changed !== null) && (
-        <div className="flex flex-wrap gap-3 px-5 pb-5">
+        <div className="flex flex-wrap gap-2 px-5 pt-3">
           {suggestion !== null && (
-            <Button onClick={() => { pick(tweak.id, suggestion); }}>
+            <Button kind="primary" onClick={() => { pick(tweak.id, suggestion); }}>
               Stage suggestion: {label(suggestion)}
             </Button>
           )}
@@ -72,7 +69,7 @@ export function Inspector({ tweak }: { tweak: ListedTweak }) {
       <Section title="Downside">{tweak.downside}</Section>
       <Section title="How it works">{tweak.detail}</Section>
 
-      <dl className="border-t border-rule px-5 py-3">
+      <dl className="mx-5 mt-5 divide-y divide-rule rounded-group border border-rule bg-canvas px-3">
         <Fact name="Set now">
           {state?.current.kind === "custom"
             ? "A custom value"
@@ -88,23 +85,25 @@ export function Inspector({ tweak }: { tweak: ListedTweak }) {
         <Fact name="After applying">{RESTART[tweak.restart]}</Fact>
       </dl>
 
-      <div className="border-t border-rule px-5 py-3">
-        <p className="flex items-center gap-2 font-medium">
+      <div className="px-5 pt-5">
+        <p className="flex items-center gap-2 font-semibold">
           <TierMark tier={tweak.tier} /> {TIER[tweak.tier].name}
         </p>
-        <p className="mt-1 text-secondary">{TIER[tweak.tier].meaning}</p>
+        <p className="mt-0.5 text-secondary">{TIER[tweak.tier].meaning}</p>
         <Source evidence={tweak.evidence} id={tweak.id} />
       </div>
 
       {state !== undefined && state.settings.length > 0 && (
-        <div className="border-t border-rule px-5 py-3">
-          <h3 className="pb-2 text-12 text-tertiary">Exact settings</h3>
-          {state.settings.map((setting) => (
-            <p key={setting.location} className="pb-2 font-mono text-12 wrap-anywhere text-secondary">
-              {setting.location}
-              <span className="block text-primary">{setting.value}</span>
-            </p>
-          ))}
+        <div className="px-5 pt-5">
+          <h3 className="pb-1.5 font-semibold">Exact settings</h3>
+          <div className="divide-y divide-rule rounded-group border border-rule bg-canvas px-3 font-mono text-12">
+            {state.settings.map((setting) => (
+              <p key={setting.location} className="py-2 wrap-anywhere text-secondary">
+                {setting.location}
+                <span className="block text-primary">{setting.value}</span>
+              </p>
+            ))}
+          </div>
         </div>
       )}
     </aside>
@@ -113,18 +112,18 @@ export function Inspector({ tweak }: { tweak: ListedTweak }) {
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <section className="border-t border-rule px-5 py-3">
-      <h3 className="pb-1 text-12 text-tertiary">{title}</h3>
-      <p>{children}</p>
+    <section className="px-5 pt-5">
+      <h3 className="pb-0.5 font-semibold">{title}</h3>
+      <p className="text-secondary">{children}</p>
     </section>
   );
 }
 
 function Fact({ name, children }: { name: string; children: ReactNode }) {
   return (
-    <div className="flex justify-between gap-4 py-1">
+    <div className="flex justify-between gap-4 py-1.5 text-12">
       <dt className="shrink-0 text-secondary">{name}</dt>
-      <dd className="text-right">{children}</dd>
+      <dd className="text-right font-medium">{children}</dd>
     </div>
   );
 }
@@ -132,7 +131,7 @@ function Fact({ name, children }: { name: string; children: ReactNode }) {
 function Source({ evidence, id }: { evidence: Evidence; id: string }) {
   if (evidence.kind === "windowsSetting") {
     return (
-      <p className="mt-3 text-secondary">Windows has the same switch under {evidence.source}.</p>
+      <p className="mt-2 text-secondary">Windows has the same switch under {evidence.source}.</p>
     );
   }
   return (
@@ -140,7 +139,7 @@ function Source({ evidence, id }: { evidence: Evidence; id: string }) {
       type="button"
       title={evidence.source}
       onClick={() => void ipc.openSource(id)}
-      className="mt-3 text-left underline decoration-control underline-offset-4 hover:decoration-active"
+      className="mt-2 rounded-mark text-left font-medium text-active underline decoration-active/40 underline-offset-4 hover:decoration-active"
     >
       Open the {evidence.kind === "documented" ? "documentation" : "source"} in your browser
     </button>

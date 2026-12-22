@@ -5,7 +5,7 @@ import type { TweakState } from "../../lib/generated/TweakState";
 import { useStore } from "../../lib/store";
 import { currentChoice, wantedChoice } from "../../lib/tweaks";
 import { StagedMark } from "../../ui/Group";
-import { Scale } from "../../ui/Scale";
+import { Mark, Scale } from "../../ui/Scale";
 import { TierMark } from "../../ui/TierMark";
 
 /** Marks a row for the arrow keys. */
@@ -29,8 +29,8 @@ export const TweakRow = memo(function TweakRow({ tweak }: { tweak: ListedTweak }
     <div
       ref={row}
       {...{ [ROW]: "" }}
-      className={`lazy-row relative grid min-h-row grid-cols-[minmax(0,1fr)_304px] items-center gap-6 border-b border-rule px-page @min-[820px]:grid-cols-[minmax(0,5fr)_minmax(0,6fr)_304px] ${
-        isSelected ? "bg-raised" : "hover:bg-panel"
+      className={`lazy-row relative grid min-h-row grid-cols-[minmax(9rem,1fr)_minmax(12rem,20rem)] items-center gap-5 px-4 py-1 transition-colors @min-[54rem]:grid-cols-[minmax(0,5fr)_minmax(0,6fr)_20rem] ${
+        isSelected ? "bg-selection" : "hover:bg-hover"
       }`}
     >
       {isStaged && <StagedMark />}
@@ -40,36 +40,37 @@ export const TweakRow = memo(function TweakRow({ tweak }: { tweak: ListedTweak }
         aria-description={tweak.effect}
         onClick={() => { select(isSelected ? null : tweak.id); }}
         // The whole row opens the details. The scale sits above this layer.
-        className="flex min-w-0 items-center gap-3 py-1 text-left -outline-offset-2 after:absolute after:inset-0"
+        className="flex min-w-0 items-center gap-3 rounded-mark py-1 text-left after:absolute after:inset-0"
       >
         <TierMark tier={tweak.tier} />
         <span className="min-w-0">
           <span className="block truncate leading-[18px] font-medium" title={tweak.title}>{tweak.title}</span>
-          <span aria-hidden className="block truncate text-12 leading-4 text-secondary @min-[820px]:hidden">
-            {note(state) ?? tweak.effect}
+          <span aria-hidden className="block truncate text-12 leading-4 text-secondary @min-[54rem]:hidden">
+            <Effect tweak={tweak} state={state} />
           </span>
           {tweak.technicalName !== "" && (
-            <span className="hidden truncate font-mono text-11 leading-4 text-tertiary @min-[820px]:block">
+            <span className="hidden truncate font-mono text-11 leading-4 text-tertiary @min-[54rem]:block">
               {tweak.technicalName}
             </span>
           )}
         </span>
       </button>
-      <p className="line-clamp-2 hidden text-12 leading-4 text-secondary @min-[820px]:[display:-webkit-box]">
-        {note(state) ?? tweak.effect}
+      <p className="line-clamp-2 hidden text-12 leading-4 text-secondary @min-[54rem]:[display:-webkit-box]">
+        <Effect tweak={tweak} state={state} />
       </p>
       <div className="relative z-[1] min-w-0"><TweakScale tweak={tweak} place="row" /></div>
     </div>
   );
 });
 
-function note(state: TweakState | undefined): string | undefined {
+/** What the tweak does, unless there is something to know about it right now. */
+function Effect({ tweak, state }: { tweak: Tweak; state: TweakState | undefined }) {
   if (state?.restartPending === true) {
-    return "Changed. Waiting for a restart.";
+    return <span className="text-warn">Changed. Waiting for a restart.</span>;
   }
   return state?.changed?.drifted === true
-    ? "Something else changed this after VIRO did."
-    : undefined;
+    ? <span className="text-warn">Something else changed this after VIRO did.</span>
+    : tweak.effect;
 }
 
 export function TweakScale({ tweak, place }: { tweak: Tweak; place: "row" | "details" }) {
@@ -89,13 +90,12 @@ export function TweakScale({ tweak, place }: { tweak: Tweak; place: "row" | "det
     <div className="flex items-start gap-3">
       {state.current.kind === "custom" && (
         <div className="flex w-14 shrink-0 flex-col items-center text-12">
-          <span className={`leading-4 ${wanted === null ? "text-active" : "text-tertiary"}`}>
+          <span className={`leading-4 ${wanted === null ? "font-medium text-primary" : "text-tertiary"}`}>
             Custom
           </span>
-          <span
-            aria-hidden
-            className={`mt-px h-3.5 w-2.5 ${wanted === null ? "bg-active" : "bg-control"}`}
-          />
+          <span aria-hidden className="flex h-4 items-center">
+            <Mark current wanted={wanted === null} />
+          </span>
         </div>
       )}
       <Scale

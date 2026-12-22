@@ -12,7 +12,9 @@ import { Icon } from "../../ui/Icon";
 import { Empty } from "../../ui/Notice";
 import { PageHeader } from "../../ui/Page";
 import { ScaleLegend } from "../../ui/Scale";
+import { Select } from "../../ui/Select";
 import { Tabs } from "../../ui/Tabs";
+import { TextField } from "../../ui/TextField";
 import { Inspector } from "./Inspector";
 import { ROW, TweakRow } from "./TweakRow";
 
@@ -51,7 +53,7 @@ export function TweaksPage() {
   );
 
   return (
-    <div className="relative flex min-h-0 flex-1">
+    <div className="@container relative flex min-h-0 flex-1">
       <div className="flex min-w-0 flex-1 flex-col">
         <PageHeader
           title={tab === null ? "All tweaks" : TAB[tab].name}
@@ -67,12 +69,14 @@ export function TweaksPage() {
           className="@container page-scroll"
         >
           {groups.map(([name, tweaks]) => (
-            <section key={name} aria-label={name}>
-              <h2 className="sticky top-0 z-10 flex h-7 items-center justify-between border-b border-rule bg-canvas px-page text-12 text-tertiary">
+            <section key={name} aria-label={name} className="pb-2">
+              <h2 className="sticky top-0 z-10 flex h-9 items-center gap-2 px-page glass-page font-semibold">
                 {name}
-                <span className="font-mono text-11">{tweaks.length}</span>
+                <span className="text-11 font-normal text-tertiary tabular-nums">{tweaks.length}</span>
               </h2>
-              {tweaks.map((tweak) => <TweakRow key={tweak.id} tweak={tweak} />)}
+              <div className="mx-page divide-y divide-rule overflow-hidden rounded-group border border-rule bg-panel">
+                {tweaks.map((tweak) => <TweakRow key={tweak.id} tweak={tweak} />)}
+              </div>
             </section>
           ))}
           {tweaks !== undefined && groups.length === 0 && <NothingFound />}
@@ -99,8 +103,8 @@ function group<T extends string>(
 function Hidden({ number }: { number: number }) {
   const setAdvanced = usePreferences((preferences) => preferences.setAdvanced);
   return (
-    <div className="flex min-h-row items-center gap-6 border-b border-rule px-page text-secondary">
-      <p className="flex-1">
+    <div className="mx-page mt-2 flex min-h-row items-center gap-6 rounded-group border border-dashed border-rule-strong px-4 py-2 text-secondary">
+      <p className="max-w-prose flex-1">
         {count(number, "advanced tweak is", "advanced tweaks are")} hidden. They have a real cost, such as more heat or a
         feature that stops working.
       </p>
@@ -125,11 +129,10 @@ function WindowsTool({ tab }: { tab: Tab }) {
   const [failure, setFailure] = useState<string | null>(null);
   return (
     <div className="flex items-center gap-3">
-      {failure !== null && <p role="alert" className="max-w-56 text-12">{failure}</p>}
+      {failure !== null && <p role="alert" className="max-w-56 text-12 text-danger">{failure}</p>}
       <Button
         kind="quiet"
         title={`Opens ${TAB[tab].tool}, which is part of Windows`}
-        className="flex items-center gap-1.5"
         onClick={() => {
           setFailure(null);
           ipc.openWindowsTool(tab).catch((error: unknown) => { setFailure(describeError(error)); });
@@ -151,7 +154,8 @@ function Search({ tab }: { tab: Tab | null }) {
 
   return (
     <div className="relative w-60 shrink-0">
-      <input
+      <Icon name="search" className="pointer-events-none absolute inset-y-0 left-2.5 my-auto size-3.5 text-tertiary" />
+      <TextField
         id={SEARCH}
         type="search"
         aria-label="Search tweaks"
@@ -164,7 +168,7 @@ function Search({ tab }: { tab: Tab | null }) {
             setFilter({ query: "" });
           }
         }}
-        className="h-7 w-full rounded-control border border-control bg-canvas pr-13 pl-2.5 placeholder:text-tertiary [&::-webkit-search-cancel-button]:hidden"
+        className="w-full pr-14 pl-8! [&::-webkit-search-cancel-button]:hidden"
       />
       <kbd className="pointer-events-none absolute inset-y-0 right-2.5 flex items-center font-sans text-11 text-tertiary">
         Ctrl K
@@ -181,7 +185,7 @@ function Categories({ tab }: { tab: Tab | null }) {
   const present = CATEGORIES.filter((id) => here.some((tweak) => tweak.category === id));
   // One category would only repeat the heading of the list.
   if (present.length < 2) {
-    return <div className="border-b border-rule" />;
+    return null;
   }
   return (
     <Tabs<Category | null>
@@ -229,17 +233,16 @@ function Toolbar({ visible }: { visible: readonly ListedTweak[] }) {
   };
 
   return (
-    <div className="flex min-h-10 shrink-0 flex-wrap items-center gap-x-5 gap-y-1 border-b border-rule px-page py-1">
-      <select
+    <div className="flex shrink-0 flex-wrap items-center gap-x-5 gap-y-2 border-b border-rule px-page pb-3">
+      <Select
         aria-label="Show"
         value={show}
         onChange={(event) => { setFilter({ show: event.target.value as Show }); }}
-        className="-ml-1 h-7 rounded-control bg-canvas pr-1 text-primary hover:text-active"
       >
         {SHOW.map(([id, name]) => <option key={id} value={id}>{name}</option>)}
-      </select>
+      </Select>
       <ScaleLegend />
-      <div className="ml-auto flex items-center gap-4">
+      <div className="ml-auto flex items-center gap-2">
         {defaults.length > 0 && (
           <Button
             kind="quiet"
