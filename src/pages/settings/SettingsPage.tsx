@@ -1,10 +1,13 @@
 import { useState } from "react";
+import icon from "../../../brand/icon.svg";
 import type { Verdict } from "../../lib/generated/Verdict";
 import { usePreferences, useStore } from "../../lib/store";
 import { Button } from "../../ui/Button";
 import { Dialog } from "../../ui/Dialog";
+import { Group } from "../../ui/Group";
 import { PageHeader } from "../../ui/Page";
 import { Switch } from "../../ui/Switch";
+import { Appearance } from "./Appearance";
 
 const VERDICT: Record<Verdict, string> = {
   placebo: "Does nothing",
@@ -21,44 +24,50 @@ export function SettingsPage() {
     <>
       <PageHeader title="Settings" />
       <div className="page-scroll px-page">
-        <div className="max-w-3xl border-t border-rule">
-          <Switch
-            title="Show advanced tweaks"
-            detail="These have a real cost, such as more heat or a feature that stops working. Experimental ones may do nothing."
-            checked={preferences.advanced}
-            onChange={preferences.setAdvanced}
-          />
-          <Switch
-            title="Create a restore point first"
-            detail="Asks Windows for a restore point before changes that affect the whole PC. Windows makes at most one a day."
-            checked={preferences.restorePoint}
-            onChange={preferences.setRestorePoint}
-          />
-        </div>
-
-        <h2 className="display mt-8 text-15 font-medium">Tweaks VIRO refuses</h2>
-        <p className="max-w-2xl text-secondary">
-          Other tools offer these. VIRO leaves them out on purpose, and this is why.
-        </p>
-        <dl className="mt-2 max-w-5xl border-t border-rule select-text">
-          {rejected?.map((entry) => (
-            <div
-              key={entry.title}
-              className="grid grid-cols-[minmax(0,2fr)_100px_minmax(0,3fr)] gap-6 border-b border-rule py-2"
-            >
-              <dt className="font-medium">{entry.title}</dt>
-              <dd className="text-12 leading-5 text-secondary">{VERDICT[entry.verdict]}</dd>
-              <dd className="text-12 leading-5 text-secondary">{entry.reason}</dd>
+        <div className="grid max-w-4xl gap-gap">
+          <Group title="Changes">
+            <Switch
+              title="Show advanced tweaks"
+              detail="These have a real cost, such as more heat or a feature that stops working. Experimental ones may do nothing."
+              checked={preferences.advanced}
+              onChange={preferences.setAdvanced}
+            />
+            <Switch
+              title="Create a restore point first"
+              detail="Asks Windows for a restore point before changes that affect the whole PC. Windows makes at most one a day."
+              checked={preferences.restorePoint}
+              onChange={preferences.setRestorePoint}
+            />
+          </Group>
+          <Appearance />
+          <Group
+            title="Tweaks VIRO refuses"
+            note="Other tools offer these. VIRO leaves them out on purpose, and this is why."
+          >
+            <dl className="divide-y divide-rule select-text">
+              {rejected?.map((entry) => (
+                <div key={entry.title} className="grid grid-cols-[minmax(0,2fr)_6.5rem_minmax(0,3fr)] gap-5 px-4 py-2.5">
+                  <dt className="font-medium">{entry.title}</dt>
+                  <dd className="text-12 leading-5 text-secondary">{VERDICT[entry.verdict]}</dd>
+                  <dd className="text-12 leading-5 text-secondary">{entry.reason}</dd>
+                </div>
+              ))}
+            </dl>
+          </Group>
+          <Group title="About">
+            <div className="flex flex-wrap items-center gap-4 px-4 py-3.5">
+              <img src={icon} alt="" className="size-11" />
+              <div className="min-w-64 flex-1 select-text">
+                <h3 className="font-medium">VIRO {info?.version}</h3>
+                <p className="text-12 text-secondary">
+                  Free software under GPL-3.0 or later, running on Windows build {info?.windowsBuild}. VIRO sends
+                  nothing over the internet.
+                </p>
+              </div>
+              <Licences />
             </div>
-          ))}
-        </dl>
-
-        <h2 className="display mt-8 text-15 font-medium">About</h2>
-        <p className="mt-1 text-secondary select-text">
-          VIRO {info?.version}. Windows build {info?.windowsBuild}. Free software under GPL-3.0 or
-          later. VIRO sends nothing over the internet.
-        </p>
-        <Licences />
+          </Group>
+        </div>
       </div>
     </>
   );
@@ -73,7 +82,7 @@ const LICENCES = {
 function Licences() {
   const [shown, setShown] = useState<{ title: string; text: string } | null>(null);
   return (
-    <div className="mt-3 flex gap-2">
+    <div className="flex gap-2">
       {Object.entries(LICENCES).map(([title, load]) => (
         <Button
           key={title}
@@ -88,7 +97,7 @@ function Licences() {
           onClose={() => { setShown(null); }}
           footer={<Button className="ml-auto" onClick={() => { setShown(null); }}>Close</Button>}
         >
-          <pre className="py-4 font-mono text-12 whitespace-pre-wrap text-secondary select-text">{shown.text}</pre>
+          <pre className="py-2 font-mono text-12 whitespace-pre-wrap text-secondary select-text">{shown.text}</pre>
         </Dialog>
       )}
     </div>
