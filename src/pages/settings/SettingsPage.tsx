@@ -1,12 +1,17 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import icon from "../../../brand/icon.svg";
 import type { Verdict } from "../../lib/generated/Verdict";
+import { ipc } from "../../lib/ipc";
+import { useMemory } from "../../lib/memory";
 import { usePreferences, useStore } from "../../lib/store";
+import { useReading } from "../../lib/useReading";
 import { Button } from "../../ui/Button";
 import { Dialog } from "../../ui/Dialog";
 import { Group } from "../../ui/Group";
+import { Problem } from "../../ui/Notice";
 import { PageHeader } from "../../ui/Page";
 import { Switch } from "../../ui/Switch";
+import { OwnRow } from "../memory/OwnRow";
 import { Appearance } from "./Appearance";
 
 const VERDICT: Record<Verdict, string> = {
@@ -39,6 +44,7 @@ export function SettingsPage() {
               onChange={preferences.setRestorePoint}
             />
           </Group>
+          <WithoutWindow />
           <Appearance />
           <Group
             title="Tweaks VIRO refuses"
@@ -70,6 +76,51 @@ export function SettingsPage() {
         </div>
       </div>
     </>
+  );
+}
+
+function WithoutWindow() {
+  const { view, unread, problem, read, change } = useMemory();
+  const revision = useStore((store) => store.revision);
+  const own = useReading(ipc.ownEntries, revision);
+  useEffect(() => {
+    void read();
+  }, [read, revision]);
+  const startup = own.value?.find(({ entry }) => entry === "startup");
+  const failure = unread ?? own.failure ?? (problem?.change.shortcut === undefined ? problem?.reason : undefined);
+  return (
+    <Group title="Without the window">
+      {failure !== undefined && <div className="px-4"><Problem>{failure}</Problem></div>}
+      {startup !== undefined && (
+        <OwnRow
+          entry={startup}
+          title="Start VIRO with Windows"
+          note="Windows starts VIRO when you sign in. It uses some memory for as long as it runs."
+        />
+      )}
+      {view !== null && (
+        <>
+          <Switch
+            title="Start next to the clock"
+            detail="When Windows starts VIRO, no window opens. You open it from its icon next to the clock."
+            checked={view.settings.startInTray}
+            onChange={(startInTray) => void change({ startInTray })}
+          />
+          <Switch
+            title="Close to the tray"
+            detail="Closing the window keeps VIRO running next to the clock and frees the memory of the page. With staged changes or a running job the window only hides. Exit VIRO from its icon."
+            checked={view.settings.closeToTray}
+            onChange={(closeToTray) => void change({ closeToTray })}
+          />
+          <Switch
+            title="Minimise to the tray"
+            detail="A minimised window leaves the taskbar. You open it again from the icon next to the clock."
+            checked={view.settings.minimiseToTray}
+            onChange={(minimiseToTray) => void change({ minimiseToTray })}
+          />
+        </>
+      )}
+    </Group>
   );
 }
 
