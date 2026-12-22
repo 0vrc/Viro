@@ -44,7 +44,8 @@ pub fn record(seconds: u32) -> Result<Vec<Capture>> {
         let reason = decode(&output.stderr);
         let reason = reason
             .lines()
-            .find_map(|line| line.trim().strip_prefix("error: "));
+            .find_map(|line| line.trim().strip_prefix("error: "))
+            .map(|reason| reason.trim_end_matches('.'));
         return Err(unsupported(&format!(
             "PresentMon could not record: {}",
             reason.unwrap_or("it gave no reason")
