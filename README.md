@@ -27,6 +27,7 @@ nothing and makes no network connection.
 | Startup | What starts with Windows, switched the way Task Manager does it |
 | Apps | Removes apps that came with Windows, from a list of safe ones |
 | Cleanup | Scans first, shows the files, then deletes only what you select. Covers temporary files, shader, browser, Discord and Steam caches, crash reports and old update downloads. |
+| Memory | Cleans memory when you ask, with a shortcut or on a schedule |
 | System | Hardware, running programs, and the repair tools of Windows |
 | Measure | Records a game before and after a change, and says when there is no difference |
 | History | Every change, with undo for one or all |
@@ -34,6 +35,26 @@ nothing and makes no network connection.
 [Every tweak](docs/tweaks.md) lists its effect, downside, risk, evidence and the
 exact values it writes. VIRO hides a tweak that your Windows version, edition or
 hardware does not support, and can tell you why.
+
+### Cleaning memory
+
+The Memory page asks Windows to empty the parts of memory you tick. Windows fills
+them again as programs need them, so each part has its cost next to it. VIRO does
+not promise that cleaning makes anything faster.
+
+- Three parts use calls that Microsoft documents, and start ticked. The other four
+  use calls it does not document. They are marked and start unticked.
+- **Modified page list** and **Standby list** can freeze the PC for a moment. They
+  run only when you ask.
+- The limit (85%), the interval (15 minutes), the shortcut (Ctrl + F1),
+  notifications, starting with Windows, and closing or minimising to the tray are
+  all off until you switch them on.
+- VIRO has an icon next to the clock for as long as it runs.
+- Cleaning needs administrator access. Windows asks once each time you run VIRO.
+  VIRO in Program Files can make a scheduled task instead, and then there is no
+  prompt. [Security](SECURITY.md) says what that task can do.
+- Cleaning changes no setting. There is nothing to undo, and it is not in History.
+  The page lists the newest 100 cleans.
 
 ## How it looks
 

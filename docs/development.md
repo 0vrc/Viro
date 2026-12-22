@@ -14,6 +14,10 @@ In a dry run, undo and history work on the changes in memory. Cleanup scans for
 real and deletes nothing. App removal, repair tools and restore points refuse.
 Release builds do not contain the dry run.
 
+On the Memory page, the readings are real and nothing is cleaned. **Registry
+cache** always fails, so that you can see how a failure looks. The memory choices
+and the list of cleans go to `%TEMP%\viro-dry-run`.
+
 **Without the variable, applying a change in a development build changes your real
 settings.**
 
@@ -35,9 +39,11 @@ cargo run -p viro-windows --example lists    # startup items, games, apps, clean
 | `npm test` | Staging, filters, the comparison of runs, the saved look, and the contrast of every colour |
 | `npm run lint` and `npm run build` | Interface types and style |
 | `cargo test -p viro-windows --test round_trip -- --ignored --nocapture` | **Changes the machine.** Applies and undoes every tweak for real. |
+| `cargo test -p viro-windows --test memory -- --ignored --nocapture` | **Changes the machine.** Cleans every part of memory for real. |
+| `cargo test -p viro-worker --test memory_task` | **Changes the machine.** Tests the scheduled task that cleans memory. |
 | `tests/installer.ps1` | **Changes the machine.** Installs and removes both installers. |
 
-Run the last two only on a virtual machine or in CI. The round trip needs
+Run the last four only on a virtual machine or in CI. The round trip needs
 `VIRO_DISPOSABLE_MACHINE=1`, and the installer test needs
 `-ThisIsADisposableMachine`.
 

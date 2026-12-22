@@ -10,6 +10,13 @@ versions follow [Semantic Versioning](https://semver.org).
 - Appearance settings: theme, ten accent colours, transparency, blur, animations,
   density, font and text size. Each one shows at once and is kept.
 - A light theme. VIRO follows the theme of Windows until you pick one.
+- A Memory page that cleans memory when you ask. A limit, an interval and a
+  shortcut can clean too. They are off until you switch them on. Cleaning changes
+  no setting, and VIRO does not promise that it makes anything faster.
+- An icon next to the clock. VIRO can close and minimise to it, and start with
+  Windows.
+- A scheduled task that cleans memory without a Windows prompt, for VIRO in
+  Program Files. It is off until you switch it on, and it can be undone.
 
 ### Changed
 
@@ -31,6 +38,14 @@ versions follow [Semantic Versioning](https://semver.org).
   the screen and could not be made lower than 600 pixels.
 - The Overview no longer says "Reading" after a reading has failed.
 - Startup no longer counts 0 programs while it still reads them.
+
+### Removed
+
+- The refusal of clearing standby memory. The Memory page offers it, unticked and
+  never on a schedule, with its cost next to it: Windows reads the same files from
+  disk again, and the PC can freeze for a moment. A smaller part, the standby list
+  without priority, can run on a schedule when you tick it. Combining equal memory
+  pages is now on the refused list instead.
 
 ## 0.0.3 - 2026-12-18
 

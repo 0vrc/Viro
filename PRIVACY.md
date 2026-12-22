@@ -12,10 +12,15 @@ specifically requested by the user or the person installing or operating it.
 |---|---|
 | The old and new values of every setting VIRO changed, so it can undo them | `%LOCALAPPDATA%\VIRO\history.jsonl` and `%ProgramData%\VIRO\history.jsonl` |
 | Your choices in the window, such as filters, the look and your own profiles | `%LOCALAPPDATA%\com.vanrave.viro` |
+| Your choices for cleaning memory, the shortcut and the tray | `%LOCALAPPDATA%\com.vanrave.viro\memory.json` |
+| The newest 100 memory cleans: when, what started each one, the memory in use before and after, the parts cleaned and why one failed | `%LOCALAPPDATA%\com.vanrave.viro\memory-cleans.json` |
 | A profile you export | The file you choose |
 
 None of it leaves your PC. The uninstaller keeps the history, so a later install can
 still undo changes. Delete the two `VIRO` folders to remove it.
+
+To remove the memory choices and the list of cleans, close VIRO with **Exit** on
+its icon next to the clock. Then delete `memory.json` and `memory-cleans.json`.
 
 ## When something goes over the network
 

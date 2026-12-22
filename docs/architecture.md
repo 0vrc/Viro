@@ -1,12 +1,15 @@
 # Architecture
 
-## One program, three modes
+## One program, several modes
 
 | Command | Runs as | Purpose |
 |---|---|---|
 | `viro.exe` | Normal user | The interface |
+| `viro.exe --startup` | Normal user | The interface, as Windows starts it at sign-in. It opens no window unless that choice is off. |
 | `viro.exe worker --pipe <id>` | Administrator | Changes to the whole PC, started by the interface |
+| `viro.exe memory --pipe <id>` | Administrator or SYSTEM | Cleans memory and can do nothing else. Started by the interface or by VIRO's scheduled task. |
 | `viro.exe restore --all` | Caller | Recovery without the interface. The uninstaller uses it. |
+| `viro.exe restore --own` | Caller | Removes the scheduled task and the start entry, and leaves every other change. For the uninstallers. |
 
 `src-tauri/src/main.rs` picks the mode before Tauri starts, so the elevated modes
 never load a web view. One file keeps the standalone build complete and leaves
@@ -16,9 +19,9 @@ one file to sign.
 
 | Crate | Owns | Must not |
 |---|---|---|
-| `viro-core` | The catalog, planning, history, messages, statistics | Call Windows |
+| `viro-core` | The catalog, planning, history, messages, statistics, the rule for when to clean memory | Call Windows |
 | `viro-windows` | Every Windows call | Decide policy |
-| `viro-worker` | The elevated loop and the client that starts it | Use `unsafe` |
+| `viro-worker` | The two elevated processes and the clients that start them | Use `unsafe` |
 | `src-tauri` | The window, commands and shared state | Contain system logic |
 
 ## Where a tweak appears
@@ -52,6 +55,12 @@ Intent -> plan -> Review (shown to the user) -> Approved -> apply -> verify
 
 **Jobs** cannot be undone: removing apps, deleting files, repair tools. They use
 the separate trait `Jobs`, which has no undo to promise.
+
+Cleaning memory is neither. It changes no setting, so it has no review and no
+history entry. See [Cleaning memory](#cleaning-memory).
+
+Starting VIRO with Windows and the scheduled task are changes. They are the two
+entries of `Own` in `viro-core`.
 
 ## History
 
@@ -121,6 +130,42 @@ something to blur.
 The pipe is synchronous, so Windows runs one operation on it at a time. The
 worker reads and replies from a single loop. A second thread waiting to read
 would block every reply.
+
+## Cleaning memory
+
+1. The button, the icon next to the clock, the shortcut or the schedule calls
+   `Background::clean` in `src-tauri/src/background.rs`. Only one clean runs at a
+   time.
+2. It takes the ticked parts. A clean that nobody asked for at that moment leaves
+   out the parts that can freeze the PC.
+3. `Backend::empty_memory` picks who does the work. With VIRO's scheduled task, it
+   starts the task with the id of a new pipe. Without it, it uses a
+   `viro.exe memory` process that one Windows prompt started. VIRO running as
+   administrator does the work itself.
+4. The process receives a list of part names, calls Windows through
+   `viro-windows/src/memory.rs`, and answers how each part ended.
+5. VIRO reads the memory before and after, and keeps the newest 100 cleans.
+
+The schedule waits while a full-screen game or program is in front, while a change
+or a job runs, and while cleaning would need a Windows prompt. After a clean, the
+limit waits until use has been at or below it once, and at least five minutes. A
+part that Windows does not know switches itself off.
+
+| File in `%LOCALAPPDATA%\com.vanrave.viro` | Holds |
+|---|---|
+| `window.json` | The part of the look that the page cannot draw |
+| `memory.json` | The choices for cleaning, the shortcut and the tray |
+| `memory-cleans.json` | The newest 100 cleans |
+
+## Without a window
+
+VIRO has an icon next to the clock for as long as it runs. With closing to the
+tray on, closing the window frees the page and its memory, and VIRO keeps running.
+With staged changes or running work, the window only hides. Minimising to the tray
+also only hides it.
+
+The shortcut and the schedule run in the Rust process, so they need no window. The
+schedule's thread sleeps while the limit and the interval are both off.
 
 ## Cleanup
 
