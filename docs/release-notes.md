@@ -1,4 +1,4 @@
-# VIRO 0.0.3, test build
+# VIRO 0.0.4, test build
 
 Free and open source Windows optimizer for Windows 10 22H2 and Windows 11, x64.
 VIRO collects no data and makes no network connection. See `PRIVACY.md`.
@@ -11,20 +11,26 @@ GitHub Actions built these files from the tagged source. Before publishing them,
 applied and undid every tweak choice that fits a fresh Windows Server machine, and
 installed and removed both installers there.
 
-## What changed since 0.0.2
+## What changed since 0.0.3
 
-- The Widgets policy is refused. Windows 11 blocked it, even from an administrator,
-  and then blocked removing its empty key. Windows Settings can still turn Widgets
-  off. A Widgets change made with 0.0.1 or 0.0.2 can still be undone in History.
-- When VIRO cannot put a setting back, History says why.
-- Windows error messages no longer end in two periods.
+- A new look with glass, a light and a dark theme, and settings for the accent
+  colour, transparency, blur, animations, density, font and text size.
+- A Memory page that cleans memory when you ask, with a shortcut, above a limit or
+  at an interval. VIRO does not promise that this makes a PC faster, and each part
+  has its cost next to it.
+- An icon in the tray. VIRO can close and minimise to it, and start with Windows.
+- A scheduled task that cleans memory without a Windows prompt, only for VIRO in
+  Program Files. `SECURITY.md` says what it can do.
+
+Everything that runs by itself is off until you switch it on. Memory was cleaned for
+real on Windows Server only, not yet on Windows 10 or 11.
 
 ## Which file
 
 | File | For |
 |---|---|
-| `VIRO_0.0.3_x64-setup.exe` | Most people. The uninstaller offers to undo VIRO's changes first. |
-| `VIRO_0.0.3_x64_en-US.msi` | Managed installs. Run `viro.exe restore --all` before you remove it. |
+| `VIRO_0.0.4_x64-setup.exe` | Most people. The uninstaller offers to undo VIRO's changes first. |
+| `VIRO_0.0.4_x64_en-US.msi` | Managed installs. Run `viro.exe restore --all` before you remove it. |
 | `VIRO-standalone-x64.zip` | No installation. Unpack it and start `viro.exe`. |
 
 ## What is in it

@@ -19,22 +19,22 @@ Windows 11 Pro build 26300, unless a line says otherwise.
 ## Redesign
 
 The interface has a new look with glass, a light and a dark theme, and settings for
-both. It is finished on the branch `redesign` and not released. No feature was removed.
+both. It was released in 0.0.4. No feature was removed.
 [Redesign](redesign.md) has the phases, the evidence, the speed and the checklist of
 every feature.
 
 ## Memory
 
-A page that cleans memory by hand, on a schedule or with a shortcut, and an icon next to
-the clock. It is being built on the branch `memory` and is not released.
+A page that cleans memory by hand, on a schedule or with a shortcut, and an icon in the
+tray. It was released in 0.0.4.
 
 | Phase | Built | Checked | Open |
 |---|---|---|---|
-| 1. Engine | The areas, the readings and the rule for when to clean | Tests | The seven Windows calls, and each one for real on GitHub |
-| 2. Permission | A process that can only clean memory, and the scheduled task that starts it | Tests and dry run | The task for real on GitHub, with an account without administrator rights |
-| 3. Background | Tray, closing and minimising to it, the schedule | Tests | Shortcut, notification, full screen check and installer |
-| 4. Page | | | Everything |
-| 5. Test and document | | | Everything |
+| 1. Engine | Yes | Every part cleaned for real on Windows Server | Windows 10 and 11 |
+| 2. Permission | Yes | On Windows Server, an account without administrator rights cleaned through the task and could do nothing else. Undo removed the task. | Windows 10 and 11 |
+| 3. Background | Yes | Tray, shortcut and schedule in a dry run. Both installers with VIRO in the tray, on Windows Server. | A real sign-in |
+| 4. Page | Yes | Every control by mouse and keyboard in a dry run, both themes, 960 to 1920 pixels | |
+| 5. Test and document | Yes | Every check on GitHub | |
 
 ## Tested for real
 
@@ -78,8 +78,10 @@ setting, and then undone with "Undo everything".
 - The new look has not run on Windows 10, on a weaker graphics card, or on a screen
   that Windows scales. Scaling was tested inside the web view and in a window that
   did not fit its screen.
-- Since the redesign, changes were applied only in a dry run. The code that writes
-  settings is the same as in 0.0.3.
+- Since the redesign, changes were applied for real only on GitHub's Windows Server.
+  It applied and undid 161 choices on 22 December 2026.
+- Memory was not cleaned for real on Windows 10 or 11. Starting at a real sign-in was
+  not tried either. The effect of cleaning the registry cache could not be measured.
 - One time, the window stayed open and black after a script closed it while a person
   was also clicking in VIRO. The cause is unknown. In 56 further closes it did not
   come back, but one of those had not finished after 4 seconds. Closing twice at
