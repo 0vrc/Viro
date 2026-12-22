@@ -28,6 +28,13 @@ fn main() {
         "export_profile",
         "import_profile",
         "record_frames",
+        "get_memory_now",
+        "get_memory",
+        "clean_memory",
+        "allow_memory",
+        "set_memory_settings",
+        "hold_window",
+        "get_own_entries",
         "set_window_look",
     ]);
     tauri_build::try_build(tauri_build::Attributes::new().app_manifest(commands))

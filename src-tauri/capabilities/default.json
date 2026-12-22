@@ -31,6 +31,13 @@
     "allow-export-profile",
     "allow-import-profile",
     "allow-record-frames",
+    "allow-get-memory-now",
+    "allow-get-memory",
+    "allow-clean-memory",
+    "allow-allow-memory",
+    "allow-set-memory-settings",
+    "allow-hold-window",
+    "allow-get-own-entries",
     "allow-set-window-look"
   ]
 }

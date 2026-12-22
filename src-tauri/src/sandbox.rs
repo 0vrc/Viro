@@ -7,6 +7,7 @@ use std::sync::{Arc, Mutex, PoisonError};
 use viro_core::error::{Result, ViroError};
 use viro_core::jobs::{Cleaned, Found, Jobs, Place, Tool, ToolResult};
 use viro_core::measure::Capture;
+use viro_core::memory::{Area, Emptied};
 use viro_core::protocol::RestorePoint;
 use viro_core::resource::{Reading, Resource, System, Target, Value};
 use viro_windows::jobs::WindowsJobs;
@@ -19,7 +20,11 @@ pub struct Sandbox(Arc<Mutex<HashMap<Resource, Value>>>);
 
 impl System for Sandbox {
     fn resolve(&self, target: &Target) -> Result<Target> {
-        Windows.resolve(target)
+        match target.resource {
+            // Windows refuses one of them to a program in the build folder.
+            Resource::Own(_) => Ok(target.clone()),
+            _ => Windows.resolve(target),
+        }
     }
 
     fn read(&self, resource: &Resource) -> Result<Reading> {
@@ -66,6 +71,22 @@ impl Jobs for DryJobs {
     fn capture(&self, seconds: u32) -> Result<Vec<Capture>> {
         self.0.capture(seconds)
     }
+}
+
+/// Empties nothing. It takes a moment, and one area fails, so the interface can
+/// show both.
+pub fn empty(areas: &[Area]) -> Vec<Emptied> {
+    std::thread::sleep(std::time::Duration::from_millis(300));
+    areas
+        .iter()
+        .map(|&area| Emptied {
+            area,
+            problem: match area {
+                Area::RegistryCache => refuse::<()>().err(),
+                _ => None,
+            },
+        })
+        .collect()
 }
 
 pub fn refuse<T>() -> Result<T> {

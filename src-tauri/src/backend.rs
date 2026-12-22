@@ -14,6 +14,8 @@ use viro_core::games::{self, Game, GameSetting, GameState};
 use viro_core::jobs::{Cleaned, Found, Jobs, Place, Tool, ToolResult};
 use viro_core::journal::{Action, Change, Journal, Outcome, held};
 use viro_core::measure::Capture;
+use viro_core::memory::{Area, Emptied};
+use viro_core::own::{Own, OwnEntry};
 use viro_core::plan::{self, Approved, Histories, Intent, Line, Review};
 use viro_core::protocol::{Request, Response, RestorePoint};
 use viro_core::resource::{Scope, System};
@@ -23,8 +25,8 @@ use viro_core::usage::{Snapshot, Usage, usage};
 use viro_windows::facts::{facts, started};
 use viro_windows::jobs::WindowsJobs;
 use viro_windows::settings::{Windows, announce};
-use viro_windows::{apps, capture, elevation::is_elevated, startup, storage};
-use viro_worker::{Service, WorkerClient};
+use viro_windows::{apps, capture, elevation::is_elevated, memory, startup, storage};
+use viro_worker::{MemoryClient, Service, WorkerClient};
 
 use crate::commands::machine::RecordingStage;
 #[cfg(debug_assertions)]
@@ -43,6 +45,10 @@ pub struct Backend {
     machine: Mutex<Option<Machine>>,
     /// Work for the current user that needs no administrator access.
     jobs: Mutex<AnyJobs>,
+    /// `None` until someone first cleans memory without VIRO's scheduled task.
+    cleaner: Mutex<Option<Cleaner>>,
+    /// Held from the countdown of a recording to its end.
+    recording: Mutex<()>,
     /// The last reading of the running programs.
     snapshot: Mutex<Option<Snapshot>>,
     user_history: PathBuf,
@@ -61,6 +67,14 @@ enum Machine {
     Worker(WorkerClient),
     /// This process is already elevated, or nothing real is changed.
     Here(Box<Service<AnySystem, AnyJobs>>),
+}
+
+/// Whatever cleans memory. It stays apart from `Machine`, so what is left running
+/// between two cleans can do nothing else.
+enum Cleaner {
+    Process(MemoryClient),
+    /// This process is already elevated, or nothing real is cleaned.
+    Here(fn(&[Area]) -> Vec<Emptied>),
 }
 
 impl On {
@@ -86,6 +100,15 @@ impl Machine {
         match self {
             Self::Worker(client) => client.call(request),
             Self::Here(service) => Ok(service.answer(request)),
+        }
+    }
+}
+
+impl Cleaner {
+    fn empty(&mut self, areas: &[Area]) -> Result<Vec<Emptied>> {
+        match self {
+            Self::Process(client) => client.empty(areas),
+            Self::Here(empty) => Ok(empty(areas)),
         }
     }
 }
@@ -150,6 +173,8 @@ impl Backend {
         Self {
             system: on.system(),
             jobs: Mutex::new(on.jobs()),
+            cleaner: Mutex::new(None),
+            recording: Mutex::new(()),
             snapshot: Mutex::default(),
             on,
             facts: OnceLock::new(),
@@ -264,6 +289,81 @@ impl Backend {
         Ok(cleaned)
     }
 
+    /// Without VIRO's scheduled task this needs the Windows prompt once, for as
+    /// long as VIRO runs. `ask` allows it.
+    pub fn empty_memory(&self, areas: &[Area], ask: bool) -> Result<Vec<Emptied>> {
+        if self.has_memory_task() {
+            return self.start_task()?.empty(areas);
+        }
+        let mut cleaner = self.cleaner.lock().unwrap_or_else(PoisonError::into_inner);
+        // The process may have ended since the last time. An empty list shows it.
+        let alive = cleaner
+            .as_mut()
+            .is_some_and(|cleaner| cleaner.empty(&[]).is_ok());
+        if !alive {
+            *cleaner = None;
+            if !ask && self.needs_prompt() {
+                return Err(ViroError::Unsupported {
+                    reason: "VIRO has no permission to clean memory now".into(),
+                });
+            }
+            *cleaner = Some(self.start_cleaner()?);
+        }
+        cleaner.as_mut().ok_or_else(unexpected_answer)?.empty(areas)
+    }
+
+    /// The next clean shows no Windows prompt.
+    pub fn may_empty_memory(&self) -> bool {
+        !self.needs_prompt()
+            || self
+                .cleaner
+                .try_lock()
+                .map_or(true, |cleaner| cleaner.is_some())
+            || self.has_memory_task()
+    }
+
+    fn has_memory_task(&self) -> bool {
+        Own::MemoryTask.is_on(&self.system) == Ok(true)
+    }
+
+    /// A dry run says yes, so the interface can show what happens without
+    /// permission. No prompt appears there.
+    fn needs_prompt(&self) -> bool {
+        self.is_dry_run() || !is_elevated().unwrap_or(false)
+    }
+
+    fn start_task(&self) -> Result<Cleaner> {
+        match self.on {
+            On::ThisPc => MemoryClient::start_task().map(Cleaner::Process),
+            #[cfg(debug_assertions)]
+            On::DryRun(_) => Ok(Cleaner::Here(sandbox::empty)),
+        }
+    }
+
+    fn start_cleaner(&self) -> Result<Cleaner> {
+        match self.on {
+            On::ThisPc if is_elevated()? => Ok(Cleaner::Here(memory::empty)),
+            On::ThisPc => MemoryClient::launch().map(Cleaner::Process),
+            #[cfg(debug_assertions)]
+            On::DryRun(_) => Ok(Cleaner::Here(sandbox::empty)),
+        }
+    }
+
+    /// A change, a scan, a recording or a job for administrators is running.
+    pub fn is_busy(&self) -> bool {
+        self.user.try_lock().is_err()
+            || self.jobs.try_lock().is_err()
+            || self.machine.try_lock().is_err()
+            || self.recording.try_lock().is_err()
+    }
+
+    pub fn own_entries(&self) -> Result<Vec<OwnEntry>> {
+        let held = self.held_subjects()?;
+        Ok(Own::ALL
+            .map(|entry| entry.entry(&self.system, held.contains(entry.subject())))
+            .into())
+    }
+
     pub fn remove_app(&self, family: &str) -> Result<()> {
         match self.on {
             On::ThisPc => apps::remove(family),
@@ -320,6 +420,10 @@ impl Backend {
         seconds: u32,
         stage: impl Fn(RecordingStage),
     ) -> Result<Vec<Capture>> {
+        let _recording = self
+            .recording
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner);
         // The permission prompt would otherwise appear over the game.
         self.machine_call(&Request::Status)?;
         stage(RecordingStage::Waiting);
@@ -624,6 +728,59 @@ mod tests {
         }
         assert_eq!(backend.restore_all().unwrap().1, Vec::<String>::new());
         assert_eq!(choice(), (Some("windows"), false));
+    }
+
+    #[test]
+    fn viros_own_entries_are_switched_reviewed_and_undone() {
+        let (backend, _folder) = dry_run("own");
+        for entry in Own::ALL {
+            let state = || {
+                let entries = backend.own_entries().unwrap();
+                let one = entries.into_iter().find(|one| one.entry == entry).unwrap();
+                assert_eq!(one.problem, None);
+                (one.enabled, one.changed)
+            };
+            assert_eq!(state(), (false, false));
+            let intent = Intent::Own {
+                entry,
+                enabled: true,
+            };
+            let review = backend.review(vec![intent]).unwrap().remove(0);
+            assert_eq!(
+                apply(&backend, &review),
+                Applied::Finished(Outcome::Verified)
+            );
+            assert_eq!(state(), (true, true));
+        }
+        assert_eq!(backend.restore_all().unwrap(), (2, Vec::new()));
+        assert!(
+            backend
+                .own_entries()
+                .unwrap()
+                .iter()
+                .all(|one| !one.enabled && !one.changed)
+        );
+    }
+
+    #[test]
+    fn memory_is_cleaned_without_a_prompt_only_after_one_or_with_the_task() {
+        let areas = [Area::WorkingSets];
+        let (backend, _folder) = dry_run("asked");
+        assert!(!backend.may_empty_memory());
+        assert!(backend.empty_memory(&areas, false).is_err());
+        assert_eq!(backend.empty_memory(&areas, true).unwrap().len(), 1);
+        assert!(backend.may_empty_memory());
+        assert_eq!(backend.empty_memory(&areas, false).unwrap().len(), 1);
+
+        let (backend, _folder) = dry_run("task");
+        let intent = Intent::Own {
+            entry: Own::MemoryTask,
+            enabled: true,
+        };
+        let review = backend.review(vec![intent]).unwrap().remove(0);
+        apply(&backend, &review);
+        assert!(backend.may_empty_memory());
+        assert_eq!(backend.empty_memory(&areas, false).unwrap().len(), 1);
     }
 
     #[test]

@@ -2,14 +2,14 @@
 
 use std::fs;
 use std::path::PathBuf;
-use std::sync::{Mutex, MutexGuard};
+use std::sync::{Arc, Mutex, MutexGuard};
 
 use serde::{Deserialize, Serialize};
 use tauri::window::{Color, Effect, EffectsBuilder};
-use tauri::{
-    App, AppHandle, Manager, State, Theme, WebviewWindow, WebviewWindowBuilder, WindowEvent,
-};
+use tauri::{AppHandle, Manager, State, Theme, WebviewWindow, WebviewWindowBuilder, WindowEvent};
 use viro_windows::{title_bar, version::windows_build};
+
+use crate::background::Background;
 
 /// Windows 11 draws glass behind a window. On Windows 10 it lags behind a
 /// window that moves, so VIRO stays solid there.
@@ -62,9 +62,24 @@ impl Glass {
     }
 }
 
-pub fn open(app: &App) -> tauri::Result<()> {
+/// Brings the window back, or makes a new one after it was closed to the tray.
+pub fn show(app: &AppHandle) {
+    let app = app.clone();
+    // Windows cannot make a web view while it is still handling a click.
+    std::thread::spawn(move || {
+        if let Some(window) = app.get_webview_window("main") {
+            let _ = window.show();
+            let _ = window.unminimize();
+            let _ = window.set_focus();
+        } else {
+            let _ = open(&app);
+        }
+    });
+}
+
+pub fn open(app: &AppHandle) -> tauri::Result<()> {
     let glass = windows_build() >= FIRST_BUILD_WITH_MICA;
-    let look = saved(app.handle());
+    let look = saved(app);
     app.manage(Mutex::new(look));
     let window = WebviewWindowBuilder::from_config(app, &app.config().app.windows[0])?
         // A see-through page without glass would show what is behind the window.
@@ -73,14 +88,30 @@ pub fn open(app: &App) -> tauri::Result<()> {
         .no_redirection_bitmap(glass)
         .build()?;
     dress(&window, look)?;
-    // The page follows Windows by itself, but what is behind it does not.
     window.on_window_event({
         let window = window.clone();
-        move |event| {
-            if let WindowEvent::ThemeChanged(theme) = event {
+        let background = Arc::clone(&app.state::<Arc<Background>>());
+        move |event| match event {
+            // The page follows Windows by itself, but what is behind it does not.
+            WindowEvent::ThemeChanged(theme) => {
                 let look = *lock(&window.state());
                 let _ = paint(&window, look, *theme);
             }
+            // Closing to the tray frees the memory of the page, unless
+            // something would be lost with it.
+            WindowEvent::CloseRequested { api, .. }
+                if background.settings().close_to_tray && background.needs_page() =>
+            {
+                api.prevent_close();
+                let _ = window.hide();
+            }
+            WindowEvent::Resized(_)
+                if background.settings().minimise_to_tray
+                    && window.is_minimized().unwrap_or(false) =>
+            {
+                let _ = window.hide();
+            }
+            _ => {}
         }
     });
     window.show()

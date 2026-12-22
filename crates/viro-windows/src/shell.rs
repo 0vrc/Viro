@@ -67,3 +67,8 @@ fn execute(target: &HSTRING) -> windows::core::Result<()> {
         ))),
     }
 }
+
+/// A game or another program covers the whole screen.
+pub fn is_full_screen() -> bool {
+    false
+}

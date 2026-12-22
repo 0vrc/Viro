@@ -1,26 +1,30 @@
 #![forbid(unsafe_code)]
 
 mod backend;
+mod background;
 mod commands;
 #[cfg(debug_assertions)]
 mod sandbox;
+mod tray;
 mod window;
 
 use std::sync::Arc;
 
-use tauri::Manager;
+use tauri::{Manager, RunEvent};
 use tauri_plugin_window_state::StateFlags;
 use viro_core::error::{Result, ViroError};
+use viro_core::mode::STARTUP;
 
 use crate::backend::Backend;
+use crate::background::Background;
 
-pub fn run() -> Result<()> {
+/// `at_startup` means that Windows started VIRO, so nobody waits for a window.
+pub fn run(at_startup: bool) -> Result<()> {
     let backend = Arc::new(Backend::new()?);
     tauri::Builder::default()
-        .plugin(tauri_plugin_single_instance::init(|app, _, _| {
-            if let Some(window) = app.get_webview_window("main") {
-                let _ = window.unminimize();
-                let _ = window.set_focus();
+        .plugin(tauri_plugin_single_instance::init(|app, arguments, _| {
+            if !arguments.iter().any(|argument| argument == STARTUP) {
+                window::show(app);
             }
         }))
         .plugin(
@@ -29,7 +33,7 @@ pub fn run() -> Result<()> {
                 .build(),
         )
         .plugin(tauri_plugin_dialog::init())
-        .manage(backend)
+        .manage(Arc::clone(&backend))
         .invoke_handler(tauri::generate_handler![
             commands::system::app_info,
             commands::system::open_source,
@@ -57,13 +61,48 @@ pub fn run() -> Result<()> {
             commands::machine::export_profile,
             commands::machine::import_profile,
             commands::machine::record_frames,
+            commands::memory::get_memory_now,
+            commands::memory::get_memory,
+            commands::memory::clean_memory,
+            commands::memory::allow_memory,
+            commands::memory::set_memory_settings,
+            commands::memory::hold_window,
+            commands::memory::get_own_entries,
             window::set_window_look,
         ])
-        .setup(|app| Ok(window::open(app)?))
-        .run(tauri::generate_context!())
+        .setup(move |app| {
+            let folder = if backend.is_dry_run() {
+                std::env::temp_dir().join("viro-dry-run")
+            } else {
+                app.path().app_local_data_dir()?
+            };
+            let handle = app.handle().clone();
+            let background = Background::start(backend, folder, move |text| {
+                tray::notify(&handle, text);
+            });
+            app.manage(Arc::clone(&background));
+            let hidden = at_startup && background.settings().start_in_tray;
+            tray::create(app, background)?;
+            if !hidden {
+                window::open(app.handle())?;
+            }
+            Ok(())
+        })
+        .build(tauri::generate_context!())
         .map_err(|error| ViroError::Unsupported {
             reason: format!("VIRO could not open its window: {error}"),
-        })
+        })?
+        .run(|app, event| {
+            // Without a code, the last window closed and nobody chose Exit.
+            if let RunEvent::ExitRequested {
+                code: None, api, ..
+            } = event
+                && app.state::<Arc<Background>>().settings().close_to_tray
+            {
+                api.prevent_exit();
+            }
+        });
+    Ok(())
 }
 
 /// Undoes every change VIRO made. The uninstaller runs this too.

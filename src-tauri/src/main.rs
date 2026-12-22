@@ -14,7 +14,8 @@ fn main() -> ExitCode {
     // The mode is settled before Tauri starts, so elevated modes never load a
     // web view.
     let outcome = match Mode::parse(&arguments) {
-        Ok(Mode::Interface | Mode::Startup) => viro_lib::run().map_err(|error| error.to_string()),
+        Ok(Mode::Interface) => viro_lib::run(false).map_err(|error| error.to_string()),
+        Ok(Mode::Startup) => viro_lib::run(true).map_err(|error| error.to_string()),
         Ok(Mode::Worker { pipe }) => viro_worker::run(&pipe).map_err(|error| error.to_string()),
         Ok(Mode::Memory { pipe }) => {
             viro_worker::run_memory(&pipe).map_err(|error| error.to_string())
