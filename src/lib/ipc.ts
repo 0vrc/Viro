@@ -15,6 +15,11 @@ import type { Found } from "./generated/Found";
 import type { Game } from "./generated/Game";
 import type { Imported } from "./generated/Imported";
 import type { InstalledApp } from "./generated/InstalledApp";
+import type { MemoryClean } from "./generated/MemoryClean";
+import type { MemoryNow } from "./generated/MemoryNow";
+import type { MemorySettings } from "./generated/MemorySettings";
+import type { MemoryView } from "./generated/MemoryView";
+import type { OwnEntry } from "./generated/OwnEntry";
 import type { Machine } from "./generated/Machine";
 import type { Maintenance } from "./generated/Maintenance";
 import type { Place } from "./generated/Place";
@@ -60,4 +65,13 @@ export const ipc = {
   importProfile: () => invoke<Imported | null>("import_profile"),
   recordFrames: (delay: number, seconds: number, onStage: (stage: RecordingStage) => void) =>
     invoke<Capture[]>("record_frames", { delay, seconds, stage: new Channel(onStage) }),
+  memoryNow: () => invoke<MemoryNow>("get_memory_now"),
+  memory: () => invoke<MemoryView>("get_memory"),
+  cleanMemory: () => invoke<MemoryClean>("clean_memory"),
+  /** Shows the Windows prompt. */
+  allowMemory: () => invoke<null>("allow_memory"),
+  setMemorySettings: (settings: MemorySettings) => invoke<null>("set_memory_settings", { settings }),
+  /** While held, closing the window only hides it. */
+  holdWindow: (held: boolean) => invoke<null>("hold_window", { held }),
+  ownEntries: () => invoke<OwnEntry[]>("get_own_entries"),
 };
