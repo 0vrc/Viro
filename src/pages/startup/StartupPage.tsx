@@ -4,7 +4,9 @@ import type { StartupSource } from "../../lib/generated/StartupSource";
 import { ipc } from "../../lib/ipc";
 import { useStore } from "../../lib/store";
 import { useReading } from "../../lib/useReading";
-import { StagedMark } from "../../ui/Group";
+import { Group, StagedMark } from "../../ui/Group";
+import { Icon } from "../../ui/Icon";
+import { Empty, Waiting } from "../../ui/Notice";
 import { PageHeader } from "../../ui/Page";
 import { Scale } from "../../ui/Scale";
 import { Tabs } from "../../ui/Tabs";
@@ -49,12 +51,14 @@ export function StartupPage() {
         current={show}
         onPick={setShow}
       />
-      <div className="page-scroll">
-        {value === null && <p className="px-page py-6 text-secondary">{failure ?? "Reading"}</p>}
-        {shown.map((entry) => <Row key={entry.subject} entry={entry} />)}
-        {value !== null && shown.length === 0 && (
-          <p className="px-page py-8 text-secondary">Nothing here.</p>
+      <div className="page-scroll px-page">
+        {value === null && <Waiting failure={failure} />}
+        {shown.length > 0 && (
+          <Group>
+            {shown.map((entry) => <Row key={entry.subject} entry={entry} />)}
+          </Group>
         )}
+        {value !== null && shown.length === 0 && <Empty>Nothing here.</Empty>}
       </div>
     </>
   );
@@ -78,15 +82,20 @@ function Row({ entry }: { entry: StartupEntry }) {
     }
   };
   return (
-    <div className="relative grid min-h-row grid-cols-[minmax(0,1fr)_176px] items-center gap-6 border-b border-rule px-page py-1">
+    <div className="lazy-row relative grid min-h-row grid-cols-[minmax(0,1fr)_11rem] items-center gap-6 px-4 py-1.5 transition-colors hover:bg-hover">
       {staged !== undefined && <StagedMark />}
       <div className="min-w-0 select-text">
-        <p className="truncate font-medium">{entry.title}</p>
-        <p className="truncate text-12 text-secondary" title={entry.command}>
+        <p className="truncate leading-[18px] font-medium" title={entry.title}>{entry.title}</p>
+        <p className="truncate text-12 leading-4 text-secondary" title={entry.command}>
           {SOURCE[entry.item.source]}
           {entry.command !== "" && <span className="pl-3 font-mono text-11 text-tertiary">{entry.command}</span>}
         </p>
-        {entry.warning !== null && <p className="text-12">{entry.warning}</p>}
+        {entry.warning !== null && (
+          <p className="flex items-start gap-1.5 pt-0.5 text-12 leading-4 text-warn">
+            <Icon name="warning" className="mt-px size-3.5" />
+            <span className="min-w-0 wrap-break-word">{entry.warning}</span>
+          </p>
+        )}
       </div>
       <Scale
         label={`${entry.title} at startup`}

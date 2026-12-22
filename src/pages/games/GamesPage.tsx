@@ -7,8 +7,9 @@ import { ipc } from "../../lib/ipc";
 import { usePreferences, useStore } from "../../lib/store";
 import { useReading } from "../../lib/useReading";
 import { Button } from "../../ui/Button";
-import { Alert, Empty } from "../../ui/Notice";
-import { StagedMark } from "../../ui/Group";
+import { Group, StagedMark } from "../../ui/Group";
+import { Icon } from "../../ui/Icon";
+import { Alert, Empty, Waiting } from "../../ui/Notice";
 import { PageHeader } from "../../ui/Page";
 import { Scale } from "../../ui/Scale";
 
@@ -29,9 +30,11 @@ const SETTING: Record<GameSetting, { title: string; choices: { id: string; label
   },
 };
 
+// The column names and the rows share these, so the two line up.
+const COLUMNS = "flex items-center gap-4 px-4 @max-[36rem]:gap-3 @min-[52rem]:gap-8";
 const WIDTH: Record<GameSetting, string> = {
-  graphics: "w-60 shrink-0",
-  fullscreenOptimizations: "w-40 shrink-0",
+  graphics: "w-48 shrink-0 @min-[52rem]:w-60",
+  fullscreenOptimizations: "w-36 shrink-0 @max-[36rem]:w-28 @min-[52rem]:w-40",
 };
 
 export function GamesPage() {
@@ -78,22 +81,29 @@ export function GamesPage() {
       >
         {addButton}
       </PageHeader>
-      <div className="page-scroll">
-        {value === null && <p className="px-page py-6 text-secondary">{failure ?? "Reading"}</p>}
+      <div className="@container page-scroll px-page">
+        {value === null && <Waiting failure={failure} />}
         {value?.length === 0 && (
           <Empty action={addButton}>Windows has not recognised any games yet. Add one yourself.</Empty>
         )}
         {value !== null && value.length > 0 && (
-          <div
-            aria-hidden
-            className="sticky top-0 z-10 flex h-7 items-center gap-8 border-b border-rule bg-canvas px-page text-12 text-tertiary"
-          >
-            <span className="flex-1">Program</span>
-            {showsCard && <span className={`${WIDTH.graphics} text-center`}>{SETTING.graphics.title}</span>}
-            <span className={`${WIDTH.fullscreenOptimizations} text-center`}>{SETTING.fullscreenOptimizations.title}</span>
-          </div>
+          <>
+            {/* The clear border stands in for the one of the box below. */}
+            <div
+              aria-hidden
+              className={`sticky top-0 z-10 h-9 border-x border-transparent glass-page text-12 text-secondary ${COLUMNS}`}
+            >
+              <span className="min-w-0 flex-1">Program</span>
+              {showsCard && <span className={`${WIDTH.graphics} text-center leading-4`}>{SETTING.graphics.title}</span>}
+              <span className={`${WIDTH.fullscreenOptimizations} text-center leading-4`}>
+                {SETTING.fullscreenOptimizations.title}
+              </span>
+            </div>
+            <Group>
+              {value.map((game) => <Row key={game.program} game={game} showsCard={showsCard} />)}
+            </Group>
+          </>
         )}
-        {value?.map((game) => <Row key={game.program} game={game} showsCard={showsCard} />)}
       </div>
     </>
   );
@@ -103,13 +113,18 @@ function Row({ game, showsCard }: { game: Game; showsCard: boolean }) {
   const isStaged = useStore((store) => game.settings.some(({ subject }) => subject in store.staged));
   const settings = game.settings.filter(({ setting }) => setting !== "graphics" || showsCard);
   return (
-    <div className="relative flex min-h-row items-center gap-8 border-b border-rule px-page py-1 hover:bg-panel">
+    <div className={`lazy-row relative min-h-row py-1.5 transition-colors hover:bg-hover ${COLUMNS}`}>
       {isStaged && <StagedMark />}
       <div className="min-w-0 flex-1 select-text">
-        <p className="truncate font-medium">{game.name}</p>
-        <p className="truncate font-mono text-11 text-tertiary" title={game.program}>
-          {game.installed ? game.program : `No longer here: ${game.program}`}
-        </p>
+        <p className="truncate leading-[18px] font-medium" title={game.name}>{game.name}</p>
+        {game.installed ? (
+          <p className="truncate font-mono text-11 leading-4 text-tertiary" title={game.program}>{game.program}</p>
+        ) : (
+          <p className="flex items-start gap-1.5 font-mono text-11 leading-4 text-warn" title={game.program}>
+            <Icon name="warning" className="mt-px size-3.5" />
+            <span className="line-clamp-2 min-w-0 wrap-anywhere">{`No longer here: ${game.program}`}</span>
+          </p>
+        )}
       </div>
       {settings.map((state) => <Setting key={state.setting} game={game} state={state} />)}
     </div>
