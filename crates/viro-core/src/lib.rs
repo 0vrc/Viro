@@ -9,6 +9,7 @@ pub mod games;
 pub mod jobs;
 pub mod journal;
 pub mod measure;
+pub mod memory;
 pub mod mode;
 pub mod plan;
 pub mod profile_file;

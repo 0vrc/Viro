@@ -265,7 +265,8 @@ pub fn held(changes: &[Change]) -> HashMap<Resource, Held> {
     held
 }
 
-fn now() -> u64 {
+/// Milliseconds since 1970, UTC.
+pub fn now() -> u64 {
     SystemTime::now()
         .duration_since(UNIX_EPOCH)
         .map_or(0, |elapsed| elapsed.as_millis() as u64)
