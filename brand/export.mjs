@@ -11,8 +11,9 @@ const icons = join(root, "src-tauri", "icons");
 const installer = join(root, "src-tauri", "windows");
 const work = mkdtempSync(join(tmpdir(), "viro-brand-"));
 
-const BLACK = [0, 0, 0];
-const WHITE = [255, 255, 255];
+// The colour at the top and at the bottom of an area.
+const VIOLET = [[46, 24, 104], [15, 3, 35]];
+const WHITE = [[255, 255, 255], [255, 255, 255]];
 
 function render(svg, sizes) {
   const out = mkdtempSync(join(work, "png-"));
@@ -91,8 +92,9 @@ function writeBmp(path, { width, height, background, panel, mark, x, y }) {
   bmp.writeUInt16LE(1, 26);
   bmp.writeUInt16LE(24, 28);
   for (let row = 0; row < height; row++) {
+    const fade = ([top, bottom]) => top.map((from, i) => Math.round(from + ((bottom[i] - from) * row) / height));
     for (let column = 0; column < width; column++) {
-      let color = panel && column < panel.width ? panel.color : background;
+      let color = fade(panel && column < panel.width ? panel.color : background);
       const [mx, my] = [column - x, row - y];
       if (mx >= 0 && my >= 0 && mx < mark.width && my < mark.height) {
         const at = (my * mark.width + mx) * 4;
@@ -109,7 +111,7 @@ function writeBmp(path, { width, height, background, panel, mark, x, y }) {
 try {
   mkdirSync(icons, { recursive: true });
   const small = render("icon-small.svg", [16, 24, 32]);
-  const large = render("icon.svg", [32, 48, 64, 128, 256, 512]);
+  const large = render("icon.svg", [48, 64, 80, 128, 256, 512]);
   writeIco(join(icons, "icon.ico"), [
     ...small,
     ...[48, 64, 256].map((size) => [size, large.get(size)]),
@@ -120,20 +122,19 @@ try {
   writeFileSync(join(icons, "icon.png"), large.get(512));
   writeFileSync(join(import.meta.dirname, "github-avatar.png"), large.get(512));
 
-  const white = decodePng(render("mark.svg", [72]).get(72));
-  const black = decodePng(render("mark-black.svg", [32]).get(32));
+  const mark = decodePng(large.get(80));
+  const smallMark = decodePng(small.get(32));
   writeBmp(join(installer, "nsis-sidebar.bmp"), {
-    width: 164, height: 314, background: BLACK, mark: white, x: 46, y: 121,
+    width: 164, height: 314, background: VIOLET, mark, x: 42, y: 117,
   });
   writeBmp(join(installer, "nsis-header.bmp"), {
-    width: 150, height: 57, background: WHITE, mark: black, x: 106, y: 12,
+    width: 150, height: 57, background: WHITE, mark: smallMark, x: 106, y: 12,
   });
   writeBmp(join(installer, "msi-dialog.bmp"), {
-    width: 493, height: 312, background: WHITE, panel: { width: 164, color: BLACK },
-    mark: white, x: 46, y: 120,
+    width: 493, height: 312, background: WHITE, panel: { width: 164, color: VIOLET }, mark, x: 42, y: 116,
   });
   writeBmp(join(installer, "msi-banner.bmp"), {
-    width: 493, height: 58, background: WHITE, mark: black, x: 448, y: 13,
+    width: 493, height: 58, background: WHITE, mark: smallMark, x: 448, y: 13,
   });
 } finally {
   rmSync(work, { recursive: true, force: true });

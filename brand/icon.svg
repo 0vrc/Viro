@@ -1,1 +1,29 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><path fill="#000" d="M0 0H64V64H0Z"/><g fill="#fff" transform="translate(12 12) scale(.625)"><path d="M4 4H22L38 60H24ZM30 4H60L43 52Z"/></g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="tile" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#9b85ff"/>
+      <stop offset=".5" stop-color="#6f4ae6"/>
+      <stop offset="1" stop-color="#4a1fa6"/>
+    </linearGradient>
+    <radialGradient id="light" cx=".28" cy="0" r=".9">
+      <stop offset="0" stop-color="#fff" stop-opacity=".42"/>
+      <stop offset="1" stop-color="#fff" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="edge" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff" stop-opacity=".6"/>
+      <stop offset=".4" stop-color="#fff" stop-opacity=".12"/>
+      <stop offset="1" stop-color="#fff" stop-opacity=".06"/>
+    </linearGradient>
+    <linearGradient id="blade" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff"/>
+      <stop offset="1" stop-color="#e6defd"/>
+    </linearGradient>
+  </defs>
+  <rect x="2" y="2" width="60" height="60" rx="14" fill="url(#tile)"/>
+  <rect x="2" y="2" width="60" height="60" rx="14" fill="url(#light)"/>
+  <rect x="2.5" y="2.5" width="59" height="59" rx="13.5" fill="none" stroke="url(#edge)"/>
+  <g transform="translate(12.6 13.8) scale(.605)" stroke-width="4" stroke-linejoin="round">
+    <path d="M30 4H60L43 52Z" fill="#fff" fill-opacity=".62" stroke="#fff" stroke-opacity=".62"/>
+    <path d="M4 4H22L38 60H24Z" fill="url(#blade)" stroke="url(#blade)"/>
+  </g>
+</svg>
