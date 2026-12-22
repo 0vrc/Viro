@@ -12,10 +12,12 @@ use viro_core::own::Own;
 use viro_core::resource::{Hive, Reading, Value};
 use viro_core::startup::{StartupItem, StartupSource};
 use windows::Win32::Storage::FileSystem::{
-    FILE_APPEND_DATA, FILE_FLAG_BACKUP_SEMANTICS, FILE_WRITE_DATA, WRITE_DAC,
+    FILE_ACCESS_RIGHTS, FILE_APPEND_DATA, FILE_FLAG_BACKUP_SEMANTICS, FILE_WRITE_ATTRIBUTES,
+    FILE_WRITE_DATA, WRITE_DAC, WRITE_OWNER,
 };
 use windows::Win32::System::TaskScheduler::{
-    IExecAction, IRegisteredTask, TASK_CREATE, TASK_LOGON_SERVICE_ACCOUNT, TASK_LOGON_TYPE,
+    IExecAction, IRegisteredTask, TASK_CREATE, TASK_CREATION, TASK_LOGON_SERVICE_ACCOUNT,
+    TASK_LOGON_TYPE,
 };
 use windows::Win32::System::Variant::VARIANT;
 use windows::Win32::UI::Shell::FOLDERID_ProgramFiles;
@@ -78,7 +80,13 @@ pub fn write(entry: Own, on: bool) -> Result<()> {
         Own::MemoryTask => {
             let _com = Apartment::multi();
             remove_task()?;
-            if on { create_task(&program) } else { Ok(()) }
+            if on {
+                // Creating fails when a task with this name exists. Taking one
+                // over could leave its first owner in control of it.
+                register_task(&program, TASK_CREATE)
+            } else {
+                Ok(())
+            }
         }
     }
 }
@@ -147,16 +155,22 @@ fn is_installed(program: &Path) -> bool {
 /// Asks Windows for the right to change a file or a folder, and changes nothing.
 /// Any answer but "denied" is a yes. A program that runs is "in use", for example.
 fn is_closed(path: &Path) -> bool {
-    // On a folder, the first two are the rights to add files and folders.
-    [FILE_WRITE_DATA, FILE_APPEND_DATA, WRITE_DAC]
-        .iter()
-        .all(|right| {
-            OpenOptions::new()
-                .access_mode(right.0)
-                .custom_flags(FILE_FLAG_BACKUP_SEMANTICS.0)
-                .open(path)
-                .is_err_and(|error| error.kind() == ErrorKind::PermissionDenied)
-        })
+    // On a folder, the first two are the rights to add files and folders. Each
+    // of the others is enough to get them.
+    const RIGHTS: [FILE_ACCESS_RIGHTS; 5] = [
+        FILE_WRITE_DATA,
+        FILE_APPEND_DATA,
+        FILE_WRITE_ATTRIBUTES,
+        WRITE_DAC,
+        WRITE_OWNER,
+    ];
+    RIGHTS.iter().all(|right| {
+        OpenOptions::new()
+            .access_mode(right.0)
+            .custom_flags(FILE_FLAG_BACKUP_SEMANTICS.0)
+            .open(path)
+            .is_err_and(|error| error.kind() == ErrorKind::PermissionDenied)
+    })
 }
 
 /// True for the task VIRO makes. Only an administrator can register one with a
@@ -186,16 +200,14 @@ fn remove_task() -> Result<()> {
     }
 }
 
-fn create_task(program: &Path) -> Result<()> {
+fn register_task(program: &Path, how: TASK_CREATION) -> Result<()> {
     let none = VARIANT::default();
-    // Creating fails when a task with this name exists. Taking one over could
-    // leave its first owner in control of it.
     // SAFETY: every string outlives the call.
     unsafe {
         task::root()?.RegisterTask(
             &BSTR::from(TASK),
             &BSTR::from(task_definition(program)),
-            TASK_CREATE.0,
+            how.0,
             &none,
             &none,
             TASK_LOGON_SERVICE_ACCOUNT,
@@ -206,8 +218,8 @@ fn create_task(program: &Path) -> Result<()> {
     .map(|_| ())
 }
 
-/// It has no trigger, so it runs only when VIRO starts it. It holds only the two
-/// privileges that cleaning needs. A second start waits for the first to end.
+/// It has no trigger, so it runs only when VIRO starts it. A second start waits
+/// for the first to end. Windows refuses a list of privileges for SYSTEM.
 fn task_definition(program: &Path) -> String {
     let program = program
         .display()
@@ -224,10 +236,6 @@ fn task_definition(program: &Path) -> String {
     <Principal id="System">
       <UserId>S-1-5-18</UserId>
       <RunLevel>HighestAvailable</RunLevel>
-      <RequiredPrivileges>
-        <Privilege>SeIncreaseQuotaPrivilege</Privilege>
-        <Privilege>SeProfileSingleProcessPrivilege</Privilege>
-      </RequiredPrivileges>
     </Principal>
   </Principals>
   <Settings>
@@ -248,6 +256,8 @@ fn task_definition(program: &Path) -> String {
 
 #[cfg(test)]
 mod tests {
+    use windows::Win32::System::TaskScheduler::TASK_VALIDATE_ONLY;
+
     use super::*;
 
     /// On GitHub this runs as administrator, who can write to all of them.
@@ -288,7 +298,19 @@ mod tests {
         assert!(text.contains(r"<Command>C:\Program Files\A &amp; B\viro.exe</Command>"));
         assert!(text.contains("<Arguments>memory --pipe $(Arg0)</Arguments>"));
         assert_eq!(text.matches("<Exec>").count(), 1);
-        assert_eq!(text.matches("<Privilege>").count(), 2);
         assert!(!text.contains("<Triggers>"));
+    }
+
+    /// Windows only checks the text here. It registers no task and returns none,
+    /// which shows up as an error with the code for success.
+    #[test]
+    fn windows_accepts_the_task() {
+        let _com = Apartment::multi();
+        let program = Path::new(r"C:\Program Files\A & B\viro.exe");
+        let answer = register_task(program, TASK_VALIDATE_ONLY);
+        assert!(
+            matches!(answer, Err(ViroError::Windows { code: 0, .. })),
+            "{answer:?}"
+        );
     }
 }

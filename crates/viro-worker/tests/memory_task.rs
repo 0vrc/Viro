@@ -24,8 +24,8 @@ use viro_windows::settings::{Windows, own};
 use viro_windows::{elevation::is_elevated, facts::facts, pipe::PipeServer};
 use viro_worker::{MemoryClient, run_memory};
 
-/// The process that the task starts leaves this next to itself.
-const TOKEN: &str = "token.csv";
+/// The process that the task starts leaves its account in this file.
+const ACCOUNT: &str = "account.txt";
 
 /// Windows needs no password from a person here, and the account is gone afterwards.
 const AS_A_NORMAL_ACCOUNT: &str = r#"
@@ -103,22 +103,9 @@ fn administrator() {
         .unwrap();
     assert!(status.success(), "the normal account: {status}");
 
-    let token = std::fs::read_to_string(TOKEN).unwrap();
-    println!("the process of the task:\n{token}");
-    assert!(token.contains("S-1-5-18"), "it does not run as SYSTEM");
-    let privileges: Vec<_> = token
-        .split('"')
-        .filter(|text| text.starts_with("Se") && text.ends_with("Privilege"))
-        // Every process on Windows has this one.
-        .filter(|name| *name != "SeChangeNotifyPrivilege")
-        .collect();
-    assert_eq!(
-        privileges,
-        [
-            "SeIncreaseQuotaPrivilege",
-            "SeProfileSingleProcessPrivilege"
-        ]
-    );
+    let account = std::fs::read_to_string(ACCOUNT).unwrap();
+    println!("the task runs as {account}");
+    assert!(account.contains("S-1-5-18"), "that is not SYSTEM");
 
     change(&Intent::Undo {
         subject: Own::MemoryTask.subject().into(),
@@ -131,12 +118,9 @@ fn administrator() {
 
 /// What `viro.exe memory` does, with a note about who does it.
 fn clean_for(pipe: &str) {
-    let who = Command::new("whoami.exe")
-        .args(["/user", "/priv", "/fo", "csv", "/nh"])
-        .output()
-        .unwrap();
+    let who = Command::new("whoami.exe").arg("/user").output().unwrap();
     std::fs::write(
-        std::env::current_exe().unwrap().with_file_name(TOKEN),
+        std::env::current_exe().unwrap().with_file_name(ACCOUNT),
         who.stdout,
     )
     .unwrap();

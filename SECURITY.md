@@ -22,27 +22,29 @@ open a public issue.
 
 ## Cleaning memory
 
-A second process cleans memory. It understands the names of the seven parts of
-memory and nothing else.
+A second process cleans memory. A list of names from the seven parts of memory is
+the only message it understands.
 
 - Without the scheduled task, one Windows prompt starts it, and it runs as long as
-  VIRO does. That includes the time VIRO sits next to the clock without a window.
+  VIRO does. That includes the time VIRO sits in the tray without a window.
 - With the scheduled task, there is no prompt. The task runs the same process as
-  SYSTEM. Anyone who is signed in can start the task.
-- The task has no trigger. It holds two privileges,
-  `SeIncreaseQuotaPrivilege` and `SeProfileSingleProcessPrivilege`.
-- The process works only for the program that is its own file. Started by
-  anything else, it ends without cleaning.
+  SYSTEM, with all its rights, because Windows does not let a task limit them for
+  that account. What limits the process is the one message it understands.
+- The task has no trigger. Anyone who is signed in can start it. Only an
+  administrator can change it.
+- The process cleans only for a program that runs from VIRO's own file.
 - VIRO makes the task only when it sits in Program Files and no normal program
-  can change its file or its folder.
+  can change its file or its folder. It checks this when you switch the task on.
 - Switching the task on or off is a change like any other, with a review, a place
   in History and an undo. Uninstalling VIRO removes the task, also when you keep
   your other changes.
 - UAC stays as it is.
 
-What is left: a program running as you could tamper with VIRO, or change its
-settings file, and make it clean memory. That includes the parts that can freeze
-the PC for a moment. Through this process it can do nothing more.
+What is left: any program that runs on this PC, for you or for someone else who is
+signed in, could put its own code into VIRO or change VIRO's settings file. Then it
+can clean memory as often as it likes, also the parts that can freeze the PC for a
+moment. It can also keep the task busy, so that VIRO cannot clean. Through this
+process it can do nothing more.
 
 ## Known limit
 
