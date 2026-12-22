@@ -76,8 +76,11 @@
 }
 
 /* Every colour, once, as light-dark(light, dark). `tokens.test.ts` reads this
-   file and checks the contrast of each pair, so keep the values as plain hex. */
-:root {
+   file and checks the contrast of each pair, so keep the values as plain hex.
+   The build settles each colour where it is declared, so an element with a
+   theme of its own needs them too. */
+:root,
+[data-theme] {
   color-scheme: light dark;
 
   /* The colours Windows itself uses for a window without glass. */
@@ -102,7 +105,9 @@
   --c-shadow-deep: light-dark(rgb(24 20 40 / 0.28), rgb(0 0 0 / 0.7));
   --c-edge: light-dark(rgb(255 255 255 / 0.7), rgb(255 255 255 / 0.07));
   --c-scrim: light-dark(rgb(24 20 40 / 0.18), rgb(0 0 0 / 0.45));
+}
 
+:root {
   --row: 3.25rem;
   --nav: 1.8125rem;
   --control: 1.75rem;

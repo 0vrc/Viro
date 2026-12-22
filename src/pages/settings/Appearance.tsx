@@ -167,9 +167,11 @@ function Preview({ theme }: { theme: Look["theme"] }) {
 }
 
 function Scene({ theme, className = "" }: { theme: "light" | "dark"; className?: string }) {
+  const accent = useAppearance((look) => look.accent);
   return (
     <span
       data-theme={theme}
+      data-accent={accent}
       className={`absolute inset-0 flex rounded-control border border-rule-strong bg-[color-mix(in_srgb,var(--c-chrome),var(--c-accent)_22%)] p-1 ${className}`}
     >
       <span className="grid w-6 content-start gap-1 p-0.5">
