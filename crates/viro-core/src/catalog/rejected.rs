@@ -125,9 +125,9 @@ pub static REJECTED: &[Rejected] = &[
         "Windows would no longer warn you about a downloaded program that is known to be bad.",
     ),
     rejected(
-        "Clearing standby memory",
+        "Combining equal memory pages",
         Verdict::Harmful,
-        "Standby memory is already free for games to use. Clearing it makes Windows read the same files from disk again.",
+        "It makes Windows share equal pages of memory between programs, which Microsoft switched off by default in 2016 after researchers used such sharing to attack its Edge browser.",
     ),
     rejected(
         "Turning off the page file",

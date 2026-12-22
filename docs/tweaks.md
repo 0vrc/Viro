@@ -2344,7 +2344,7 @@ Competitive Gaming, plus power settings made for desktop PCs. Clearly more power
 | Closing frozen apps at once when you shut down | Harmful | Programs that are still saving look frozen too, so this loses work. |
 | Turning off automatic maintenance | Harmful | It also stops drive optimization, which solid state drives need to stay fast. |
 | Turning off SmartScreen or the Mark of the Web | Harmful | Windows would no longer warn you about a downloaded program that is known to be bad. |
-| Clearing standby memory | Harmful | Standby memory is already free for games to use. Clearing it makes Windows read the same files from disk again. |
+| Combining equal memory pages | Harmful | It makes Windows share equal pages of memory between programs, which Microsoft switched off by default in 2016 after researchers used such sharing to attack its Edge browser. |
 | Turning off the page file | Harmful | Games and apps crash when memory runs out, even on PCs with a lot of it. |
 | Turning off TCP auto-tuning | Harmful | It caps download speed on fast connections. |
 | Turning off processor idle states | Harmful | Every core runs hot all the time, which leaves less room for the boost clock that games need. |
