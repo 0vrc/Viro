@@ -104,7 +104,7 @@ export function MeasurePage() {
           {hasRuns && (
             <>
               <div className="min-w-0">
-                <p className="px-1 pb-2 font-mono text-12 wrap-anywhere text-secondary select-text">{program}</p>
+                <p className="pb-2 font-mono text-12 wrap-anywhere text-secondary select-text">{program}</p>
                 {/* Not clipped, because the tooltips of the first strip reach above the box. */}
                 <div className="divide-y divide-rule rounded-group border border-rule bg-panel">
                   {METRICS.map(({ id, name, unit, detail }) => (

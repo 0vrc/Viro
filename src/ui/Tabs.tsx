@@ -9,7 +9,7 @@ interface Props<T> {
 /** A row of words that narrows what a page shows. */
 export function Tabs<T extends string | null>({ label, tabs, current, onPick }: Props<T>) {
   return (
-    <div role="group" aria-label={label} className="flex shrink-0 flex-wrap gap-1 px-[calc(var(--page)-0.375rem)] pb-3">
+    <div role="group" aria-label={label} className="flex shrink-0 flex-wrap gap-1 px-page pb-3">
       {tabs.map(([id, name, number]) => (
         <button
           key={name}

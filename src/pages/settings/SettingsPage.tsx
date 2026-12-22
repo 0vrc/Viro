@@ -24,7 +24,7 @@ export function SettingsPage() {
     <>
       <PageHeader title="Settings" />
       <div className="page-scroll px-page">
-        <div className="grid max-w-4xl gap-gap">
+        <div className="grid max-w-5xl gap-gap">
           <Group title="Changes">
             <Switch
               title="Show advanced tweaks"

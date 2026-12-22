@@ -15,7 +15,7 @@ export function Group({ label, title, note, action, className = "", children }: 
   return (
     <section aria-label={label} className={`min-w-0 ${className}`}>
       {title !== undefined && (
-        <div className="flex min-h-control items-center gap-4 px-1 pb-2">
+        <div className="flex min-h-control items-center gap-4 pb-2">
           <div className="min-w-0 flex-1">
             <h2 className="font-semibold">{title}</h2>
             {note !== undefined && <p className="max-w-2xl text-12 text-pretty text-secondary">{note}</p>}

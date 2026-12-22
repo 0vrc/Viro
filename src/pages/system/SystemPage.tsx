@@ -112,7 +112,7 @@ function Programs() {
           {usage.processorPercent === null ? "being measured" : `${usage.processorPercent.toFixed(0)}% in use`}.
         </Level>
       </div>
-      <p className="px-1 pt-2 pb-1 text-12 text-secondary">
+      <p className="pt-2 pb-1 text-12 text-secondary">
         Updates every two seconds. Memory is what no other program shares. To close a program, use the program itself or Task Manager.
       </p>
       {/* The box is drawn by the cells, so the column names can stay above it while the rows scroll. */}
@@ -192,7 +192,7 @@ function Repair() {
   }
   return (
     <div className="max-w-5xl">
-      <p className="px-1 pb-2 text-secondary">
+      <p className="pb-2 text-secondary">
         These tools are part of Windows. VIRO starts them and shows what they answer. They cannot be undone.
       </p>
       <ul className="divide-y divide-rule overflow-hidden rounded-group border border-rule bg-panel">
