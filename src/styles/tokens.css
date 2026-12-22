@@ -133,6 +133,18 @@
   color-scheme: dark;
 }
 
+/* Dark text on light looks thinner than light text on dark. */
+[data-theme="light"] {
+  --font-weight-medium: 600;
+  --font-weight-semibold: 700;
+}
+@media (prefers-color-scheme: light) {
+  [data-theme="system"] {
+    --font-weight-medium: 600;
+    --font-weight-semibold: 700;
+  }
+}
+
 /* accent and accent-2 are the two ends of a fill, on-accent is the text on it.
    The attribute also works on a swatch, so Settings holds no second list. */
 :root,
