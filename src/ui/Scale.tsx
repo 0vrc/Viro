@@ -96,7 +96,7 @@ function marks(current: boolean, wanted: boolean, isDefault: boolean, before: bo
   return notes.length > 0 && <span className="sr-only">, {notes.join(", ")}</span>;
 }
 
-function Mark({ current, wanted }: { current: boolean; wanted: boolean }) {
+export function Mark({ current, wanted }: { current: boolean; wanted: boolean }) {
   if (current && wanted) {
     return <span className="size-3.5 rounded-full accent-fill shadow-control" />;
   }

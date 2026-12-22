@@ -28,6 +28,11 @@ export function Problem({ children }: { children: ReactNode }) {
   );
 }
 
+/** Stands in for a reading that is not there yet, or says why it never came. */
+export function Waiting({ failure }: { failure: string | null }) {
+  return failure === null ? <p className="py-6 text-secondary">Reading</p> : <Problem>{failure}</Problem>;
+}
+
 /** Says why a page has nothing to show, and what to do about it. */
 export function Empty({ children, action }: { children: ReactNode; action?: ReactNode }) {
   return (

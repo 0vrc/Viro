@@ -103,9 +103,6 @@
   --c-edge: light-dark(rgb(255 255 255 / 0.7), rgb(255 255 255 / 0.07));
   --c-scrim: light-dark(rgb(24 20 40 / 0.18), rgb(0 0 0 / 0.45));
 
-  --face: "Inter Variable", "Segoe UI Variable Text", "Segoe UI", sans-serif;
-  --stretch: 100%;
-
   --row: 3.25rem;
   --nav: 1.8125rem;
   --control: 1.75rem;
@@ -210,6 +207,11 @@
   --gap: 1.75rem;
 }
 
+:root,
+[data-font="inter"] {
+  --face: "Inter Variable", "Segoe UI Variable Text", "Segoe UI", sans-serif;
+  --stretch: 100%;
+}
 [data-font="segoe"] {
   --face: "Segoe UI Variable Text", "Segoe UI", sans-serif;
 }
@@ -324,6 +326,40 @@
 @utility glass {
   background-color: color-mix(in srgb, var(--c-glass) var(--glass-alpha), transparent);
   backdrop-filter: var(--glass-filter);
+}
+
+/* The same for a heading that stays while its rows scroll by. */
+@utility glass-page {
+  background-color: color-mix(in srgb, var(--c-canvas) var(--glass-alpha), transparent);
+  backdrop-filter: var(--glass-filter);
+}
+
+/* The browser's own range field. `--fill` says how far the accent reaches. */
+@utility slider {
+  height: var(--control);
+  appearance: none;
+  background: none;
+
+  &::-webkit-slider-runnable-track {
+    height: 0.25rem;
+    border-radius: 1rem;
+    background: linear-gradient(to right, var(--c-accent) var(--fill), var(--c-rule-strong) 0);
+  }
+
+  &::-webkit-slider-thumb {
+    width: 1rem;
+    height: 1rem;
+    margin-top: -0.375rem;
+    appearance: none;
+    border: 0.0625rem solid var(--c-control);
+    border-radius: 50%;
+    background: #ffffff;
+    box-shadow: 0 1px 2px var(--c-shadow);
+  }
+
+  &:disabled {
+    opacity: 0.5;
+  }
 }
 
 /* The part of a page that scrolls. The change tray floats over its end. */
