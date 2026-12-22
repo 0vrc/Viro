@@ -3,7 +3,7 @@ import type { Evidence } from "../../lib/generated/Evidence";
 import type { ListedTweak } from "../../lib/generated/ListedTweak";
 import { ipc } from "../../lib/ipc";
 import { useStore } from "../../lib/store";
-import { currentChoice, isSuggested } from "../../lib/tweaks";
+import { currentChoice, isSuggested, note } from "../../lib/tweaks";
 import { IMPACT, RESTART, RISK, TIER } from "../../lib/words";
 import { Button } from "../../ui/Button";
 import { Icon } from "../../ui/Icon";
@@ -48,6 +48,7 @@ export function Inspector({ tweak }: { tweak: ListedTweak }) {
   }, [select]);
 
   const changed = state?.changed ?? null;
+  const now = note(state);
   const suggestion = isSuggested(tweak, state) && !isStaged ? tweak.recommended : null;
   return (
     <aside
@@ -65,7 +66,9 @@ export function Inspector({ tweak }: { tweak: ListedTweak }) {
         <p className="px-5 pt-0.5 font-mono text-12 wrap-anywhere text-tertiary">{tweak.technicalName}</p>
       )}
       <p className="px-5 pt-2 text-secondary">{tweak.effect}</p>
-      <div className="mx-5 mt-4 rounded-group border border-rule bg-canvas px-3 pt-3 pb-2">
+      {now !== null && <p className="px-5 pt-2 font-medium text-warn">{now}</p>}
+      {/* A scale takes the whole width, because its longest labels need it. */}
+      <div className={`mt-5 mb-1 ${state?.current.kind === "choice" ? "" : "px-5"}`}>
         <TweakScale tweak={tweak} place="details" />
       </div>
 

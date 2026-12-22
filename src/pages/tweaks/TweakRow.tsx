@@ -3,7 +3,7 @@ import type { ListedTweak } from "../../lib/generated/ListedTweak";
 import type { Tweak } from "../../lib/generated/Tweak";
 import type { TweakState } from "../../lib/generated/TweakState";
 import { useStore } from "../../lib/store";
-import { currentChoice, wantedChoice } from "../../lib/tweaks";
+import { currentChoice, note, wantedChoice } from "../../lib/tweaks";
 import { StagedMark } from "../../ui/Group";
 import { Mark, Scale } from "../../ui/Scale";
 import { TierMark } from "../../ui/TierMark";
@@ -66,12 +66,8 @@ export const TweakRow = memo(function TweakRow({ tweak }: { tweak: ListedTweak }
 
 /** What the tweak does, unless there is something to know about it right now. */
 function Effect({ tweak, state }: { tweak: Tweak; state: TweakState | undefined }) {
-  if (state?.restartPending === true) {
-    return <span className="text-warn">Changed. Waiting for a restart.</span>;
-  }
-  return state?.changed?.drifted === true
-    ? <span className="text-warn">Something else changed this after VIRO did.</span>
-    : tweak.effect;
+  const now = note(state);
+  return now === null ? tweak.effect : <span className="text-warn">{now}</span>;
 }
 
 export function TweakScale({ tweak, place }: { tweak: Tweak; place: "row" | "details" }) {
@@ -83,8 +79,11 @@ export function TweakScale({ tweak, place }: { tweak: Tweak; place: "row" | "det
     return <p className="text-tertiary">Reading</p>;
   }
   if (state.current.kind === "unavailable") {
+    const { reason } = state.current;
     return (
-      <p className="line-clamp-2 text-12 wrap-break-word text-tertiary">{state.current.reason}</p>
+      <p title={reason} className={`text-12 wrap-break-word text-tertiary ${place === "row" ? "line-clamp-2" : ""}`}>
+        {reason}
+      </p>
     );
   }
   return (

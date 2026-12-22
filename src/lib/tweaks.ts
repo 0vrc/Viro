@@ -123,6 +123,14 @@ export function isVisible(
   }
 }
 
+/** What to know about a tweak right now. */
+export function note(state: TweakState | undefined): string | null {
+  if (state?.restartPending === true) {
+    return "Changed. Waiting for a restart.";
+  }
+  return state?.changed?.drifted === true ? "Something else changed this after VIRO did." : null;
+}
+
 /**
  * Where a setting stands against the Windows default. The overview draws one
  * mark for each.
