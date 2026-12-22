@@ -5,8 +5,10 @@ import { type Metric, RUNS, type Side, type Verdict, compare, useTest } from "..
 import { useKeptState } from "../../lib/useKeptState";
 import { Button } from "../../ui/Button";
 import { Dialog } from "../../ui/Dialog";
+import { Group } from "../../ui/Group";
 import { Alert } from "../../ui/Notice";
 import { PageHeader } from "../../ui/Page";
+import { Select } from "../../ui/Select";
 import { FrameTimes, RunStrip } from "./charts";
 
 const METRICS: { id: Metric; name: string; unit: string; detail: string }[] = [
@@ -66,6 +68,7 @@ export function MeasurePage() {
   const hasRuns = before.length + after.length > 0;
   const last = { before: before.at(-1), after: after.at(-1) };
   const highest = Math.max(1, ...[last.before, last.after].flatMap((capture) => capture?.slowestMs ?? []));
+  const step = before.length < RUNS ? "before" : after.length < RUNS ? "after" : null;
   return (
     <>
       {status.kind === "failed" && <Alert>{status.message}</Alert>}
@@ -75,50 +78,68 @@ export function MeasurePage() {
       >
         {hasRuns && <Button kind="quiet" disabled={isBusy} onClick={test.clear}>Start over</Button>}
       </PageHeader>
-      <div className="page-scroll">
-        <div className="flex flex-wrap items-end gap-x-6 gap-y-3 border-y border-rule px-page py-3">
-          <Recorder side="before" runs={before.length} disabled={isBusy} onRecord={record} />
-          <Recorder side="after" runs={after.length} disabled={isBusy || before.length === 0} onRecord={record} />
-          <label>
-            <span className="block pb-1 text-12 text-secondary">Length</span>
-            <select
-              value={seconds}
-              disabled={isBusy}
-              onChange={(event) => { setSeconds(Number(event.target.value)); }}
-              className="h-7 rounded-control border border-control bg-canvas px-2 text-primary"
-            >
-              {LENGTHS.map((length) => <option key={length} value={length}>{length} seconds</option>)}
-            </select>
-          </label>
-          <p role="status" className="min-h-7 min-w-60 leading-7 flex-1 font-medium">{isBusy && status.text}</p>
-        </div>
+      <div className="page-scroll px-page @container">
+        <div className="grid max-w-5xl gap-gap">
+          <div className="flex flex-wrap items-end gap-x-3 gap-y-3 rounded-group border border-rule bg-panel px-4 py-3">
+            <Recorder side="before" runs={before.length} isStep={step === "before"} disabled={isBusy} onRecord={record} />
+            <Recorder
+              side="after"
+              runs={after.length}
+              isStep={step === "after"}
+              disabled={isBusy || before.length === 0}
+              onRecord={record}
+            />
+            <label>
+              <span className="block pb-1 text-12 text-secondary">Length</span>
+              <Select value={seconds} disabled={isBusy} onChange={(event) => { setSeconds(Number(event.target.value)); }}>
+                {LENGTHS.map((length) => <option key={length} value={length}>{length} seconds</option>)}
+              </Select>
+            </label>
+            {/* A fixed basis, so that the words arriving never moves the line or the controls. */}
+            <p role="status" className="-my-1.5 flex min-h-10 grow basis-44 items-center font-medium text-pretty">
+              {isBusy && status.text}
+            </p>
+          </div>
 
-        {hasRuns && (
-          <>
-            <p className="px-page pt-6 font-mono text-12 text-secondary select-text">{program}</p>
-            {METRICS.map(({ id, name, unit, detail }) => (
-              <section key={id} className="grid grid-cols-[220px_minmax(0,1fr)] gap-8 border-b border-rule px-page py-5">
-                <div>
-                  <h2 className="display text-15 font-medium">{name}</h2>
-                  <Answer verdict={compare(before.map((run) => run[id]), after.map((run) => run[id]))} />
-                  <p className="mt-1 text-12 text-tertiary">{detail}</p>
+          {hasRuns && (
+            <>
+              <div className="min-w-0">
+                <p className="px-1 pb-2 font-mono text-12 wrap-anywhere text-secondary select-text">{program}</p>
+                {/* Not clipped, because the tooltips of the first strip reach above the box. */}
+                <div className="divide-y divide-rule rounded-group border border-rule bg-panel">
+                  {METRICS.map(({ id, name, unit, detail }) => (
+                    <section
+                      key={id}
+                      className="grid items-center gap-x-6 gap-y-3 px-4 py-4 @min-[50rem]:grid-cols-[19rem_minmax(0,1fr)]"
+                    >
+                      <div>
+                        <h2 className="font-medium text-secondary">{name}</h2>
+                        <Answer verdict={compare(before.map((run) => run[id]), after.map((run) => run[id]))} />
+                        <p className="mt-1 text-12 text-pretty text-secondary">{detail}</p>
+                      </div>
+                      <RunStrip
+                        label={name}
+                        unit={unit}
+                        before={before.map((run) => run[id])}
+                        after={after.map((run) => run[id])}
+                      />
+                    </section>
+                  ))}
                 </div>
-                <RunStrip label={name} unit={unit} before={before.map((run) => run[id])} after={after.map((run) => run[id])} />
-              </section>
-            ))}
-            <section className="border-b border-rule px-page py-5">
-              <h2 className="display text-15 font-medium">Frame times of the last run</h2>
-              <p className="pb-4 text-12 text-tertiary">
-                The longest frame in each moment, on one scale for both. Lower and flatter is smoother.
-              </p>
-              <div className="flex gap-8">
-                {last.before && <FrameTimes name="Before" capture={last.before} highest={highest} />}
-                {last.after && <FrameTimes name="After" capture={last.after} highest={highest} />}
               </div>
-            </section>
-            <Runs />
-          </>
-        )}
+              <Group
+                title="Frame times of the last run"
+                note="The longest frame in each moment, on one scale for both. Lower and flatter is smoother."
+              >
+                <div className="grid gap-6 px-4 py-3 @min-[46rem]:auto-cols-fr @min-[46rem]:grid-flow-col">
+                  {last.before && <FrameTimes name="Before" capture={last.before} highest={highest} />}
+                  {last.after && <FrameTimes name="After" capture={last.after} highest={highest} />}
+                </div>
+              </Group>
+              <Runs />
+            </>
+          )}
+        </div>
       </div>
       {status.kind === "choosing" && (
         <Dialog
@@ -126,11 +147,11 @@ export function MeasurePage() {
           onClose={() => { setStatus({ kind: "idle" }); }}
           footer={<Button className="ml-auto" onClick={() => { setStatus({ kind: "idle" }); }}>Cancel</Button>}
         >
-          <ul>
+          <ul className="divide-y divide-rule overflow-hidden rounded-group border border-rule bg-panel">
             {status.captures.map((capture, index) => (
-              <li key={index} className="flex items-center gap-4 border-b border-rule py-3 last:border-b-0">
-                <span className="min-w-0 flex-1 truncate text-15">{capture.program}</span>
-                <span className="text-secondary">{capture.averageFps.toFixed(0)} FPS</span>
+              <li key={index} className="flex min-h-row items-center gap-4 px-4 py-2">
+                <span className="min-w-0 flex-1 truncate font-medium" title={capture.program}>{capture.program}</span>
+                <span className="text-secondary tabular-nums">{capture.averageFps.toFixed(0)} FPS</span>
                 <Button
                   onClick={() => {
                     test.add(status.side, capture);
@@ -148,14 +169,32 @@ export function MeasurePage() {
   );
 }
 
-function Recorder(props: { side: Side; runs: number; disabled: boolean; onRecord: (side: Side) => Promise<void> }) {
-  const { side, runs, disabled, onRecord } = props;
-  const isNext = runs < RUNS;
+interface RecorderProps {
+  side: Side;
+  runs: number;
+  /** Whether this side is what to record next. */
+  isStep: boolean;
+  disabled: boolean;
+  onRecord: (side: Side) => Promise<void>;
+}
+
+function Recorder({ side, runs, isStep, disabled, onRecord }: RecorderProps) {
+  const done = side === "before" ? "border-control bg-control" : "border-active bg-active";
   return (
     <div role="group" aria-label={`Runs ${side} the change`}>
-      <p aria-hidden className="pb-1 text-12 text-secondary">{side === "before" ? "Before" : "After"} the change</p>
-      <Button kind={isNext ? "primary" : "plain"} disabled={disabled} onClick={() => void onRecord(side)}>
-        {isNext ? `Record run ${String(runs + 1)} of ${String(RUNS)}` : "Record another run"}
+      <p aria-hidden className="flex items-center gap-1 pb-1 text-12 text-secondary">
+        <span className="mr-1">{side === "before" ? "Before" : "After"} the change</span>
+        {Array.from({ length: RUNS }, (_, index) => (
+          <span key={index} className={`size-2 rounded-full border ${index < runs ? done : "border-control"}`} />
+        ))}
+      </p>
+      <Button
+        kind={isStep ? "primary" : "plain"}
+        className="min-w-37"
+        disabled={disabled}
+        onClick={() => void onRecord(side)}
+      >
+        {runs < RUNS ? `Record run ${String(runs + 1)} of ${String(RUNS)}` : "Record another run"}
       </Button>
     </div>
   );
@@ -166,13 +205,13 @@ function Answer({ verdict }: { verdict: Verdict }) {
     case "needsRuns": {
       const { before, after } = verdict;
       const missing = [before > 0 && `${String(before)} before`, after > 0 && `${String(after)} after`].filter(Boolean);
-      return <p className="text-secondary">Runs still needed: {missing.join(", ")}</p>;
+      return <p className="text-15 font-semibold">Runs still needed: {missing.join(", ")}</p>;
     }
     case "noChange":
-      return <p className="font-medium">No measurable change</p>;
+      return <p className="display text-20 font-semibold">No measurable change</p>;
     case "change":
       return (
-        <p className="font-medium">
+        <p className="display text-20 font-semibold text-pretty">
           {Math.abs(verdict.percent).toFixed(0)}% {verdict.percent > 0 ? "higher" : "lower"} after the change
         </p>
       );
@@ -185,10 +224,9 @@ function Runs() {
     test[side].map((capture, index) => ({ side, capture, index })),
   );
   return (
-    <section className="max-w-4xl px-page py-5">
-      <h2 className="display pb-2 text-15 font-medium">Every run</h2>
-      <table className="w-full text-right tabular-nums select-text">
-        <thead className="text-12 text-tertiary">
+    <Group title="Every run">
+      <table className="w-full text-right tabular-nums select-text [&_td]:px-2 [&_td]:py-1 [&_td:first-child]:pl-4 [&_th]:px-2 [&_th:first-child]:pl-4">
+        <thead className="text-12 text-secondary">
           <tr className="border-b border-rule [&>th]:py-2 [&>th]:font-normal">
             <th className="text-left">Run</th>
             <th>Average FPS</th>
@@ -198,12 +236,12 @@ function Runs() {
             <th><span className="sr-only">Remove</span></th>
           </tr>
         </thead>
-        <tbody>
+        <tbody className="divide-y divide-rule">
           {runs.map(({ side, capture, index }) => {
             const name = `${side === "before" ? "Before" : "After"} ${String(index + 1)}`;
             return (
-              <tr key={name} className="border-b border-rule">
-                <td className="text-left">{name}</td>
+              <tr key={name}>
+                <td className="text-left font-medium">{name}</td>
                 <td>{capture.averageFps.toFixed(1)}</td>
                 <td>{capture.lowFps.toFixed(1)}</td>
                 <td>{capture.medianMs.toFixed(2)} ms</td>
@@ -216,6 +254,6 @@ function Runs() {
           })}
         </tbody>
       </table>
-    </section>
+    </Group>
   );
 }
