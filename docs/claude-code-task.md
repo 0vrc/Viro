@@ -13,7 +13,7 @@ You are continuing development of VIRO, a Rust/Tauri Windows optimizer. Follow
 
 ## Context
 
-VIRO has 158 tweaks and refuses 46 popular ones with reasons. A comparison with
+VIRO has 157 tweaks and refuses 47 popular ones with reasons. A comparison with
 Hone.gg and FpsTweak was just done. Already added: Edge, Firefox and Visual Studio
 diagnostic data policies, a Discord and Steam cache cleanup place, and 18 new
 refusals (interrupt steering, VBS/Hyper-V, timer and DPC presets, offloads,
@@ -64,7 +64,7 @@ tests, docs and changelog.
 ## Out of scope
 
 In-game overlays, driver downloads, cloud backup, pro-player configs, game deals,
-RAM cleaners, timer resolution, MSI or affinity changes, firmware writes, and
+timer resolution, MSI or affinity changes, firmware writes, and
 anything that disables a security feature.
 
 ## Report back
