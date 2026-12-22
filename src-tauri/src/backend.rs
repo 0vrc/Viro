@@ -312,13 +312,13 @@ impl Backend {
         cleaner.as_mut().ok_or_else(unexpected_answer)?.empty(areas)
     }
 
-    /// The next clean shows no Windows prompt.
+    /// The next clean shows no Windows prompt. While one is open, this is false.
     pub fn may_empty_memory(&self) -> bool {
         !self.needs_prompt()
             || self
                 .cleaner
                 .try_lock()
-                .map_or(true, |cleaner| cleaner.is_some())
+                .is_ok_and(|cleaner| cleaner.is_some())
             || self.has_memory_task()
     }
 

@@ -124,7 +124,8 @@ impl Background {
     }
 
     pub fn view(&self) -> MemoryView {
-        let allowed = self.backend.may_empty_memory();
+        // While a clean runs, the backend cannot tell.
+        let allowed = self.cleaning.load(Ordering::Acquire) || self.backend.may_empty_memory();
         let state = self.state();
         MemoryView {
             areas: AREAS,
@@ -146,6 +147,8 @@ impl Background {
     pub fn change(self: &Arc<Self>, settings: MemorySettings) -> Result<()> {
         let settings = settings.checked()?;
         let mut state = self.state();
+        // First, so an error means that nothing changed.
+        save(&self.folder.join(SETTINGS), &settings)?;
         let old = std::mem::replace(&mut state.settings, settings);
         let every = |of: &MemorySettings| of.at_interval.then_some(of.interval);
         if every(&old) != every(&state.settings) {
@@ -157,7 +160,7 @@ impl Background {
         }
         state.revision += 1;
         self.changed.notify_all();
-        save(&self.folder.join(SETTINGS), &state.settings)
+        Ok(())
     }
 
     /// Cleans once. Whatever goes wrong with an area is part of the result.
@@ -175,7 +178,10 @@ impl Background {
         let mut state = self.state();
         let areas = match answer {
             Ok(emptied) => {
-                state.switch_off_unknown(&emptied);
+                // Only then, because a file that could not be read may be fine.
+                if state.switch_off_unknown(&emptied) {
+                    let _ = save(&self.folder.join(SETTINGS), &state.settings);
+                }
                 emptied
             }
             // One reason stopped all of it.
@@ -200,7 +206,6 @@ impl Background {
         state.revision += 1;
         // A list that cannot be saved is still there until VIRO closes.
         let _ = save(&self.folder.join(CLEANS), &state.cleans);
-        let _ = save(&self.folder.join(SETTINGS), &state.settings);
         // The page shows its own results.
         if state.settings.notify && trigger != Trigger::Button {
             drop(state);
@@ -290,7 +295,9 @@ impl Background {
 }
 
 impl State {
-    fn switch_off_unknown(&mut self, emptied: &[Emptied]) {
+    /// True when an area was switched off.
+    fn switch_off_unknown(&mut self, emptied: &[Emptied]) -> bool {
+        let selected = self.settings.areas.len();
         self.refused
             .retain(|old| emptied.iter().all(|new| new.area != old.area));
         for one in emptied {
@@ -299,6 +306,7 @@ impl State {
                 self.refused.push(one.clone());
             }
         }
+        self.settings.areas.len() < selected
     }
 }
 
@@ -422,7 +430,27 @@ mod tests {
         assert_eq!(page.cleans[0].trigger, Trigger::Tray);
 
         std::fs::write(folder.0.join(SETTINGS), "{ broken").unwrap();
-        assert_eq!(folder.start().settings(), MemorySettings::default());
+        let background = folder.start();
+        assert_eq!(background.settings(), MemorySettings::default());
+        // Nobody chose the defaults, so a clean does not write them over the file.
+        background.clean(Trigger::Button).unwrap();
+        assert_eq!(
+            std::fs::read_to_string(folder.0.join(SETTINGS)).unwrap(),
+            "{ broken"
+        );
+    }
+
+    #[test]
+    fn settings_that_cannot_be_saved_are_not_used() {
+        let folder = Folder::new("unsaved");
+        let background = folder.start();
+        std::fs::create_dir(folder.0.join(SETTINGS)).unwrap();
+        let settings = MemorySettings {
+            limit: 70,
+            ..MemorySettings::default()
+        };
+        assert!(background.change(settings).is_err());
+        assert_eq!(background.settings(), MemorySettings::default());
     }
 
     #[test]
