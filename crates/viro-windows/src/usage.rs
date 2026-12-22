@@ -7,11 +7,10 @@ use viro_core::error::Result;
 use viro_core::usage::{Process, Snapshot};
 use windows::Wdk::System::SystemInformation::{NtQuerySystemInformation, SystemProcessInformation};
 use windows::Win32::Foundation::{FILETIME, STATUS_INFO_LENGTH_MISMATCH};
-use windows::Win32::System::SystemInformation::{GlobalMemoryStatusEx, MEMORYSTATUSEX};
 use windows::Win32::System::Threading::GetSystemTimes;
 use windows::Win32::System::WindowsProgramming::SYSTEM_PROCESS_INFORMATION;
 
-use crate::Context;
+use crate::{Context, memory};
 
 const READ: &str = "read the running programs";
 
@@ -19,12 +18,7 @@ pub fn snapshot() -> Result<Snapshot> {
     let (mut idle, mut kernel, mut user) = Default::default();
     // SAFETY: the three times are valid for writes.
     unsafe { GetSystemTimes(Some(&mut idle), Some(&mut kernel), Some(&mut user)) }.context(READ)?;
-    let mut memory = MEMORYSTATUSEX {
-        dwLength: size_of::<MEMORYSTATUSEX>() as u32,
-        ..Default::default()
-    };
-    // SAFETY: the structure is valid for writes and its size is set.
-    unsafe { GlobalMemoryStatusEx(&mut memory) }.context(READ)?;
+    let memory = memory::status()?;
     Ok(Snapshot {
         processes: processes(&process_list()?),
         // Windows counts idle time as part of the kernel time.

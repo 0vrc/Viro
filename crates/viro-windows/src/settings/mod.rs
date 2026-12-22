@@ -1,6 +1,7 @@
 //! Reads and writes the real settings of this PC.
 
 pub(crate) mod network;
+pub mod own;
 mod parameter;
 mod power;
 pub(crate) mod registry;
@@ -59,6 +60,7 @@ impl System for Windows {
             | Resource::PowerMode
             | Resource::Hibernation
             | Resource::Parameter(_) => {}
+            Resource::Own(entry) => own::check(*entry, &target.value)?,
         }
         Ok(target)
     }
@@ -95,6 +97,7 @@ impl System for Windows {
                 name,
             ),
             Resource::Dns { id: Some(id) } => network::read_dns(connection(id)?),
+            Resource::Own(entry) => own::read(*entry),
             Resource::Power { plan: None, .. }
             | Resource::Adapter { key: None, .. }
             | Resource::Connection { id: None, .. }
@@ -149,6 +152,7 @@ impl System for Windows {
             (Resource::Dns { id: Some(id) }, Value::Text(servers)) => {
                 network::write_dns(connection(id)?, servers)
             }
+            (Resource::Own(entry), Value::Flag(on)) => own::write(*entry, *on),
             _ => Err(ViroError::Unsupported {
                 reason: format!("{resource} cannot hold \"{value}\""),
             }),

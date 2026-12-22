@@ -5,7 +5,7 @@ use viro_core::error::{Result, ViroError};
 use viro_core::protocol::{Request, Response, receive, send};
 use viro_windows::{elevation::launch_elevated, pipe::PipeServer};
 
-const CONNECT_TIMEOUT: Duration = Duration::from_secs(15);
+pub(crate) const CONNECT_TIMEOUT: Duration = Duration::from_secs(15);
 
 /// The interface's connection to its elevated worker. Dropping it closes the
 /// pipe, which ends the worker.
@@ -17,12 +17,7 @@ pub struct WorkerClient {
 impl WorkerClient {
     /// Shows the UAC prompt and blocks until the worker is ready.
     pub fn launch() -> Result<Self> {
-        let program = std::env::current_exe().map_err(lost)?;
-        let server = PipeServer::create()?;
-        let arguments = format!("worker --pipe {}", server.id());
-        let process = launch_elevated(&program, &arguments)?;
-        let pipe = server.accept(&process, CONNECT_TIMEOUT)?;
-        Ok(Self { pipe })
+        launch("worker").map(|pipe| Self { pipe })
     }
 
     pub fn call(&mut self, request: &Request) -> Result<Response> {
@@ -31,7 +26,15 @@ impl WorkerClient {
     }
 }
 
-fn lost(error: std::io::Error) -> ViroError {
+/// Starts VIRO as administrator in the given mode and waits until it connects.
+pub(crate) fn launch(mode: &str) -> Result<File> {
+    let program = std::env::current_exe().map_err(lost)?;
+    let server = PipeServer::create()?;
+    let process = launch_elevated(&program, &format!("{mode} --pipe {}", server.id()))?;
+    server.accept(Some(&process), CONNECT_TIMEOUT)
+}
+
+pub(crate) fn lost(error: std::io::Error) -> ViroError {
     ViroError::WorkerUnavailable {
         reason: error.to_string(),
     }

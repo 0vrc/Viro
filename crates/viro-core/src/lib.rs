@@ -11,6 +11,7 @@ pub mod journal;
 pub mod measure;
 pub mod memory;
 pub mod mode;
+pub mod own;
 pub mod plan;
 pub mod profile_file;
 pub mod protocol;

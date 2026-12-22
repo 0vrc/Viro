@@ -10,6 +10,7 @@ use crate::error::{Result, ViroError};
 use crate::facts::Facts;
 use crate::games::{self, GameSetting};
 use crate::journal::{Action, Change, Outcome, Step, held};
+use crate::own::Own;
 use crate::resource::{Reading, Resource, Scope, System, Target, Value};
 use crate::startup::StartupItem;
 use crate::tweak::{Restart, Tweak};
@@ -33,6 +34,10 @@ pub enum Intent {
         program: String,
         setting: GameSetting,
         choice: String,
+    },
+    Own {
+        entry: Own,
+        enabled: bool,
     },
     /// Returns everything a subject changed to its value before VIRO.
     Undo {
@@ -183,6 +188,17 @@ pub fn plan(
                 steps: setting.steps(program, choice, system)?,
             },
         }),
+        Intent::Own { entry, enabled } => Ok(Plan {
+            scope: entry.scope(),
+            restart: Restart::None,
+            work: Work {
+                action: Action::Set,
+                subject: intent.subject(),
+                title: intent.title(),
+                choice: intent.choice(),
+                steps: steps_to(system, &[entry.target(*enabled)])?,
+            },
+        }),
         Intent::Undo { subject } => {
             let scope = histories
                 .holder(subject)
@@ -304,6 +320,7 @@ impl Intent {
             Self::Game {
                 program, setting, ..
             } => setting.subject(program),
+            Self::Own { entry, .. } => entry.subject().to_owned(),
             Self::Undo { subject } => subject.clone(),
         }
     }
@@ -319,6 +336,7 @@ impl Intent {
             Self::Game {
                 program, setting, ..
             } => format!("{} for {}", setting.title(), games::name(program)),
+            Self::Own { entry, .. } => entry.title().to_owned(),
             Self::Undo { subject } => of_tweak(subject),
         }
     }
@@ -329,7 +347,9 @@ impl Intent {
                 .and_then(|tweak| tweak.choice(choice))
                 .map_or(choice.as_str(), |choice| choice.label)
                 .to_owned(),
-            Self::Startup { enabled, .. } => if *enabled { "On" } else { "Off" }.into(),
+            Self::Startup { enabled, .. } | Self::Own { enabled, .. } => {
+                if *enabled { "On" } else { "Off" }.into()
+            }
             Self::Game {
                 setting, choice, ..
             } => setting.label(choice).unwrap_or(choice).to_owned(),
@@ -360,7 +380,9 @@ fn chosen_plan(intents: &[Intent]) -> Option<u128> {
                 } => Some(*plan),
                 _ => None,
             }),
-        Intent::Startup { .. } | Intent::Game { .. } | Intent::Undo { .. } => None,
+        Intent::Startup { .. } | Intent::Game { .. } | Intent::Own { .. } | Intent::Undo { .. } => {
+            None
+        }
     })
 }
 
@@ -546,6 +568,27 @@ mod tests {
         assert_eq!(game.title, "Graphics card for doom");
         assert_eq!(game.choice, "High performance");
         assert!(!game.administrator && game.lines[0].after == "2");
+    }
+
+    #[test]
+    fn viros_own_entries_are_reviewed_like_tweaks() {
+        let fake = Fake::default();
+        for (entry, title, administrator) in [
+            (Own::Startup, "Start VIRO with Windows", false),
+            (Own::MemoryTask, "Clean memory without a prompt", true),
+        ] {
+            fake.set(Resource::Own(entry), Value::Flag(false));
+            assert!(!entry.entry(&fake, false).enabled);
+            let switch = |enabled| one(Intent::Own { entry, enabled }, &fake);
+            assert!(switch(false).lines.is_empty());
+            let review = switch(true);
+            assert_eq!(review.title, title);
+            assert_eq!(review.choice, "On");
+            assert_eq!(review.administrator, administrator);
+            assert_eq!(review.lines.len(), 1);
+            assert_eq!(review.lines[0].before, "off");
+            assert_eq!(review.lines[0].after, "on");
+        }
     }
 
     #[test]

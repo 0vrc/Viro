@@ -8,6 +8,7 @@ pub mod console;
 pub mod elevation;
 pub mod facts;
 pub mod jobs;
+pub mod memory;
 pub mod pipe;
 pub mod probe;
 pub mod process;

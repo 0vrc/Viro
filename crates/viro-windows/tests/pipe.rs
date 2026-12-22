@@ -37,7 +37,8 @@ fn carries_data_both_ways_when_elevated_and_refuses_otherwise() {
         pipe.write_all(b"pong").unwrap();
         question
     });
-    let mut pipe = server.accept(&this_process(), TIMEOUT).unwrap();
+    // As for a scheduled task, whose process Windows does not name.
+    let mut pipe = server.accept(None, TIMEOUT).unwrap();
     pipe.write_all(b"ping").unwrap();
     let mut answer = [0; 4];
     pipe.read_exact(&mut answer).unwrap();
@@ -60,7 +61,7 @@ fn refuses_a_process_it_did_not_start() {
     let id = server.id().to_owned();
     let impostor = thread::spawn(move || pipe::connect(&id));
 
-    let error = server.accept(&expected, TIMEOUT).unwrap_err();
+    let error = server.accept(Some(&expected), TIMEOUT).unwrap_err();
     other.kill().unwrap();
     other.wait().unwrap();
     let _ = impostor.join().unwrap();
@@ -77,7 +78,7 @@ fn gives_up_when_nothing_connects() {
     let started = Instant::now();
     let error = PipeServer::create()
         .unwrap()
-        .accept(&this_process(), Duration::from_millis(200))
+        .accept(Some(&this_process()), Duration::from_millis(200))
         .unwrap_err();
     assert!(started.elapsed() < Duration::from_secs(2));
     assert_eq!(

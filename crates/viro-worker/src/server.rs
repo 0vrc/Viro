@@ -77,7 +77,7 @@ impl Activity {
     }
 }
 
-fn interface_closed(error: &io::Error) -> bool {
+pub(crate) fn interface_closed(error: &io::Error) -> bool {
     matches!(
         error.kind(),
         io::ErrorKind::BrokenPipe | io::ErrorKind::UnexpectedEof

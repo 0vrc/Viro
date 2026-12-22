@@ -73,8 +73,10 @@ impl PipeServer {
         &self.id
     }
 
-    /// Waits for `expected` to connect and refuses any other process.
-    pub fn accept(self, expected: &Process, timeout: Duration) -> Result<File> {
+    /// Waits for `expected` to connect and refuses any other process. Windows
+    /// does not name the process of a scheduled task. Then the access list of
+    /// the pipe is the check, and it admits only administrators and SYSTEM.
+    pub fn accept(self, expected: Option<&Process>, timeout: Duration) -> Result<File> {
         let raw = HANDLE(self.handle.as_raw_handle());
         let deadline = Instant::now() + timeout;
         loop {
@@ -85,7 +87,7 @@ impl PipeServer {
                 Err(error) if error.code() == ERROR_PIPE_LISTENING.to_hresult() => {}
                 Err(error) => return Err(error).context("connect to the administrator process"),
             }
-            if expected.has_exited() {
+            if expected.is_some_and(Process::has_exited) {
                 return Err(unavailable("it closed before connecting"));
             }
             if Instant::now() >= deadline {
@@ -94,12 +96,14 @@ impl PipeServer {
             thread::sleep(POLL_INTERVAL);
         }
 
-        let mut client = 0;
-        // SAFETY: the pipe is open and `client` receives the result.
-        unsafe { GetNamedPipeClientProcessId(raw, &mut client) }
-            .context("identify the administrator process")?;
-        if client != expected.id() {
-            return Err(unavailable("another process tried to take its place"));
+        if let Some(expected) = expected {
+            let mut client = 0;
+            // SAFETY: the pipe is open and `client` receives the result.
+            unsafe { GetNamedPipeClientProcessId(raw, &mut client) }
+                .context("identify the administrator process")?;
+            if client != expected.id() {
+                return Err(unavailable("another process tried to take its place"));
+            }
         }
 
         let blocking = PIPE_READMODE_BYTE | PIPE_WAIT;

@@ -1,8 +1,19 @@
-/// What this launch of `viro.exe` is for. One executable has three roles.
+/// What Windows adds when it starts VIRO as someone signs in.
+pub const STARTUP: &str = "--startup";
+
+/// What this launch of `viro.exe` is for. One executable has all these roles.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Mode {
     Interface,
-    Worker { pipe: String },
+    /// Windows started VIRO as someone signed in.
+    Startup,
+    Worker {
+        pipe: String,
+    },
+    /// Cleans memory, as administrator or as SYSTEM, and can do nothing else.
+    Memory {
+        pipe: String,
+    },
     RestoreAll,
 }
 
@@ -16,7 +27,11 @@ impl Mode {
         let args: Vec<&str> = args.iter().map(AsRef::as_ref).collect();
         match args.as_slice() {
             [] => Ok(Self::Interface),
+            [STARTUP] => Ok(Self::Startup),
             ["worker", "--pipe", pipe] if is_pipe_id(pipe) => Ok(Self::Worker {
+                pipe: (*pipe).to_owned(),
+            }),
+            ["memory", "--pipe", pipe] if is_pipe_id(pipe) => Ok(Self::Memory {
                 pipe: (*pipe).to_owned(),
             }),
             ["restore", "--all"] => Ok(Self::RestoreAll),
@@ -54,6 +69,31 @@ mod tests {
             );
         }
         assert_eq!(Mode::parse(&["worker"]), Err(UnknownArguments));
+    }
+
+    /// Anyone who is signed in can start the scheduled task and choose the text
+    /// after `--pipe`, so nothing there may lead to another mode.
+    #[test]
+    fn the_memory_task_can_be_nothing_else() {
+        let start = |pipe: &str| {
+            let line = format!("memory --pipe {pipe}");
+            Mode::parse(&line.split(' ').collect::<Vec<_>>())
+        };
+        assert_eq!(start(ID), Ok(Mode::Memory { pipe: ID.into() }));
+        for bad in ["", "x", "restore --all", r"..\evil"] {
+            assert_eq!(start(bad), Err(UnknownArguments), "{bad}");
+            assert_eq!(
+                start(&format!("{ID} {bad}")),
+                Err(UnknownArguments),
+                "{bad}"
+            );
+        }
+    }
+
+    #[test]
+    fn windows_starts_viro_with_one_argument() {
+        assert_eq!(Mode::parse(&["--startup"]), Ok(Mode::Startup));
+        assert_eq!(Mode::parse(&["--startup", "x"]), Err(UnknownArguments));
     }
 
     #[test]

@@ -6,6 +6,7 @@ use std::fmt;
 use serde::{Deserialize, Serialize};
 
 use crate::error::Result;
+use crate::own::Own;
 
 pub type Text = Cow<'static, str>;
 
@@ -83,6 +84,8 @@ pub enum Resource {
     Dns {
         id: Option<Text>,
     },
+    /// An entry VIRO makes for itself. It is there or it is not.
+    Own(Own),
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
@@ -156,6 +159,7 @@ impl Resource {
                 Hive::LocalMachine => Scope::Machine,
             },
             Self::Parameter(_) => Scope::User,
+            Self::Own(entry) => entry.scope(),
             Self::Service { .. }
             | Self::ScheduledTask { .. }
             | Self::Power { .. }
@@ -234,6 +238,7 @@ impl fmt::Display for Resource {
             Self::Adapter { property, .. } => write!(f, "Network adapter property {property}"),
             Self::Connection { name, .. } => write!(f, "Network connection setting {name}"),
             Self::Dns { .. } => f.write_str("DNS servers"),
+            Self::Own(entry) => entry.fmt(f),
         }
     }
 }
