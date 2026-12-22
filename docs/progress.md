@@ -23,6 +23,19 @@ both. It is finished on the branch `redesign` and not released. No feature was r
 [Redesign](redesign.md) has the phases, the evidence, the speed and the checklist of
 every feature.
 
+## Memory
+
+A page that cleans memory by hand, on a schedule or with a shortcut, and an icon next to
+the clock. It is being built on the branch `memory` and is not released.
+
+| Phase | Built | Checked | Open |
+|---|---|---|---|
+| 1. Engine | The areas, the readings and the rule for when to clean | Tests | The seven Windows calls, and each one for real on GitHub |
+| 2. Permission | A process that can only clean memory, and the scheduled task that starts it | Tests and dry run | The task for real on GitHub, with an account without administrator rights |
+| 3. Background | Tray, closing and minimising to it, the schedule | Tests | Shortcut, notification, full screen check and installer |
+| 4. Page | | | Everything |
+| 5. Test and document | | | Everything |
+
 ## Tested for real
 
 On 18 December 2026 VIRO ran in a virtual machine with Windows 10 Home 22H2, build

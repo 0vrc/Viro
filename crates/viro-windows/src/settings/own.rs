@@ -80,6 +80,13 @@ pub fn write(entry: Own, on: bool) -> Result<()> {
     }
 }
 
+/// Removes both entries, whatever the history says, so that nothing starts a
+/// program that is gone.
+pub fn remove() -> Result<()> {
+    let task = write(Own::MemoryTask, false);
+    write(Own::Startup, false).and(task)
+}
+
 /// Starts the memory task. `pipe` is the one thing it is told.
 pub fn start_memory_task(pipe: &str) -> Result<()> {
     let _com = Apartment::multi();

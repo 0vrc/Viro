@@ -15,6 +15,9 @@ pub enum Mode {
         pipe: String,
     },
     RestoreAll,
+    /// Removes the entries VIRO made for itself. The uninstallers use it, also
+    /// when someone keeps the other changes.
+    RestoreOwn,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, thiserror::Error)]
@@ -35,6 +38,7 @@ impl Mode {
                 pipe: (*pipe).to_owned(),
             }),
             ["restore", "--all"] => Ok(Self::RestoreAll),
+            ["restore", "--own"] => Ok(Self::RestoreOwn),
             _ => Err(UnknownArguments),
         }
     }
@@ -99,6 +103,7 @@ mod tests {
     #[test]
     fn restore_must_be_spelled_out() {
         assert_eq!(Mode::parse(&["restore", "--all"]), Ok(Mode::RestoreAll));
+        assert_eq!(Mode::parse(&["restore", "--own"]), Ok(Mode::RestoreOwn));
         assert_eq!(Mode::parse(&["restore"]), Err(UnknownArguments));
         assert_eq!(
             Mode::parse(&["restore", "--all", "x"]),

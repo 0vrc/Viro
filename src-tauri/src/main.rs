@@ -24,6 +24,9 @@ fn main() -> ExitCode {
             viro_windows::console::attach_to_parent();
             viro_lib::restore_all().map_err(|error| error.to_string())
         }
+        Ok(Mode::RestoreOwn) => {
+            viro_windows::settings::own::remove().map_err(|error| error.to_string())
+        }
         Err(error) => {
             viro_windows::console::attach_to_parent();
             Err(error.to_string())
