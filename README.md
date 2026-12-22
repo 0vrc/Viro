@@ -108,7 +108,8 @@ The files are not signed, so Windows SmartScreen warns about them. See
 
 If VIRO itself does not start, `viro.exe restore --all` undoes its changes.
 Windows asks for permission when some of them affect the whole PC. The NSIS
-uninstaller offers this. The MSI cannot, so restore before you remove it.
+uninstaller offers this. The MSI cannot, so restore before you remove it. Both
+remove VIRO's scheduled task and its start entry, also when you keep the rest.
 
 ## Code signing policy
 
