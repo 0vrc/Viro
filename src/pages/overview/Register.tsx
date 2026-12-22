@@ -84,7 +84,7 @@ export function Register({ tweaks, states }: { tweaks: readonly ListedTweak[]; s
             type="button"
             onClick={() => { open(tab); }}
             style={{ flex: marks.length }}
-            className="min-w-18 truncate border-t border-rule-strong pt-1.5 text-left text-12 font-medium hover:border-active hover:text-active"
+            className="min-w-18 border-t border-rule-strong pt-1.5 text-left text-12 font-medium hover:border-active hover:text-active"
           >
             {TAB[tab].name} <span className="text-11 font-normal text-tertiary tabular-nums">{marks.length}</span>
           </button>

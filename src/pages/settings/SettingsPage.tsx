@@ -47,9 +47,9 @@ export function SettingsPage() {
             <dl className="divide-y divide-rule select-text">
               {rejected?.map((entry) => (
                 <div key={entry.title} className="grid grid-cols-[minmax(0,2fr)_6.5rem_minmax(0,3fr)] gap-5 px-4 py-2.5">
-                  <dt className="font-medium">{entry.title}</dt>
+                  <dt className="font-medium wrap-anywhere">{entry.title}</dt>
                   <dd className="text-12 leading-5 text-secondary">{VERDICT[entry.verdict]}</dd>
-                  <dd className="text-12 leading-5 text-secondary">{entry.reason}</dd>
+                  <dd className="text-12 leading-5 wrap-anywhere text-secondary">{entry.reason}</dd>
                 </div>
               ))}
             </dl>

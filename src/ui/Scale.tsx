@@ -70,7 +70,8 @@ export function Scale(props: Props) {
               onClick={() => { onPick(choice.id); }}
             />
             <span
-              className={`h-4 max-w-full truncate rounded-mark px-1 text-12 leading-4 outline-offset-0 outline-active peer-focus-visible:outline-2 ${
+              title={choice.label}
+              className={`h-4 max-w-full truncate rounded-mark text-12 leading-4 outline-offset-2 outline-active peer-focus-visible:outline-2 ${
                 isWanted ? "font-medium text-primary" : "text-tertiary group-hover:text-primary"
               }`}
             >

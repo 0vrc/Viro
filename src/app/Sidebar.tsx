@@ -25,18 +25,20 @@ export function Sidebar() {
 
   // It has no background of its own, so the glass of the window shows.
   return (
-    <nav aria-label="Pages" className="flex w-(--sidebar) shrink-0 flex-col overflow-y-auto px-2.5 pt-1 pb-2">
-      <Link page="overview" name="Overview" />
-      {GROUPS.map((group) => (
-        // The gaps give way first, so every page fits in the smallest window.
-        <div key={group.title} className="mt-[min(0.75rem,1.2vh)]">
-          <h2 className="px-2 pb-1 text-11 leading-4 font-semibold text-tertiary">{group.title}</h2>
-          {group.pages.map(([page, name]) => (
-            <Link key={page} page={page} name={name} number={counts[page]} />
-          ))}
-        </div>
-      ))}
-      <div className="mt-auto pt-[min(0.75rem,1.2vh)]"><Link page="settings" name="Settings" /></div>
+    <nav aria-label="Pages" className="flex w-(--sidebar) shrink-0 flex-col pb-2">
+      <div className="min-h-0 flex-1 overflow-y-auto px-2.5 pt-1">
+        <Link page="overview" name="Overview" />
+        {GROUPS.map((group) => (
+          // The gaps give way first, so every page fits in the smallest window.
+          <div key={group.title} className="mt-[min(0.75rem,1.2vh)]">
+            <h2 className="px-2 pb-1 text-11 leading-4 font-semibold text-tertiary">{group.title}</h2>
+            {group.pages.map(([page, name]) => (
+              <Link key={page} page={page} name={name} number={counts[page]} />
+            ))}
+          </div>
+        ))}
+      </div>
+      <div className="px-2.5 pt-[min(0.75rem,1.2vh)]"><Link page="settings" name="Settings" /></div>
     </nav>
   );
 }

@@ -38,13 +38,14 @@ export const TweakRow = memo(function TweakRow({ tweak }: { tweak: ListedTweak }
         type="button"
         aria-expanded={isSelected}
         aria-description={tweak.effect}
+        title={tweak.title}
         onClick={() => { select(isSelected ? null : tweak.id); }}
         // The whole row opens the details. The scale sits above this layer.
         className="flex min-w-0 items-center gap-3 rounded-mark py-1 text-left after:absolute after:inset-0"
       >
         <TierMark tier={tweak.tier} />
         <span className="min-w-0">
-          <span className="block truncate leading-[18px] font-medium" title={tweak.title}>{tweak.title}</span>
+          <span className="block truncate leading-[18px] font-medium">{tweak.title}</span>
           <span aria-hidden className="block truncate text-12 leading-4 text-secondary @min-[54rem]:hidden">
             <Effect tweak={tweak} state={state} />
           </span>
