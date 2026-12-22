@@ -1,12 +1,12 @@
 # Progress
 
-Last updated on 18 December 2026. Everything here was run on one laptop with
+Last updated on 22 December 2026. Everything here was run on one laptop with
 Windows 11 Pro build 26300, unless a line says otherwise.
 
 | Phase | Built | Checked | Open |
 |---|---|---|---|
 | 0. Foundation | Yes | Build, pipe, title bar, CI on GitHub | |
-| 1. Design and brand | Yes | Screenshots at 960, 1200 and 1920 pixels, keyboard, contrast | Approval of the logo |
+| 1. Design and brand | Yes, redesigned | Pictures of every page in both themes and six sizes, keyboard, screen reader names, contrast of every colour | Approval of the icon and the look, and the look on Windows 10 |
 | 2. Engine | Yes | Interrupted at every step in tests, round trip on Windows 10 | Round trip on Windows 11 |
 | 3. Elevated worker | Yes | Refuses foreign processes, prompt declined and accepted | A second administrator account |
 | 4. First usable version | Yes | Install, use, update and uninstall on Windows 10 | The same on Windows 11 |
@@ -18,8 +18,10 @@ Windows 11 Pro build 26300, unless a line says otherwise.
 
 ## Redesign
 
-A redesign of the interface is under way on the branch `redesign`. `docs/redesign.md` tracks it,
-with the checklist of every feature and the measured baseline.
+The interface has a new look with glass, a light and a dark theme, and settings for
+both. It is finished on the branch `redesign` and not released. No feature was removed.
+[Redesign](redesign.md) has the phases, the evidence, the speed and the checklist of
+every feature.
 
 ## Tested for real
 
@@ -60,6 +62,11 @@ setting, and then undone with "Undo everything".
 
 ## Still open
 
+- The new look has not run on Windows 10, on a weaker graphics card, or on a screen
+  that Windows scales. Scaling was tested inside the web view and in a window that
+  did not fit its screen.
+- Since the redesign, changes were applied only in a dry run. The code that writes
+  settings is the same as in 0.0.3.
 - One time, the window stayed open and black after a script closed it while a person
   was also clicking in VIRO. The cause is unknown. In 56 further closes it did not
   come back, but one of those had not finished after 4 seconds. Closing twice at
@@ -80,8 +87,8 @@ setting, and then undone with "Undo everything".
 | Do identical runs give "No measurable change"? | Yes, for the average and the 1% low, with three runs on each side. |
 | Does memory per program match Windows? | `svchost.exe` gave 108 MB, and the Windows counter gave 110 MB moments later. |
 | Does undo return every tweak? | In a dry run, yes. 344 changes covered every choice of the 150 tweaks this PC supports. After undo, every reading matched the start. |
-| How fast does it start? | The window of the release build appeared after 79 ms, the median of 7 runs. The first of them took 372 ms. |
-| What does it use when idle? | 103 MB with the WebView2 processes, the median of 5 runs. VIRO itself uses 4 MB of it. In 15 seconds, all of them together used at most 78 ms of processor time. |
+| How fast does it start? | The window of the release build appeared after 102 ms, the median of 5 runs. Version 0.0.3 took 103 ms in the same test. |
+| What does it use when idle? | 117 MB with the WebView2 processes, the median of 5 runs. VIRO itself uses 6 MB of it. WebView2 works for about 35 seconds after a start. After that, all of them together use at most 1 ms of processor time in 5 seconds. |
 | Is the pipe private? | Yes. A normal process gets access denied, and an unexpected elevated process is refused. |
 
 ## Decisions that differ from the plan
@@ -91,6 +98,8 @@ setting, and then undone with "Undo everything".
 - **No UI test framework.** The flows were driven in the real window with a script.
   Playwright would be worth adding once the repository has CI.
 - **No `sysinfo` library.** It counted protected programs as using nothing.
+- **Glass instead of black and white.** The first design had no colour, no blur and no
+  light theme. The Graphite accent stays close to it.
 - **Left out of the catalog.** Encrypted DNS, page file size, memory compression
   and processor idle states. They need a new kind of setting, or have no shown
   benefit. NVIDIA driver profiles are planned for after 1.0.
