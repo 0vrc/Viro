@@ -78,16 +78,20 @@ function draw({ blur, text, glass, ...picks }: Appearance) {
 
 /** Draws the saved look before the first paint, and every change after that. */
 export function startAppearance() {
-  const dress = ({ theme, glass }: Appearance) => {
+  const contrast = window.matchMedia("(forced-colors: active)");
+  const dress = () => {
+    const { theme, glass } = useAppearance.getState();
+    // A contrast theme draws the title bar in colours of its own. Only a window with glass leaves it alone.
     // Cosmetic only. If this fails, the window keeps the look it has.
-    ipc.setWindowLook({ theme, glass }).catch(() => undefined);
+    ipc.setWindowLook({ theme, glass: contrast.matches ? "full" : glass }).catch(() => undefined);
   };
   draw(useAppearance.getState());
-  dress(useAppearance.getState());
+  dress();
+  contrast.addEventListener("change", dress);
   useAppearance.subscribe((now, before) => {
     draw(now);
     if (now.theme !== before.theme || now.glass !== before.glass) {
-      dress(now);
+      dress();
     }
   });
 }
