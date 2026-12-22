@@ -29,7 +29,8 @@ to add a tweak.
 - Every `unsafe` block states why it is sound. Clippy enforces this.
 - The interface never sends a registry path, a command or a raw value to Rust.
 - Do not show invented data. A value that cannot be read says so.
-- The interface is dark and grayscale. Use the tokens in `src/styles/tokens.css`.
+- Colours, sizes and motion come from the tokens in `src/styles/tokens.css`. A test
+  checks the contrast of every pair, so do not write a colour in a component.
 
 ## License
 

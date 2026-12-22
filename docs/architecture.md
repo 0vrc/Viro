@@ -81,6 +81,34 @@ React calls the functions in `src/lib/ipc.ts`. `cargo test` generates the types 
 Staged changes live in one map in `src/lib/store.ts`, so every page shares the
 tray, the review and the history.
 
+## The look
+
+The page owns how VIRO looks. `src/lib/appearance.ts` saves the look apart from
+the other preferences, so a broken look can never cost someone a saved profile.
+It writes each choice to the root element, and `src/styles/tokens.css` turns the
+choices into colours, sizes and motion. A component names a token and never a
+colour. `tokens.test.ts` reads the same file and checks the contrast of each pair
+in both themes.
+
+The page cannot draw the material of the window or its title bar. It sends the
+theme and the transparency to `src-tauri/src/window.rs`, which picks the material.
+Under a contrast theme of Windows it always asks for full transparency, because the
+title bar then keeps the colours of that theme.
+
+| Transparency | Windows 11 | Windows 10 |
+|---|---|---|
+| Full | Mica Alt, or Mica before build 22523 | Solid |
+| Subtle | Mica | Solid |
+| Off | Solid | Solid |
+
+Windows 10 has a material too, but it lags behind a window that moves. The window
+keeps its part of the look in `window.json`, so the next start has the right
+colours before the page has loaded.
+
+Only what floats above other content is glass: menus, dialogs, the tray and the
+headings that stay in view. The page under them is opaque, because blur needs
+something to blur.
+
 ## Interface to worker
 
 1. The interface creates a pipe with a random name that only elevated processes

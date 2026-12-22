@@ -32,7 +32,7 @@ cargo run -p viro-windows --example lists    # startup items, games, apps, clean
 | Command | Checks |
 |---|---|
 | `cargo test --workspace` | Engine, catalog rules, parsers, pipe, backend. Also writes `src/lib/generated` and `docs/tweaks.md`. |
-| `npm test` | Staging, filters and the comparison of runs |
+| `npm test` | Staging, filters, the comparison of runs, the saved look, and the contrast of every colour |
 | `npm run lint` and `npm run build` | Interface types and style |
 | `cargo test -p viro-windows --test round_trip -- --ignored --nocapture` | **Changes the machine.** Applies and undoes every tweak for real. |
 | `tests/installer.ps1` | **Changes the machine.** Installs and removes both installers. |
@@ -73,6 +73,16 @@ You need new code only for a new kind of setting. Add it to `Resource` in
 A command takes names, never a path, a command or a value to write. The one
 exception is a game's program path, which must be an existing kind of path and is
 used only as the name of a setting.
+
+## Change the look
+
+Colours, sizes and motion are tokens in `src/styles/tokens.css`. Change a value
+there, and `npm test` tells you when a text or a mark becomes hard to see. A
+colour class that is not a token has no style, so a new colour starts as a token.
+
+Look at a change in both themes, with a contrast theme of Windows, and at 960
+pixels with the text size at 125%. Look at it in a release build too, because the
+build rewrites the colours. A release build has no dry run, so apply nothing there.
 
 ## Build a release
 

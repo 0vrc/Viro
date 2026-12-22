@@ -35,6 +35,18 @@ nothing and makes no network connection.
 exact values it writes. VIRO hides a tweak that your Windows version, edition or
 hardware does not support, and can tell you why.
 
+## How it looks
+
+| Overview | A tweak with its details |
+|---|---|
+| ![The Overview page, with one mark for each setting, the next steps and the hardware](docs/images/overview.png) | ![The list of tweaks beside the details of Game Mode, with its benefit and its downside](docs/images/tweak.png) |
+| **The review, before anything changes** | **Appearance, in the light theme** |
+| ![Eight changes with the old and the new value of each registry entry](docs/images/review.png) | ![Settings for the theme, the accent colour, transparency, blur, animations, density, font and text size](docs/images/settings.png) |
+
+VIRO follows the theme of Windows. You can also pick a theme, one of ten accent
+colours, the transparency, the blur, the animations, the density, the font and the
+text size.
+
 ## What VIRO holds to
 
 - You see the exact old and new value of every setting before anything changes.

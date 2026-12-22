@@ -11,7 +11,7 @@ specifically requested by the user or the person installing or operating it.
 | What | Where |
 |---|---|
 | The old and new values of every setting VIRO changed, so it can undo them | `%LOCALAPPDATA%\VIRO\history.jsonl` and `%ProgramData%\VIRO\history.jsonl` |
-| Your choices in the window, such as filters and your own profiles | `%LOCALAPPDATA%\com.vanrave.viro` |
+| Your choices in the window, such as filters, the look and your own profiles | `%LOCALAPPDATA%\com.vanrave.viro` |
 | A profile you export | The file you choose |
 
 None of it leaves your PC. The uninstaller keeps the history, so a later install can

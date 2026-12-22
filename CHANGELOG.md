@@ -3,6 +3,35 @@
 This file follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 versions follow [Semantic Versioning](https://semver.org).
 
+## Unreleased
+
+### Added
+
+- Appearance settings: theme, ten accent colours, transparency, blur, animations,
+  density, font and text size. Each one shows at once and is kept.
+- A light theme. VIRO follows the theme of Windows until you pick one.
+
+### Changed
+
+- Every page, dialog and menu has a new look. On Windows 11 the wallpaper shows
+  through the sidebar and the title bar. On Windows 10 the window stays solid.
+- VIRO follows Windows when you switch off its transparency or animation effects, or
+  use a contrast theme.
+- Settings stays in reach when the list of pages has to scroll.
+- The list shows names and descriptions in full at the normal window size. Beside
+  open details it shows one line of each. Long hardware readings show in full.
+- A registry path that needs more than one line breaks after a backslash.
+- Large counts have separators, such as 29,717 files.
+
+### Fixed
+
+- The keyboard keeps its place when a dialog or the details of a tweak close.
+  Opened with a key, the details now take the focus.
+- The window fits a small or strongly scaled screen. It used to open taller than
+  the screen and could not be made lower than 600 pixels.
+- The Overview no longer says "Reading" after a reading has failed.
+- Startup no longer counts 0 programs while it still reads them.
+
 ## 0.0.3 - 2026-12-18
 
 ### Removed
