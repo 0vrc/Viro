@@ -20,7 +20,7 @@ export function ByItself({ view, task }: { view: MemoryView; task: OwnEntry | un
   return (
     <Group
       title="Clean by itself"
-      note={'At least five minutes lie between a clean and the next one by the limit. The limit waits until use has been below it once. Nothing runs while a full screen game or program is in front. VIRO has to be running, so see "Close to the tray" in Settings.'}
+      note={'VIRO has to be running, so see "Close to the tray" in Settings. Nothing runs while a full screen game or program is in front. After any clean, the limit waits five minutes, and until use has been below it once.'}
     >
       {on && !view.allowed && (
         <div role="status" className="flex items-center gap-3 bg-warn/12 px-4 py-2.5">
@@ -58,7 +58,7 @@ export function ByItself({ view, task }: { view: MemoryView; task: OwnEntry | un
         </Select>
       </Switch>
       <Switch
-        title="Every so often"
+        title="At regular intervals"
         detail="Cleans whether memory is short or not. Each time, what was cleared has to be read again."
         checked={settings.atInterval}
         onChange={(atInterval) => void change({ atInterval })}

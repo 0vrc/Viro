@@ -9,7 +9,7 @@ export function Areas({ view }: { view: MemoryView }) {
   const change = useMemory((memory) => memory.change);
   const selected = view.settings.areas;
   return (
-    <Group title="What to clean" note="Each one costs something. It is said next to it.">
+    <Group title="What to clean" note="Each part has a cost, which stands next to it.">
       {view.areas.map(({ area, title, detail, cost, documented, freezes }) => {
         const checked = selected.includes(area);
         const refused = view.refused.find((one) => one.area === area)?.problem;

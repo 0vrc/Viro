@@ -29,7 +29,7 @@ export function Sidebar() {
       <div className="min-h-0 flex-1 overflow-y-auto px-2.5 pt-1">
         <Link page="overview" name="Overview" />
         {GROUPS.map((group) => (
-          // The gaps give way first, so every page fits in the smallest window.
+          // In a low window the gaps give way first, before the list has to scroll.
           <div key={group.title} className="mt-[min(0.75rem,1.2vh)]">
             <h2 className="px-2 pb-1 text-11 leading-4 font-semibold text-tertiary">{group.title}</h2>
             {group.pages.map(([page, name]) => (

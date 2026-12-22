@@ -14,7 +14,7 @@ const STARTED: Record<Trigger, [by: string, short: string]> = {
   tray: ["the icon next to the clock", "Tray icon"],
   shortcut: ["the shortcut", "Shortcut"],
   limit: ["the limit", "Limit"],
-  interval: ["the time", "Time"],
+  interval: ["the interval", "Interval"],
 };
 
 const FIGURES: [name: string, of: (memory: MemoryUse) => number][] = [
@@ -88,7 +88,7 @@ export function LastClean({ clean, areas }: { clean: MemoryClean; areas: readonl
 export function PastCleans({ cleans, areas }: { cleans: readonly MemoryClean[]; areas: readonly AreaInfo[] }) {
   const [all, setAll] = useState(false);
   return (
-    <Group title="Past cleanings" note="This is also VIRO's log of cleaning. The newest 100 are kept on this PC.">
+    <Group title="Past cleans" note="This is also VIRO's log of cleaning. The newest 100 are kept on this PC.">
       {cleans.length === 0 && <p className="px-4 py-3 text-secondary">Nothing has been cleaned yet.</p>}
       {cleans.length > 0 && (
         <ul className="divide-y divide-rule tabular-nums select-text">
