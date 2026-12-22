@@ -2,22 +2,23 @@
 
 use std::fs;
 use std::path::PathBuf;
-use std::sync::Mutex;
+use std::sync::{Mutex, MutexGuard};
 
 use serde::{Deserialize, Serialize};
 use tauri::window::{Color, Effect, EffectsBuilder};
-use tauri::{App, AppHandle, Manager, State, Theme, WebviewWindow, WebviewWindowBuilder};
-use viro_windows::version::windows_build;
+use tauri::{
+    App, AppHandle, Manager, State, Theme, WebviewWindow, WebviewWindowBuilder, WindowEvent,
+};
+use viro_windows::{title_bar, version::windows_build};
 
 /// Windows 11 draws glass behind a window. On Windows 10 it lags behind a
 /// window that moves, so VIRO stays solid there.
 const FIRST_BUILD_WITH_MICA: u32 = 22000;
 const FIRST_BUILD_WITH_MICA_ALT: u32 = 22523;
 
-const CLEAR: Color = Color(0, 0, 0, 0);
 /// The colours Windows uses for a window without glass.
-const SOLID_LIGHT: Color = Color(0xf3, 0xf3, 0xf3, 0xff);
-const SOLID_DARK: Color = Color(0x20, 0x20, 0x20, 0xff);
+const SOLID_LIGHT: [u8; 3] = [0xf3; 3];
+const SOLID_DARK: [u8; 3] = [0x20; 3];
 
 /// The part of the look that the page cannot draw.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
@@ -72,6 +73,16 @@ pub fn open(app: &App) -> tauri::Result<()> {
         .no_redirection_bitmap(glass)
         .build()?;
     dress(&window, look)?;
+    // The page follows Windows by itself, but what is behind it does not.
+    window.on_window_event({
+        let window = window.clone();
+        move |event| {
+            if let WindowEvent::ThemeChanged(theme) = event {
+                let look = *lock(&window.state());
+                let _ = paint(&window, look, *theme);
+            }
+        }
+    });
     window.show()
 }
 
@@ -83,16 +94,19 @@ pub fn set_window_look(
     current: State<'_, Mutex<WindowLook>>,
     look: WindowLook,
 ) {
-    let mut current = current.lock().unwrap_or_else(|broken| broken.into_inner());
-    if *current == look {
+    // A new theme asks for the look again, so the lock has to be free by then.
+    if std::mem::replace(&mut *lock(&current), look) == look {
         return;
     }
-    *current = look;
     // Cosmetic only. A refusal leaves the window as it was.
     let _ = dress(&window, look);
     if let (Some(file), Ok(text)) = (file(window.app_handle()), serde_json::to_vec(&look)) {
         let _ = fs::write(file, text);
     }
+}
+
+fn lock(look: &Mutex<WindowLook>) -> MutexGuard<'_, WindowLook> {
+    look.lock().unwrap_or_else(|broken| broken.into_inner())
 }
 
 fn dress(window: &WebviewWindow, look: WindowLook) -> tauri::Result<()> {
@@ -101,13 +115,24 @@ fn dress(window: &WebviewWindow, look: WindowLook) -> tauri::Result<()> {
         WindowTheme::Light => Some(Theme::Light),
         WindowTheme::Dark => Some(Theme::Dark),
     })?;
+    paint(window, look, window.theme()?)
+}
+
+/// Everything behind the page.
+fn paint(window: &WebviewWindow, look: WindowLook, theme: Theme) -> tauri::Result<()> {
     let effect = look.glass.effect(windows_build());
+    let solid = match (effect, theme) {
+        (Some(_), _) => None,
+        (None, Theme::Light) => Some(SOLID_LIGHT),
+        (None, _) => Some(SOLID_DARK),
+    };
     // Without this the web view is white until the page has loaded.
-    window.set_background_color(Some(match (effect, window.theme()?) {
-        (Some(_), _) => CLEAR,
-        (None, Theme::Light) => SOLID_LIGHT,
-        (None, _) => SOLID_DARK,
+    window.set_background_color(Some(match solid {
+        Some([red, green, blue]) => Color(red, green, blue, 0xff),
+        None => Color(0, 0, 0, 0),
     }))?;
+    // Cosmetic only. A refusal leaves the title bar in the colour of Windows.
+    let _ = title_bar::paint(window.hwnd()?, solid);
     window.set_effects(effect.map(|effect| EffectsBuilder::new().effect(effect).build()))
 }
 
