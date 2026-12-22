@@ -14,9 +14,6 @@ async function findPage() {
 
 // Runs inside VIRO's page.
 async function inPage() {
-  for (let attempt = 0; attempt < 100 && !window.__TAURI_INTERNALS__; attempt++) {
-    await new Promise((resolve) => setTimeout(resolve, 100));
-  }
   const { invoke, transformCallback } = window.__TAURI_INTERNALS__;
   const check = (ok, sentence, found) => {
     if (!ok) throw new Error(`${sentence} ${JSON.stringify(found)}`);
@@ -51,21 +48,30 @@ await new Promise((resolve, reject) => {
   socket.onopen = resolve;
   socket.onerror = () => reject(new Error("The DevTools port refused the connection."));
 });
-const answer = await new Promise((resolve, reject) => {
+let sent = 0;
+const evaluate = (expression) => new Promise((resolve, reject) => {
+  const id = ++sent;
   const timer = setTimeout(() => reject(new Error("VIRO did not answer within a minute.")), 60_000);
-  socket.onmessage = ({ data }) => {
+  socket.addEventListener("message", ({ data }) => {
     const message = JSON.parse(data);
-    if (message.id === 1) {
+    if (message.id === id) {
       clearTimeout(timer);
       resolve(message);
     }
-  };
+  });
   socket.send(JSON.stringify({
-    id: 1,
+    id,
     method: "Runtime.evaluate",
-    params: { expression: `(${inPage})()`, awaitPromise: true, returnByValue: true },
+    params: { expression, awaitPromise: true, returnByValue: true },
   }));
 });
+// The first document is empty, and a script that runs in it ends when the page replaces it.
+const ready = `location.hostname.endsWith("localhost") && document.readyState === "complete" && !!window.__TAURI_INTERNALS__`;
+for (let attempt = 0; (await evaluate(ready)).result?.result.value !== true; attempt++) {
+  if (attempt === 60) throw new Error("VIRO's page did not finish loading.");
+  await new Promise((resolve) => setTimeout(resolve, 500));
+}
+const answer = await evaluate(`(${inPage})()`);
 socket.close();
 const failure = answer.error ?? answer.result.exceptionDetails;
 if (failure) {
