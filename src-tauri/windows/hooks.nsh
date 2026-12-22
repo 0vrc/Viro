@@ -1,17 +1,19 @@
-; VIRO's administrator process ends by itself when the window closes. Windows then
-; reports that it could not close that process, and the installer would give up.
-; So close the window the normal way first, and wait until both are gone. If that
-; does not work, the installer's own check still runs after this.
+; VIRO can run without a window, next to the clock, so closing its window no longer
+; ends it. The single instance plugin keeps a hidden window for as long as VIRO
+; runs, in every version. WM_QUIT (0x0012) to the thread of that window ends VIRO
+; the normal way, so it saves its state. Then wait until it and its administrator
+; process are gone. If that does not work, the installer's own check still runs.
 !macro VIRO_CLOSE
   !define VIRO_ID ${__LINE__}
-  FindWindow $0 "Tauri Window" "${PRODUCTNAME}"
+  FindWindow $0 "${BUNDLEID}-sic" "${BUNDLEID}-siw"
   ${If} $0 <> 0
     ${If} $PassiveMode <> 1
       MessageBox MB_OKCANCEL|MB_ICONINFORMATION "VIRO is open. Choose OK to close it and continue." /SD IDOK IDOK viro_close_${VIRO_ID}
       Abort
     ${EndIf}
     viro_close_${VIRO_ID}:
-    SendMessage $0 ${WM_CLOSE} 0 0 /TIMEOUT=5000
+    System::Call "user32::GetWindowThreadProcessId(p r0, p 0) i .r1"
+    System::Call "user32::PostThreadMessageW(i r1, i 0x12, p 0, p 0)"
     StrCpy $1 0
     viro_wait_${VIRO_ID}:
     nsis_tauri_utils::FindProcess "${MAINBINARYNAME}.exe"
@@ -32,6 +34,8 @@
 
 ; Undo VIRO's changes before its files are removed. Upgrades also run the old
 ; uninstaller, with /UPDATE, and must leave the user's settings alone.
+; The scheduled task and the start entry would point at a program that is gone,
+; so they go also when the other changes are kept.
 !macro NSIS_HOOK_PREUNINSTALL
   !insertmacro VIRO_CLOSE
   ${If} $UpdateMode <> 1
@@ -42,5 +46,6 @@
       Abort
     ${EndIf}
     viro_keep_changes:
+    ExecWait '"$INSTDIR\${MAINBINARYNAME}.exe" restore --own' $0
   ${EndIf}
 !macroend
