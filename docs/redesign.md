@@ -8,12 +8,12 @@ The engine, the catalog and what a tweak writes do not change.
 | Phase | State | Evidence |
 |---|---|---|
 | 1. Analyse | Done | The checklist and the baseline below |
-| 2. Strategy | Pending | |
-| 3. Design system | Pending | |
-| 4. Shell | Pending | |
-| 5. Pages | Pending | |
-| 6. Motion | Pending | |
-| 7. Appearance settings | Pending | |
+| 2. Strategy | Done | The real window opened and closed 20 times with glass behind a see-through web view. No window was black. |
+| 3. Design system | Done | `tokens.test.ts` checks the contrast of 10 accents in both themes. Inter is bundled, and the icon and the installer art are redrawn. |
+| 4. Shell | Done | Pictures at 960, 1200 and 1920 px in both themes. Theme and glass switch in the open window, and 3 of 3 restarts open in the saved look without a white flash. |
+| 5. Pages | Done | All 26 calls to the backend and all 61 uses of saved state are still there. Of 418 texts, 8 were reworded. Pictures show every page in both themes and 25 rare states. |
+| 6. Motion | Done | See below. Only transforms, fades and colours move. Nothing moves in the reduced setting, and nothing starts when motion is off. |
+| 7. Appearance settings | Done | `appearance.test.ts` covers saving, defaults, a reset, broken values and preferences of 0.0.3. Every setting applies without a reload. |
 | 8. Responsiveness, accessibility and speed | Pending | |
 | 9. Test | Pending | |
 | 10. Polish | Pending | |
@@ -30,6 +30,15 @@ Release 0.0.3, built on 18 December 2026, measured on this laptop with `perf.ps1
 
 Research ran at the same time, so the processor numbers are noisy. Phase 8 measures the old and
 the new build side by side, in turns.
+
+## Scrolling
+
+The release build on a 143 Hz screen, all 147 settings that exist on this PC, 4,000 px a second,
+10 passes with blur on and off in turns. Only the time in which the list moves counts.
+
+- The median frame takes 6.9 ms and 99 of 100 take at most 7.6 ms, except 13.9 ms in the first pass.
+- 0 to 4 of about 260 frames in a pass miss one refresh, never two in a row. Blur makes no difference.
+- Rows out of sight are skipped. That opens the list in 24 ms instead of 45 ms (median of 15).
 
 ## Checklist
 
