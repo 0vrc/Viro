@@ -7,13 +7,16 @@ import { currentChoice, stageAll, wantedChoice } from "../../lib/tweaks";
 import { count } from "../../lib/words";
 import { Button } from "../../ui/Button";
 import { Dialog } from "../../ui/Dialog";
-import { Alert } from "../../ui/Notice";
+import { Group, More } from "../../ui/Group";
+import { Alert, Waiting } from "../../ui/Notice";
 import { PageHeader } from "../../ui/Page";
+import { TextField } from "../../ui/TextField";
 
 type Choices = [string, string][];
 
 export function ProfilesPage() {
   const catalog = useStore((store) => store.catalog);
+  const isRead = useStore((store) => store.states !== null) && catalog !== null;
   const own = usePreferences((preferences) => preferences.profiles);
   const saveProfile = usePreferences((preferences) => preferences.saveProfile);
   const [saving, setSaving] = useState(false);
@@ -55,18 +58,30 @@ export function ProfilesPage() {
         <Button onClick={() => void bringIn()}>Import</Button>
         <Button onClick={() => { setSaving(true); }}>Save current settings</Button>
       </PageHeader>
-      <div className="page-scroll">
-        {own.map((profile) => (
-          <Row key={`own ${profile.name}`} title={profile.name} choices={profile.choices}>
-            <OwnActions {...profile} onFailure={setNotice} />
-          </Row>
-        ))}
-        {catalog?.profiles.map(({ id, title, summary, cost, choices }) => (
-          <Row key={id} title={title} choices={choices}>
-            <p className="mt-1 max-w-xl">{summary}</p>
-            <p className="max-w-xl text-secondary">{cost}</p>
-          </Row>
-        ))}
+      <div className="page-scroll px-page">
+        {isRead ? (
+          <div className="grid gap-gap">
+            {own.length > 0 && (
+              <Group title="Yours">
+                {own.map((profile) => (
+                  <Row key={`own ${profile.name}`} title={profile.name} choices={profile.choices}>
+                    <OwnActions {...profile} onFailure={setNotice} />
+                  </Row>
+                ))}
+              </Group>
+            )}
+            <Group title="Made by VIRO">
+              {catalog.profiles.map(({ id, title, summary, cost, choices }) => (
+                <Row key={id} title={title} choices={choices}>
+                  <p className="max-w-prose">{summary}</p>
+                  <p className="max-w-prose text-secondary">{cost}</p>
+                </Row>
+              ))}
+            </Group>
+          </div>
+        ) : (
+          <Waiting failure={null} />
+        )}
       </div>
       {saving && catalog && <Save catalog={catalog} onClose={() => { setSaving(false); }} />}
     </>
@@ -85,7 +100,7 @@ function OwnActions(props: { name: string; choices: Choices; onFailure: (message
     }
   };
   return (
-    <div className="mt-1 -ml-1 flex gap-3">
+    <div className="mt-1 -ml-2 flex gap-1">
       <Button kind="quiet" onClick={() => void exportFile()}>Export</Button>
       <Button kind="quiet" onClick={() => { setConfirming(true); }}>Delete</Button>
       {confirming && (
@@ -96,7 +111,7 @@ function OwnActions(props: { name: string; choices: Choices; onFailure: (message
             <>
               <p className="flex-1" />
               <Button onClick={() => { setConfirming(false); }}>Keep it</Button>
-              <Button kind="primary" onClick={() => { deleteProfile(name); }}>Delete profile</Button>
+              <Button kind="danger" onClick={() => { deleteProfile(name); }}>Delete profile</Button>
             </>
           }
         >
@@ -137,12 +152,12 @@ function Save({ catalog, onClose }: { catalog: Catalog; onClose: () => void }) {
         </p>
         <label className="mt-4 block">
           Name
-          <input
+          <TextField
             type="text"
             value={name}
             maxLength={60}
             onChange={(event) => { setName(event.target.value); }}
-            className="mt-1 block h-8 w-full rounded-control border border-control bg-canvas px-2.5 select-text"
+            className="mt-1 block w-full"
           />
         </label>
         <div className="mt-4 flex justify-end gap-2">
@@ -169,13 +184,13 @@ function Row({ title, choices, children }: { title: string; choices: Choices; ch
   const set = usable.filter(([id, choice]) => currentChoice(states[id]) === choice).length;
   const left = usable.length - set;
   return (
-    <section className="border-b border-rule px-page py-4">
-      <div className="flex items-start gap-6">
+    <div className="px-4 py-3">
+      <div className="flex items-start gap-5">
         <div className="min-w-0 flex-1">
-          <h2 className="display truncate text-20 font-medium">{title}</h2>
+          <h3 className="truncate text-15 font-semibold" title={title}>{title}</h3>
           {children}
         </div>
-        <div className="flex flex-col items-end gap-2">
+        <div className="flex flex-col items-end gap-1">
           <Button
             disabled={left === 0}
             onClick={() => {
@@ -185,21 +200,21 @@ function Row({ title, choices, children }: { title: string; choices: Choices; ch
           >
             {left === 0 ? "In use" : `Stage ${count(left, "change")}`}
           </Button>
-          <p className="text-12 text-tertiary">{set} of {usable.length} already set</p>
+          <p className="text-12 text-secondary tabular-nums">{set} of {usable.length} already set</p>
         </div>
       </div>
       <Meter done={set} total={usable.length} />
-      <details className="mt-3">
-        <summary className="w-fit cursor-default text-secondary hover:text-active">
-          Show {count(choices.length, "setting")}
-        </summary>
-        <ul className="mt-2 grid grid-cols-[repeat(auto-fill,minmax(280px,1fr))] gap-x-8">
+      <More summary={`Show ${count(choices.length, "setting")}`}>
+        <ul className="grid grid-cols-[repeat(auto-fill,minmax(17rem,1fr))] gap-x-8 pt-1">
           {choices.map(([id, choice]) => {
             const tweak = findTweak(catalog, id);
             const unavailable = states[id] === undefined || states[id].current.kind === "unavailable";
             return (
-              <li key={id} className="flex items-baseline gap-2 border-b border-rule py-1.5">
-                <span className={`min-w-0 flex-1 truncate ${unavailable ? "text-tertiary" : ""}`}>
+              <li key={id} className="flex items-baseline gap-3 border-t border-rule py-1.5">
+                <span
+                  className={`min-w-0 flex-1 truncate ${unavailable ? "text-tertiary" : ""}`}
+                  title={tweak?.title ?? id}
+                >
                   {tweak?.title ?? id}
                 </span>
                 <span className="text-12 text-secondary">
@@ -211,19 +226,19 @@ function Row({ title, choices, children }: { title: string; choices: Choices; ch
             );
           })}
         </ul>
-      </details>
-    </section>
+      </More>
+    </div>
   );
 }
 
-/** One tick per setting. A full tick is already set. */
+/** One mark per setting. A tall mark is already set. The marks narrow to fit. */
 function Meter({ done, total }: { done: number; total: number }) {
   return (
-    <div aria-hidden className="mt-4 flex items-end gap-1">
+    <div aria-hidden className={`mt-2.5 mb-1 flex h-3 items-end ${total > 60 ? "gap-px" : "gap-0.5"}`}>
       {Array.from({ length: total }, (_, index) => (
         <span
           key={index}
-          className={`w-1 ${index < done ? "h-3 bg-active" : "h-2 bg-rule-strong"}`}
+          className={`w-1 min-w-0 rounded-full ${index < done ? "h-3 bg-active" : "h-2 bg-rule-strong"}`}
         />
       ))}
     </div>
