@@ -11,11 +11,12 @@ interface Props {
 export function Switch({ title, detail, checked, onChange }: Props) {
   const id = useId();
   return (
-    <label className="flex min-h-12 items-center gap-6 border-b border-rule py-1.5">
+    <label className="flex min-h-row items-center gap-6 px-4 py-2.5">
       <span className="min-w-0 flex-1">
         <span className="block font-medium">{title}</span>
-        <span id={id} className="block text-12 text-secondary">{detail}</span>
+        <span id={id} className="block max-w-prose text-12 text-secondary">{detail}</span>
       </span>
+      <span className="w-6 text-right text-12 text-secondary">{checked ? "On" : "Off"}</span>
       <input
         type="checkbox"
         role="switch"
@@ -26,13 +27,16 @@ export function Switch({ title, detail, checked, onChange }: Props) {
       />
       <span
         aria-hidden
-        className={`relative h-4 w-9 border outline-offset-2 outline-active peer-focus-visible:outline-2 ${
-          checked ? "border-active" : "border-control"
+        className={`flex h-5.5 w-9.5 shrink-0 items-center rounded-full border p-0.5 outline-offset-2 outline-active peer-focus-visible:outline-2 ${
+          checked ? "accent-fill border-transparent" : "border-control bg-control/25"
         }`}
       >
-        <span className={`absolute inset-y-0.5 left-0.5 w-3.5 transition-transform duration-120 ease-out ${checked ? "translate-x-4 bg-active" : "bg-control"}`} />
+        <span
+          className={`size-4 rounded-full shadow-control transition-transform duration-(--calm) ${
+            checked ? "translate-x-4 bg-on-accent" : "bg-control"
+          }`}
+        />
       </span>
-      <span className="w-6 text-secondary">{checked ? "On" : "Off"}</span>
     </label>
   );
 }

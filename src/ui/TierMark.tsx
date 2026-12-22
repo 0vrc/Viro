@@ -1,28 +1,26 @@
 import type { Tier } from "../lib/generated/Tier";
 import { TIER } from "../lib/words";
 
-/** Shape carries the meaning, because VIRO has no colours. */
+/** Every tier has a shape of its own, so the colour only helps. */
 export function TierMark({ tier }: { tier: Tier }) {
   return (
-    <svg viewBox="0 0 10 10" className="size-2.5 shrink-0" role="img" aria-label={TIER[tier].name}>
+    <svg viewBox="0 0 12 12" className="size-3 shrink-0 fill-none" role="img" aria-label={TIER[tier].name}>
       <title>{TIER[tier].name}</title>
-      {tier === "recommended" && <path d="M0 0H10V10H0Z" className="fill-primary" />}
-      {tier === "optional" && (
-        <path d="M.75.75H9.25V9.25H.75Z" className="fill-none stroke-secondary" strokeWidth="1.5" />
+      {tier === "recommended" && (
+        <>
+          <circle cx="6" cy="6" r="6" className="fill-good" />
+          <path d="m3.4 6.2 1.8 1.8 3.4-3.9" className="stroke-canvas" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+        </>
       )}
+      {tier === "optional" && <circle cx="6" cy="6" r="5.1" className="stroke-control" strokeWidth="1.6" />}
       {tier === "advanced" && (
         <>
-          <path d="M.75.75H9.25V9.25H.75Z" className="fill-none stroke-secondary" strokeWidth="1.5" />
-          <path d="M0 10 10 0V10Z" className="fill-secondary" />
+          <circle cx="6" cy="6" r="5.1" className="stroke-warn" strokeWidth="1.6" />
+          <path d="M6 1a5 5 0 0 1 0 10z" className="fill-warn" />
         </>
       )}
       {tier === "experimental" && (
-        <path
-          d="M.75.75H9.25V9.25H.75Z"
-          className="fill-none stroke-secondary"
-          strokeWidth="1.5"
-          strokeDasharray="2 1.4"
-        />
+        <circle cx="6" cy="6" r="5.1" className="stroke-warn" strokeWidth="1.6" strokeDasharray="2.4 1.6" />
       )}
     </svg>
   );

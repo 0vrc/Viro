@@ -13,6 +13,7 @@ import { StartupPage } from "../pages/startup/StartupPage";
 import { SystemPage } from "../pages/system/SystemPage";
 import { SEARCH, TweaksPage } from "../pages/tweaks/TweaksPage";
 import { ReviewDialog } from "../review/ReviewDialog";
+import { Button } from "../ui/Button";
 import { Alert } from "../ui/Notice";
 import { ChangeTray } from "./ChangeTray";
 import { Sidebar } from "./Sidebar";
@@ -74,22 +75,14 @@ export default function App() {
   return (
     <div className="flex h-screen">
       <Sidebar />
-      <main className="flex min-w-0 flex-1 flex-col">
+      <main className="relative mr-2 mb-2 flex min-w-0 flex-1 flex-col overflow-hidden rounded-group border border-rule bg-canvas shadow-pane">
         {dryRun && (
-          <p className="shrink-0 border-b border-control bg-raised px-6 py-1 text-12 text-secondary">
+          <p className="shrink-0 border-b border-warn/35 bg-warn/12 px-page py-1 text-12 text-secondary">
             Dry run for development. Every reading is real, and no change reaches Windows.
           </p>
         )}
         {failure !== null && (
-          <Alert
-            action={
-              <button type="button" className="underline outline-canvas" onClick={() => void load()}>
-                Try again
-              </button>
-            }
-          >
-            {failure}
-          </Alert>
+          <Alert action={<Button onClick={() => void load()}>Try again</Button>}>{failure}</Alert>
         )}
         <div key={page} className="flex min-h-0 flex-1 animate-page flex-col"><Current /></div>
         <ChangeTray />

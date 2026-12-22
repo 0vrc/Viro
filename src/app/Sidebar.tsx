@@ -23,27 +23,19 @@ export function Sidebar() {
     return result;
   }, [tweaks]);
 
+  // It has no background of its own, so the glass of the window shows.
   return (
-    <nav
-      aria-label="Pages"
-      className="flex w-48 shrink-0 flex-col overflow-y-auto border-r border-rule bg-panel pt-4 pb-2"
-    >
-      <p className="display mb-3 flex shrink-0 items-center gap-2.5 px-4 text-15 font-semibold tracking-[0.2em]!">
-        <svg viewBox="0 0 64 64" aria-hidden className="size-[18px] fill-active">
-          <path d="M4 4H22L38 60H24ZM30 4H60L43 52Z" />
-        </svg>
-        VIRO
-      </p>
+    <nav aria-label="Pages" className="flex w-(--sidebar) shrink-0 flex-col overflow-y-auto px-2.5 pt-1 pb-2">
       <Link page="overview" name="Overview" />
       {GROUPS.map((group) => (
-        <div key={group.title} className="mt-2.5">
-          <h2 className="px-4 pb-0.5 text-11 leading-4 text-tertiary">{group.title}</h2>
+        <div key={group.title} className="mt-3">
+          <h2 className="px-2 pb-1 text-11 leading-4 font-semibold text-tertiary">{group.title}</h2>
           {group.pages.map(([page, name]) => (
             <Link key={page} page={page} name={name} number={counts[page]} />
           ))}
         </div>
       ))}
-      <div className="mt-auto pt-2.5"><Link page="settings" name="Settings" /></div>
+      <div className="mt-auto pt-3"><Link page="settings" name="Settings" /></div>
     </nav>
   );
 }
@@ -56,15 +48,14 @@ function Link({ page, name, number }: { page: Page; name: string; number?: numbe
       type="button"
       aria-current={current ? "page" : undefined}
       onClick={() => { open(page); }}
-      className={`relative flex h-[27px] w-full shrink-0 items-center gap-2.5 px-4 text-left -outline-offset-2 ${
-        current ? "bg-hover text-active" : "text-secondary hover:bg-raised hover:text-primary"
+      className={`flex h-nav w-full shrink-0 items-center gap-2.5 rounded-control px-2 text-left -outline-offset-2 ${
+        current ? "bg-selection font-medium text-primary" : "text-secondary hover:bg-control/15 hover:text-primary"
       }`}
     >
-      {current && <span aria-hidden className="absolute inset-y-0 left-0 w-0.5 bg-active" />}
-      <Icon name={page} />
-      <span className="flex-1">{name}</span>
+      <Icon name={page} className={`size-4 ${current ? "text-active" : ""}`} />
+      <span className="min-w-0 flex-1 truncate">{name}</span>
       {number !== undefined && (
-        <span aria-hidden className="font-mono text-11 text-tertiary">{number}</span>
+        <span aria-hidden className="text-11 font-normal text-tertiary tabular-nums">{number}</span>
       )}
     </button>
   );

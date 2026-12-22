@@ -29,8 +29,11 @@ export function ChangeTray() {
     return null;
   }
   return (
-    <div className="flex h-11 shrink-0 animate-tray items-center gap-4 border-t border-control bg-raised px-6">
-      <p role="status" className="flex-1 font-medium">
+    <div
+      data-tray
+      className="absolute inset-x-0 bottom-4 z-30 mx-auto flex w-fit max-w-[calc(100%-2rem)] animate-tray items-center gap-3 rounded-sheet border border-rule-strong glass py-2 pr-2 pl-4 shadow-float inset-shadow-edge"
+    >
+      <p role="status" className="min-w-0 flex-1 pr-3 font-medium">
         {count(number, "change")} staged.{" "}
         <span className="font-normal text-secondary">Nothing happens until you review and apply.</span>
       </p>

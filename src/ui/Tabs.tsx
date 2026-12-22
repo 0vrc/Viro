@@ -9,26 +9,22 @@ interface Props<T> {
 /** A row of words that narrows what a page shows. */
 export function Tabs<T extends string | null>({ label, tabs, current, onPick }: Props<T>) {
   return (
-    <div
-      role="group"
-      aria-label={label}
-      className="flex shrink-0 flex-wrap gap-x-5 border-b border-rule px-6"
-    >
+    <div role="group" aria-label={label} className="flex shrink-0 flex-wrap gap-1 px-[calc(var(--page)-0.375rem)] pb-3">
       {tabs.map(([id, name, number]) => (
         <button
           key={name}
           type="button"
           aria-pressed={current === id}
           onClick={() => { onPick(id); }}
-          className={`h-8 shrink-0 border-b -outline-offset-2 ${
+          className={`h-control shrink-0 rounded-full border px-2.5 ${
             current === id
-              ? "border-active text-active"
-              : "border-transparent text-secondary hover:text-primary"
+              ? "border-active/40 bg-selection font-medium text-primary"
+              : "border-transparent text-secondary hover:bg-control/15 hover:text-primary"
           }`}
         >
           {name}
           {number !== undefined && (
-            <span className="pl-1.5 font-mono text-11 text-tertiary">{number}</span>
+            <span className="pl-1.5 text-11 font-normal text-tertiary tabular-nums">{number}</span>
           )}
         </button>
       ))}

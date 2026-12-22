@@ -28,19 +28,20 @@ export function Dialog({ title, onClose, children, footer }: Props) {
         event.preventDefault();
         onClose?.();
       }}
-      className="m-auto animate-page max-h-[86vh] w-[680px] max-w-[92vw] flex-col border border-rule-strong bg-panel p-0 text-primary backdrop:bg-canvas/80 open:flex"
+      // Centred over the page, not the window. Blur does not work over the see-through sidebar.
+      className="m-auto max-h-[86vh] w-[42.5rem] max-w-[calc(100vw-var(--sidebar)-3rem)] animate-sheet flex-col overflow-hidden rounded-sheet border border-rule-strong glass p-0 text-primary shadow-sheet inset-shadow-edge backdrop:bg-(--c-scrim) open:flex left-(--sidebar)!"
     >
       <h2
         ref={heading}
         id="dialog-title"
         tabIndex={-1}
-        className="display shrink-0 border-b border-rule px-5 py-2.5 text-15 leading-6 font-medium outline-none"
+        className="display shrink-0 px-5 pt-4 pb-2 text-15 leading-6 font-semibold outline-none"
       >
         {title}
       </h2>
-      <div className="relative min-h-0 flex-1 overflow-y-auto px-5">{children}</div>
+      <div className="relative min-h-0 flex-1 overflow-y-auto px-5 pb-4">{children}</div>
       {footer !== undefined && (
-        <div className="flex shrink-0 items-center gap-3 border-t border-rule px-5 py-2.5">{footer}</div>
+        <div className="flex shrink-0 items-center gap-2.5 border-t border-rule-strong/60 px-5 py-3">{footer}</div>
       )}
     </dialog>
   );

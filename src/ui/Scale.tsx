@@ -17,9 +17,9 @@ interface Props {
 }
 
 /**
- * VIRO's own control. A filled block marks what is set now, an outlined block
- * what is staged, a pointer the Windows default, and a ring the value before
- * VIRO. Underneath it is a plain radio group.
+ * VIRO's own control, a slider with named stops. A filled knob marks what is
+ * set now, an open knob what is staged, a pointer the Windows default, and a
+ * ring the value before VIRO. Underneath it is a plain radio group.
  */
 export function Scale(props: Props) {
   const { label, name, choices, current, wanted, windowsDefault, before, onPick } = props;
@@ -36,13 +36,13 @@ export function Scale(props: Props) {
     >
       <span
         aria-hidden
-        className="pointer-events-none absolute top-6 h-px bg-control"
+        className="pointer-events-none absolute top-[1.4375rem] h-0.5 rounded-full bg-rule-strong"
         style={{ left: centre(0), right: centre(0) }}
       />
       {from >= 0 && to >= 0 && (
         <span
           aria-hidden
-          className="pointer-events-none absolute top-[23px] h-[3px] bg-active transition-[left,right] duration-160 ease-out"
+          className="pointer-events-none absolute top-[1.4375rem] h-0.5 rounded-full bg-active transition-[left,right] duration-(--calm)"
           style={{ left: centre(from), right: `calc(100% - ${centre(to)})` }}
         />
       )}
@@ -65,8 +65,8 @@ export function Scale(props: Props) {
               onClick={() => { onPick(choice.id); }}
             />
             <span
-              className={`h-4 max-w-full truncate rounded-control px-0.5 text-12 leading-4 outline-offset-0 outline-active peer-focus-visible:outline-2 ${
-                isWanted ? "text-active" : "text-tertiary group-hover:text-primary"
+              className={`h-4 max-w-full truncate rounded-mark px-1 text-12 leading-4 outline-offset-0 outline-active peer-focus-visible:outline-2 ${
+                isWanted ? "font-medium text-primary" : "text-tertiary group-hover:text-primary"
               }`}
             >
               {choice.label}
@@ -98,15 +98,15 @@ function marks(current: boolean, wanted: boolean, isDefault: boolean, before: bo
 
 function Mark({ current, wanted }: { current: boolean; wanted: boolean }) {
   if (current && wanted) {
-    return <span className="h-3.5 w-2.5 bg-active" />;
+    return <span className="size-3.5 rounded-full accent-fill shadow-control" />;
   }
   if (current) {
-    return <span className="h-3.5 w-2.5 bg-control" />;
+    return <span className="size-2.5 rounded-full bg-control" />;
   }
   if (wanted) {
-    return <span className="h-3.5 w-2.5 border-2 border-active bg-canvas" />;
+    return <span className="size-3.5 rounded-full border-[0.1875rem] border-active bg-canvas" />;
   }
-  return <span className="h-2 w-px bg-control group-hover:h-3 group-hover:bg-primary" />;
+  return <span className="size-1.5 rounded-full bg-control transition-transform group-hover:scale-150 group-hover:bg-primary" />;
 }
 
 export function DefaultPointer({ down = false }: { down?: boolean }) {
@@ -130,10 +130,10 @@ export function ScaleLegend() {
   return (
     <p aria-hidden className="flex items-center gap-4 text-11 text-tertiary">
       <span className="flex items-center gap-1.5">
-        <span className="h-2.5 w-[7px] bg-active" /> Now
+        <span className="size-2.5 rounded-full accent-fill" /> Now
       </span>
       <span className="flex items-center gap-1.5">
-        <span className="h-2.5 w-[7px] border-[1.5px] border-active" /> Staged
+        <span className="size-2.5 rounded-full border-2 border-active" /> Staged
       </span>
       <span className="flex items-center gap-1.5">
         <DefaultPointer /> Windows default
