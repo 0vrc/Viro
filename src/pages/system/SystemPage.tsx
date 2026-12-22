@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { type ReactNode, useEffect, useState } from "react";
 import { describeError } from "../../lib/errors";
 import type { ToolInfo } from "../../lib/generated/ToolInfo";
 import type { ToolResult } from "../../lib/generated/ToolResult";
@@ -9,10 +9,14 @@ import { useKeptState } from "../../lib/useKeptState";
 import { useReading } from "../../lib/useReading";
 import { bytes } from "../../lib/words";
 import { Button } from "../../ui/Button";
+import { Group } from "../../ui/Group";
+import { Icon } from "../../ui/Icon";
+import { Problem, Waiting } from "../../ui/Notice";
 import { PageHeader } from "../../ui/Page";
 import { Tabs } from "../../ui/Tabs";
 import { Findings } from "./Findings";
 import { hardware, system } from "./hardware";
+import { Readings } from "./Readings";
 
 type Tab = "hardware" | "programs" | "repair";
 
@@ -27,7 +31,7 @@ export function SystemPage() {
         current={tab}
         onPick={setTab}
       />
-      <div className="page-scroll px-page">
+      <div className="@container page-scroll px-page">
         {tab === "hardware" && <Hardware />}
         {tab === "programs" && <Programs />}
         {tab === "repair" && <Repair />}
@@ -39,27 +43,19 @@ export function SystemPage() {
 function Hardware() {
   const { value, failure } = useReading(ipc.machine, useStore((store) => store.revision));
   if (value === null) {
-    return <p className="text-secondary">{failure ?? "Reading"}</p>;
+    return <Waiting failure={failure} />;
   }
   return (
-    <div className="max-w-5xl">
-      <dl className="select-text">
-        {[...hardware(value.report), ...system(value.report)].map(({ label, value, detail }, index) => (
-          <div key={index} className="grid grid-cols-[160px_minmax(0,1fr)] gap-4 border-b border-rule py-1.5">
-            <dt className="text-12 leading-5 text-secondary">{label}</dt>
-            <dd>
-              <span className="font-medium">{value}</span>
-              {detail !== "" && <span className="block text-12 text-secondary">{detail}</span>}
-            </dd>
-          </div>
-        ))}
-      </dl>
-      {value.findings.length > 0 && (
-        <>
-          <h2 className="display mt-8 pb-2 text-15 font-medium">Worth a look</h2>
-          <Findings findings={value.findings} />
-        </>
-      )}
+    <div className="grid max-w-5xl gap-gap">
+      <div className="grid items-start gap-gap @min-[52rem]:grid-cols-2">
+        <Group title="Hardware">
+          <Readings readings={hardware(value.report)} />
+        </Group>
+        <Group title="Windows">
+          <Readings readings={system(value.report)} />
+        </Group>
+      </div>
+      {value.findings.length > 0 && <Findings findings={value.findings} />}
     </div>
   );
 }
@@ -98,7 +94,7 @@ function Programs() {
   }, []);
 
   if (usage === null) {
-    return <p className="text-secondary">{failure ?? "Reading"}</p>;
+    return <Waiting failure={failure} />;
   }
   const programs = [...usage.programs]
     .sort((a, b) => (byMemory ? b.memory - a.memory : b.processorPercent - a.processorPercent))
@@ -107,30 +103,36 @@ function Programs() {
   const sorted = (active: boolean) => ({ "aria-sort": active ? ("descending" as const) : ("none" as const) });
   return (
     <div className="max-w-5xl">
-      <p className="py-3 select-text">
-        Memory {bytes(usage.memoryUsed)} of {bytes(usage.memoryTotal)} in use. Processor{" "}
-        {usage.processorPercent === null ? "being measured" : `${usage.processorPercent.toFixed(0)}% in use`}.
-        <span className="block text-12 text-secondary">
-          Updates every two seconds. Memory is what no other program shares. To close a program, use the program itself or Task Manager.
-        </span>
+      <div className="grid grid-cols-2 divide-x divide-rule rounded-group border border-rule bg-panel select-text">
+        <Level share={usage.memoryUsed / usage.memoryTotal}>
+          Memory {bytes(usage.memoryUsed)} of {bytes(usage.memoryTotal)} in use.
+        </Level>
+        <Level share={(usage.processorPercent ?? 0) / 100}>
+          Processor{" "}
+          {usage.processorPercent === null ? "being measured" : `${usage.processorPercent.toFixed(0)}% in use`}.
+        </Level>
+      </div>
+      <p className="px-1 pt-2 pb-1 text-12 text-secondary">
+        Updates every two seconds. Memory is what no other program shares. To close a program, use the program itself or Task Manager.
       </p>
-      <table className="w-full text-left">
-        <thead className="text-12 text-tertiary">
-          <tr className="border-b border-rule">
-            <th className="py-1.5 font-normal">Program</th>
-            <th className="w-28 py-1.5 text-right font-normal">Processes</th>
-            <th className="w-32 py-1.5 text-right font-normal" {...sorted(!byMemory)}>
+      {/* The box is drawn by the cells, so the column names can stay above it while the rows scroll. */}
+      <table className="w-full table-fixed border-separate border-spacing-0 text-left">
+        <thead className="sticky top-0 z-10 text-12 text-secondary glass-page">
+          <tr>
+            <th className={HEAD}>Program</th>
+            <th className={`${HEAD} w-24 text-right`}>Processes</th>
+            <th className={`${HEAD} w-28 text-right`} {...sorted(!byMemory)}>
               <SortButton active={!byMemory} onClick={() => { setByMemory(false); }}>Processor</SortButton>
             </th>
-            <th className="w-32 py-1.5 text-right font-normal" {...sorted(byMemory)}>
+            <th className={`${HEAD} w-28 text-right`} {...sorted(byMemory)}>
               <SortButton active={byMemory} onClick={() => { setByMemory(true); }}>Memory</SortButton>
             </th>
           </tr>
         </thead>
-        <tbody className="tabular-nums">
+        <tbody className={BODY}>
           {programs.map((program) => (
-            <tr key={program.name} className="border-b border-rule">
-              <td className="max-w-0 truncate py-1">{program.name}</td>
+            <tr key={program.name}>
+              <td className="truncate" title={program.name}>{program.name}</td>
               <td className="text-right text-secondary">{program.processes}</td>
               <td className="text-right">{measured ? `${program.processorPercent.toFixed(1)}%` : "–"}</td>
               <td className="text-right">{bytes(program.memory)}</td>
@@ -142,14 +144,42 @@ function Programs() {
   );
 }
 
+const HEAD = "h-9 px-4 font-normal";
+
+const BODY = [
+  "tabular-nums [&_td]:h-8 [&_td]:border-b [&_td]:border-rule [&_td]:bg-panel [&_td]:px-4 [&_td]:py-1",
+  "[&_td:first-child]:border-l [&_td:last-child]:border-r [&_tr:first-child_td]:border-t",
+  "[&_tr:first-child_td:first-child]:rounded-tl-group [&_tr:first-child_td:last-child]:rounded-tr-group",
+  "[&_tr:last-child_td:first-child]:rounded-bl-group [&_tr:last-child_td:last-child]:rounded-br-group",
+].join(" ");
+
+/** A reading in words, with a bar that shows the same number. */
+function Level({ share, children }: { share: number; children: ReactNode }) {
+  return (
+    <div className="px-4 py-3">
+      <p className="font-medium tabular-nums">{children}</p>
+      <div aria-hidden className="mt-2 h-1 overflow-hidden rounded-full bg-control/25">
+        <div
+          className="h-full origin-left accent-fill transition-transform duration-(--calm)"
+          style={{ transform: `scaleX(${String(share)})` }}
+        />
+      </div>
+    </div>
+  );
+}
+
 function SortButton(props: { active: boolean; onClick: () => void; children: string }) {
   return (
     <button
       type="button"
       onClick={props.onClick}
-      className={props.active ? "font-medium text-active" : "hover:text-primary"}
+      className={`inline-flex h-control items-center gap-1 rounded-control ${
+        props.active ? "font-medium text-active" : "hover:text-primary"
+      }`}
     >
-      {props.children} {props.active && "↓"}
+      {/* Before the word, so the word stays in line with the numbers below it. */}
+      {props.active && <Icon name="chevron" className="size-3 rotate-90" />}
+      {props.children}
     </button>
   );
 }
@@ -159,14 +189,14 @@ function Repair() {
   const [running, setRunning] = useKeptState<string | null>("repair.running", null);
   const refresh = useStore((store) => store.refresh);
   if (value === null) {
-    return <p className="text-secondary">{failure ?? "Reading"}</p>;
+    return <Waiting failure={failure} />;
   }
   return (
     <div className="max-w-5xl">
-      <p className="py-3 text-secondary">
+      <p className="px-1 pb-2 text-secondary">
         These tools are part of Windows. VIRO starts them and shows what they answer. They cannot be undone.
       </p>
-      <ul>
+      <ul className="divide-y divide-rule overflow-hidden rounded-group border border-rule bg-panel">
         {value.tools.map((tool) => (
           <ToolRow
             key={tool.tool}
@@ -201,30 +231,33 @@ function ToolRow({ tool, isBusy, onRun }: { tool: ToolInfo; isBusy: boolean; onR
     }
   };
   return (
-    <li className="border-t border-rule py-2">
+    <li className="px-4 py-2.5">
       <div className="flex items-center gap-6">
         <div className="min-w-0 flex-1">
           <h2 className="font-medium">{tool.title}</h2>
           <p className="text-12 text-secondary">
             {tool.detail} {tool.cost} {tool.administrator && "Needs administrator access."}
           </p>
-          <p className="font-mono text-11 text-tertiary select-text">{tool.command}</p>
+          <p className="font-mono text-11 wrap-anywhere text-tertiary select-text">{tool.command}</p>
         </div>
         <Button disabled={isBusy} aria-label={`Run ${tool.title}`} onClick={() => void run()}>Run</Button>
       </div>
       <div role="status">
-        {answer?.kind === "running" && <p className="mt-3">Running. Keep VIRO open.</p>}
-        {answer?.kind === "failed" && (
-          <p className="mt-3 bg-active px-3 py-2 font-medium text-canvas">{answer.message}</p>
-        )}
+        {answer?.kind === "running" && <p className="mt-2 font-medium">Running. Keep VIRO open.</p>}
+        {answer?.kind === "failed" && <Problem>{answer.message}</Problem>}
         {answer?.kind === "done" && (
-          <div className="mt-3 select-text">
-            <p className="font-medium">
-              {answer.result.succeeded ? "Finished." : "Windows reported a problem."}{" "}
-              {answer.result.needsRestart && "Restart Windows to complete it."}
+          <div className="mt-2 select-text">
+            <p className="flex items-center gap-2 font-medium">
+              {answer.result.succeeded
+                ? <Icon name="check" className="size-4 text-good" />
+                : <Icon name="warning" className="size-4 text-warn" />}
+              <span className={answer.result.succeeded ? "" : "text-warn"}>
+                {answer.result.succeeded ? "Finished." : "Windows reported a problem."}{" "}
+                {answer.result.needsRestart && "Restart Windows to complete it."}
+              </span>
             </p>
             {answer.result.output.length > 0 && (
-              <pre className="mt-2 border-l border-control pl-4 font-mono text-12 whitespace-pre-wrap text-secondary">
+              <pre className="mt-2 rounded-control bg-canvas px-3 py-2 font-mono text-12 wrap-anywhere whitespace-pre-wrap text-secondary">
                 {answer.result.output.join("\n")}
               </pre>
             )}

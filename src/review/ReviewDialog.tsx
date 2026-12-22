@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { type ReactNode, useEffect, useState } from "react";
 import { describeError, withoutRestorePoint } from "../lib/errors";
 import type { Applied } from "../lib/generated/Applied";
 import type { Intent } from "../lib/generated/Intent";
@@ -12,6 +12,8 @@ import { count, RESTART } from "../lib/words";
 import { Button } from "../ui/Button";
 import { Check } from "../ui/Check";
 import { Dialog } from "../ui/Dialog";
+import { Icon } from "../ui/Icon";
+import { Problem } from "../ui/Notice";
 
 type Step =
   | { kind: "loading" }
@@ -123,21 +125,15 @@ export function ReviewDialog({ intents }: { intents: Intent[] }) {
       }
     >
       {step.kind === "loading" && <p className="py-8 text-secondary">Reading current values</p>}
-      {step.kind === "failed" && (
-        <p role="alert" className="my-4 bg-active px-4 py-3 font-medium text-canvas">
-          {step.message}
-        </p>
-      )}
-      {administrator > 0 && step.kind === "ready" && (
-        <p className="border-b border-rule py-2.5 text-secondary">
+      {step.kind === "failed" && <Problem>{step.message}</Problem>}
+      {administrator > 0 && (step.kind === "ready" || busy) && protection === null && (
+        <Note>
           Windows will ask for permission, because{" "}
           {count(administrator, "change affects", "changes affect")} every account on this PC.
-        </p>
+        </Note>
       )}
-      {protection !== null && (
-        <p className="border-b border-rule py-2.5 text-secondary">{protection}</p>
-      )}
-      <ol>
+      {protection !== null && <Note>{protection}</Note>}
+      <ol className="divide-y divide-rule overflow-hidden rounded-group border border-rule bg-panel empty:hidden">
         {reviews.map((review) => {
           const index = ready.indexOf(review);
           return (
@@ -151,6 +147,15 @@ export function ReviewDialog({ intents }: { intents: Intent[] }) {
         })}
       </ol>
     </Dialog>
+  );
+}
+
+function Note({ children }: { children: ReactNode }) {
+  return (
+    <p className="flex items-start gap-2 px-1 pb-3 text-secondary">
+      <Icon name="shield" className="mt-0.5 size-4" />
+      <span className="min-w-0 flex-1">{children}</span>
+    </p>
   );
 }
 
@@ -169,7 +174,12 @@ function RestartExplorer() {
     }
   };
   return (
-    <Button disabled={label !== "Restart Explorer to finish"} onClick={() => void restart()}>
+    // It can hold a whole error message, which has to wrap instead of pushing Close out of the sheet.
+    <Button
+      className="h-auto! min-h-control min-w-0 shrink! py-1 whitespace-normal!"
+      disabled={label !== "Restart Explorer to finish"}
+      onClick={() => void restart()}
+    >
       {label}
     </Button>
   );
@@ -190,32 +200,47 @@ function titleOf(step: Step, done: number, total: number): string {
 function Change(props: { review: Review; result: Applied | undefined; waiting: boolean }) {
   const { review, result, waiting } = props;
   return (
-    <li className="border-b border-rule py-2.5 last:border-b-0">
-      <div className="flex items-baseline gap-4">
-        <h3 className="min-w-0 flex-1 font-medium">
+    <li className="px-4 py-2.5">
+      <div className="flex items-start gap-4">
+        <h3 className="min-w-0 flex-1 leading-5 font-medium">
           {review.title}{" "}
           <span className="font-normal text-secondary">
             {review.intent.kind === "undo" ? "back to before VIRO" : `to ${review.choice}`}
           </span>
         </h3>
-        <p className="text-right text-12 text-secondary">{status(review, result, waiting)}</p>
+        <Status review={review} result={result} waiting={waiting} />
       </div>
-      {result !== undefined && !isVerified(result) && (
-        <p role="alert" className="mt-2 bg-active px-3 py-2 font-medium text-canvas select-text">
-          {problem(result)}
-        </p>
-      )}
+      {result !== undefined && !isVerified(result) && <Problem>{problem(result)}</Problem>}
       {review.lines.map((line) => (
-        <div key={line.location} className="mt-1 font-mono text-11 leading-4 select-text">
-          <p className="wrap-anywhere text-tertiary">{line.location}</p>
-          <p className="wrap-anywhere">
+        <div key={line.location} className="mt-1.5 font-mono select-text">
+          <p className="text-11 leading-4 wrap-anywhere text-tertiary">{line.location}</p>
+          <p className="text-12 leading-5 wrap-anywhere">
             <span className="text-secondary">{line.before}</span>
             <span aria-label="becomes" className="px-2 text-tertiary">→</span>
-            <span className="text-active">{line.after}</span>
+            <span className="font-bold text-active">{line.after}</span>
           </p>
         </div>
       ))}
     </li>
+  );
+}
+
+function Status({ review, result, waiting }: { review: Review; result: Applied | undefined; waiting: boolean }) {
+  const applied = result !== undefined && isVerified(result);
+  const failed = result !== undefined && !applied;
+  const needsPermission = result === undefined && !waiting && review.problem === null
+    && review.lines.length > 0 && review.administrator;
+  return (
+    <p
+      className={`flex max-w-[55%] items-start justify-end gap-1.5 text-right text-12 leading-5 ${
+        applied ? "font-medium text-good" : failed ? "font-medium text-danger" : "text-secondary"
+      }`}
+    >
+      {applied && <Icon name="check" className="mt-[0.1875rem] size-3.5" />}
+      {failed && <Icon name="warning" className="mt-[0.1875rem] size-3.5" />}
+      {needsPermission && <Icon name="shield" className="mt-[0.1875rem] size-3.5" />}
+      <span>{status(review, result, waiting)}</span>
+    </p>
   );
 }
 
